@@ -3,6 +3,12 @@ import uuid
 
 os.environ["MONGO_DB"] = f"test_{uuid.uuid4().hex[:8]}"
 os.environ["JWT_SECRET"] = "test-secret-" + "x" * 40
+# generous limits for the suite; tests that check a limit lower it with monkeypatch
+os.environ.setdefault("REGISTER_PER_HOUR", "100000")
+os.environ.setdefault("GUEST_CHECKS_PER_MINUTE", "100000")
+os.environ.setdefault("GUEST_CHECKS_PER_DAY", "100000")
+os.environ.setdefault("REPORTS_PER_DAY", "100000")
+os.environ.setdefault("DEMO_WRITES_PER_HOUR", "100000")
 
 import pytest
 from fastapi.testclient import TestClient
@@ -25,3 +31,12 @@ def auth_headers(client):
     r = client.post("/api/auth/register", json={"name": "Test", "email": f"t{uuid.uuid4().hex[:6]}@example.com", "password": "secret123"})
     assert r.status_code == 201, r.text
     return {"Authorization": f"Bearer {r.json()['token']}"}
+
+
+@pytest.fixture(autouse=True)
+def _reset_rate_limits():
+    from app import ratelimit
+    from app.auth import limiter
+    ratelimit.reset_all()
+    limiter.clear()
+    yield

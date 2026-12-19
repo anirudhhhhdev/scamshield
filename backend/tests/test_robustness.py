@@ -166,10 +166,11 @@ def test_login_rate_limit(client):
     client.post("/api/auth/register", json={"name": "RL", "email": email, "password": "secret123"})
     codes = [client.post("/api/auth/login", json={"email": email, "password": "wrongpass"}).status_code
              for _ in range(11)]
-    assert codes[:10] == [401] * 10 and codes[10] == 429
+    # after 5 failures the per-email delay starts (doubling, capped); attempts inside it get 429
+    assert codes[:5] == [401] * 5 and codes[5] == 429
     ok = client.post("/api/auth/login", json={"email": email, "password": "secret123"})
-    assert ok.status_code == 429  # still locked inside the window
-    limiter.failures.clear()
+    assert ok.status_code == 429  # still inside the delay
+    limiter.clear()
     assert client.post("/api/auth/login", json={"email": email, "password": "secret123"}).status_code == 200
 
 

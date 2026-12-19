@@ -62,7 +62,8 @@ async def http_error(request: Request, exc: StarletteHTTPException):
 
 @app.exception_handler(RequestValidationError)
 async def validation_error(request: Request, exc: RequestValidationError):
-    errors = [{"loc": list(e["loc"]), "msg": e["msg"]} for e in exc.errors()]
+    # "Value error, " is pydantic's prefix for our own validator messages; the UI shows msg as-is
+    errors = [{"loc": list(e["loc"]), "msg": e["msg"].removeprefix("Value error, ")} for e in exc.errors()]
     return JSONResponse({"detail": errors, "status": 422}, status_code=422)
 
 
