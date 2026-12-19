@@ -113,4 +113,6 @@ def test_insights(client, user):
 
 def test_model_info(client):
     m = client.get("/api/model").json()
-    assert m["available"] and 0 < m["heldout_binary"]["f1"] <= 1
+    assert m["available"] and 0 < m["card"]["metrics"]["main_model_test"]["synthetic_test"]["f1"] <= 1
+    # legacy summary fields were removed (B15)
+    assert not {"heldout_binary", "heldout_category", "naive_random_split", "dataset"} & set(m)

@@ -5,6 +5,7 @@ import jwt
 from bson import ObjectId
 from fastapi import Depends, HTTPException, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from pymongo.errors import PyMongoError
 
 from .config import get_settings
 from .db import get_db
@@ -29,14 +30,38 @@ def create_token(user_id: str) -> str:
     return jwt.encode({"sub": user_id, "exp": exp}, s.jwt_secret, algorithm="HS256")
 
 
+INVALID = "Invalid or expired session"
+
+
+def _decode(token: str) -> dict:
+    """Token problems (bad signature, expired, malformed) -> 401. Never a database call."""
+    try:
+        payload = jwt.decode(token, get_settings().jwt_secret, algorithms=["HS256"])
+        payload["_oid"] = ObjectId(payload["sub"])
+        return payload
+    except (jwt.PyJWTError, KeyError, TypeError, ValueError):  # bson InvalidId is a ValueError
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, INVALID)
+
+
 async def current_user(creds: HTTPAuthorizationCredentials | None = Depends(bearer)) -> dict:
+    """401 only for a missing/bad token or a deleted user. A database outage raises PyMongoError,
+    which the app turns into 503 - so the frontend does not log people out during an outage (A11)."""
     if creds is None:
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Not authenticated")
-    try:
-        payload = jwt.decode(creds.credentials, get_settings().jwt_secret, algorithms=["HS256"])
-        user = await get_db().users.find_one({"_id": ObjectId(payload["sub"])})
-    except Exception:
-        user = None
+    payload = _decode(creds.credentials)
+    user = await get_db().users.find_one({"_id": payload["_oid"]})
     if not user:
-        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Invalid or expired session")
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, INVALID)
     return user
+
+
+async def optional_user(creds: HTTPAuthorizationCredentials | None = Depends(bearer)) -> dict | None:
+    """Like current_user, but returns None for guests and for any invalid token."""
+    if creds is None:
+        return None
+    try:
+        return await current_user(creds)
+    except HTTPException:
+        return None
+    except PyMongoError:
+        return None

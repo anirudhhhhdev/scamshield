@@ -90,19 +90,10 @@ async def model_info():
             card = json.loads(card_path.read_text())
     if card is None:
         return {"available": False, "loaded": False, "error": status["error"], "card": None}
-    main = card["metrics"]["main_model_test"]
-    cat = card["metrics"].get("category_head_test", {}).get("synthetic_test", {})
     return {
         "available": True,
         "loaded": status["loaded"],
         "error": status["error"],
         "model_version": card["model_version"],
-        # legacy summary fields (kept for older clients)
-        "dataset": {"total": card["training_data"]["train_rows"] + card["training_data"]["val_rows"],
-                    "train": card["training_data"]["train_rows"], "val": card["training_data"]["val_rows"],
-                    "contains_synthetic": card["training_data"]["contains_synthetic"]},
-        "heldout_binary": main.get("synthetic_test"),
-        "heldout_category": cat or None,
-        "naive_random_split": None,
         "card": card,
     }
