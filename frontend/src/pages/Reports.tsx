@@ -12,6 +12,13 @@ import { useToast } from "../lib/toast";
 type Page = { items: Report[]; next_cursor: string | null };
 const PLACEHOLDER = { phone: "98765 43210", upi: "name@ybl", url: "suspicious-site.xyz/login" } as const;
 
+function fetchReports() {
+  return Promise.all([
+    api<Page>("/api/reports?limit=15"),
+    api<{ items: TopReported[] }>("/api/reports/top?limit=10"),
+  ]);
+}
+
 export default function Reports() {
   const [params] = useSearchParams();
   const initialKind = (params.get("kind") as Report["kind"]) || "phone";
@@ -26,16 +33,16 @@ export default function Reports() {
   const [top, setTop] = useState<TopReported[] | null>(null);
   const toast = useToast();
 
-  const load = useCallback(async () => {
-    const [p, t] = await Promise.all([
-      api<Page>("/api/reports?limit=15"),
-      api<{ items: TopReported[] }>("/api/reports/top?limit=10"),
-    ]);
+  const apply = useCallback(([p, t]: [Page, { items: TopReported[] }]) => {
     setMine(p.items);
     setCursor(p.next_cursor);
     setTop(t.items);
   }, []);
-  useEffect(() => { load().catch((e) => setMsg({ ok: false, text: e.message })); }, [load]);
+  const load = useCallback(() => fetchReports().then(apply), [apply]);
+  useEffect(() => {
+    // state is only set in the promise callbacks, after the requests answer
+    fetchReports().then(apply).catch((e) => setMsg({ ok: false, text: e.message }));
+  }, [apply]);
 
   async function more() {
     if (!cursor) return;
