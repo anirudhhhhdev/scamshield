@@ -101,7 +101,9 @@ def fuse(p: float, R: float, C: float) -> float:
 # Safety floor: these red flags are never compatible with a legitimate message (a bank never asks
 # for your OTP, receiving money never needs a PIN, nobody legitimate needs AnyDesk on your phone),
 # so when one fires the verdict is at least "Suspicious" whatever the model says.
-SAFETY_FLOOR_RULES = frozenset({"asks_secret", "upi_collect", "app_install"})
+# B4: the floor applies only to real asks - asks_secret / upi_collect no longer fire when the ask
+# is negated ("never share your OTP") or a known-legitimate context (delivery partner, driver).
+SAFETY_FLOOR_RULES = frozenset({"asks_secret", "upi_collect", "app_install", "prize_hype"})
 
 
 def verdict_for(score: float, ops: dict, hits: set[str] | frozenset[str] = frozenset()) -> str:
@@ -133,6 +135,9 @@ def analyze(text: str, sender: str | None, report_counts: dict[tuple[str, str], 
     ops = model.ops
     pred = model.predict(text)
     flags, rule_spans, idents = rules.check(text, sender)
+    notes = flags[0].pop("notes", [])
+    for f in flags:
+        f.pop("notes", None)
     q = quality_signals(text)
 
     p = pred.scam_probability
@@ -187,6 +192,7 @@ def analyze(text: str, sender: str | None, report_counts: dict[tuple[str, str], 
         elif any(f["hit"] for f in flags):
             advice.append("One or more red flags were found - read the checklist before acting.")
 
+    advice = notes + advice  # B2: short caution tips (collect request, delivery code) come first
     spans = report_spans + rule_spans + (pred.spans if p >= 0.25 or verdict != "Safe" else [])
     top = sorted(probs.items(), key=lambda kv: -kv[1])[:3]
     return {

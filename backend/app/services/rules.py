@@ -8,7 +8,30 @@ from .identifiers import extract, norm_phone
 from .upi import analyze_upi, analyze_upi_link
 from .urls import analyze_url
 
-NEGATION_RE = re.compile(r"\b(do not|don't|dont|never|not|mat|na|nahi|kabhi)\b[^.]{0,25}$", re.I)
+# B4: negation anywhere in the sentence before (or inside) the match, English + Hindi/Hinglish.
+# Bare Hinglish "na" is left out on purpose: "bata do na" is a request tag, not a negation.
+NEGATION_RE = re.compile(
+    r"\b(do not|don't|dont|do n't|never|not|no one|nobody|mat|nahi|nahin|kabhi nahi|kabhi bhi nahi|"
+    r"na (?:bata|bhej|share|de)\w*|kisi ko(?: bhi)? (?:mat|na|nahi))\b|मत|नहीं|कभी नहीं|न बताएं", re.I)
+# "Don't panic, just share the OTP": a contrast word after the negation ends its scope
+CONTRAST_RE = re.compile(r"\b(but|just|only|bas|sirf|however|lekin|par)\b", re.I)
+SENTENCE_END = re.compile(r"[.!?\n।]")
+
+
+def negated(text: str, start: int, end: int) -> bool:
+    """True if a negation word sits in the same sentence before the match (or inside it, as in
+    "OTP kisi ko mat batayein") and no contrast word comes between it and the match."""
+    sent_start = max((m.end() for m in SENTENCE_END.finditer(text, 0, start)), default=0)
+    window = text[sent_start:end]
+    last = None
+    for m in NEGATION_RE.finditer(window):
+        last = m
+    if last is None:
+        return False
+    match_offset = start - sent_start
+    if last.end() <= match_offset and CONTRAST_RE.search(window, last.end(), match_offset):
+        return False
+    return True
 
 
 @dataclass
@@ -26,7 +49,7 @@ class Rule:
         spans = []
         for rx in self._res:
             for m in rx.finditer(text):
-                if self.negatable and NEGATION_RE.search(text[max(0, m.start() - 30):m.start()]):
+                if self.negatable and negated(text, m.start(), m.end()):
                     continue
                 spans.append((m.start(), m.end()))
         return spans
@@ -40,15 +63,17 @@ TEXT_RULES = [
         r"\b(will be|has been|is)\s+(temporarily\s+)?(blocked|suspended|disconnected|deactivated|frozen|closed|locked)\b",
         r"\b(last|final) (chance|warning|reminder|notice)\b",
         r"\bexpires? (today|in \d+)",
+        r"(तुरंत|आज ही|खाता बंद|ब्लॉक हो जाएगा|बंद हो जाएगा)",
     ]),
     Rule("asks_secret", "Asks you to share an OTP, PIN, CVV or password", 0.40, [
         r"\b(share|send|tell|forward|provide|give|reply with|bata\w*|bhej\w*)\b[^.]{0,40}\b(otp|one time password|pin|cvv|password|verification code|\d-digit code|code)\b",
-        r"\b(otp|verification code)\b[^.]{0,30}\b(bata\w*|bhej\w*|forward)\b",
+        r"\b(otp|verification code|pin)\b[^.]{0,30}\b(bata\w*|bhej\w*|forward|share kar\w*)\b",
+        r"(ओटीपी|otp|पिन)[^.।]{0,30}(बताएं|बताइए|बताओ|भेजें|भेजो|शेयर)",
     ], negatable=True),
     Rule("upi_collect", "'Collect request' or 'enter PIN to receive money'", 0.35, [
         r"\b(enter|put|daal\w*|type)\b[^.]{0,20}\b(upi )?pin\b[^.]{0,30}\b(receive|get|claim|credit|milenge|aa jayenge|receive ho)",
-        r"\b(accept|approve)\b[^.]{0,25}\b(collect )?request\b",
-        r"\bcollect request\b",
+        r"\b(accept|approve)\b[^.]{0,25}\b(collect )?request\b[^.]{0,40}\b(receive|get|refund|cashback|claim|credit|prize|reward|paise)",
+        r"\bcollect request\b[^.]{0,40}\b(to receive|to get|refund|cashback|claim|prize|reward)\b",
         r"\bpin daal\w*",
         r"\bscan\b[^.]{0,30}\bqr\b[^.]{0,40}\b(receive|refund|get)\b",
     ]),
@@ -62,9 +87,18 @@ TEXT_RULES = [
         r"\b(install|download)\b[^.]{0,20}\b(app|application)\b[^.]{0,30}(http|www|\.[a-z]{2,6}/)",
     ]),
     Rule("threat", "Threatens arrest, legal action or leaking private content", 0.25, [
-        r"\b(arrest\w*|warrant|fir|cbi|crime branch|cyber (cell|police)|digital arrest|money laundering)\b",
-        r"\b(video|photos?)\b[^.]{0,40}\b(viral|leak\w*|upload\w*|contacts|family)\b",
+        r"\b(arrest\w*|warrant|fir|cbi|crime branch|cyber (cell|police|crime)|digital arrest|money laundering)\b",
+        r"\b(police|inspector|customs|narcotics|ncb|enforcement directorate|trai officer)\b",
+        r"\b(drugs|mdma|narcotic\w*|illegal (items|goods)|fake passports?)\b",
+        r"\b(case|fir|complaint)\b[^.]{0,20}\b(registered|filed|lodged|booked)\b",
+        r"\b(join|stay on|be on|connect on)\b[^.]{0,25}\b(video|skype|whatsapp) call\b",
+        r"\b(video|photos?|pics?)\b[^.]{0,40}\b(viral|leak\w*|upload\w*|contacts|family|relatives)\b",
         r"\b(photos?|videos?) will be (sent|shared|uploaded)",
+        r"\b(bhej\w*|de do|pay|transfer)\b[^.]{0,25}\bwarna\b",
+        r"\bviral kar (dunga|dungi|denge|di jayegi|diya jayega)\b",
+        r"\bsab ?(ko|ke paas|logon ko) bhej (dunga|dungi|denge)\b",
+        r"\b(video|photos?|pics?)\b[^.]{0,15}\bmere paas\b",
+        r"(पुलिस|गिरफ्तार|डिजिटल अरेस्ट)",
     ]),
     Rule("money_lure", "Promises prizes, guaranteed returns or easy daily income", 0.15, [
         r"\b(you('ve| have)? won|winner|lucky draw|lottery|jeete|inam)\b",
@@ -73,6 +107,7 @@ TEXT_RULES = [
         r"\bearn\b[^.]{0,30}\b(daily|per day|roz|weekly|per task)\b",
         r"\b(work from home|ghar baithe|part[- ]time job)\b",
         r"\b\d+% (daily|return)",
+        r"(लॉटरी|इनाम|जीत गए)",
     ]),
     Rule("fee_first", "Asks for a fee before you receive money, a job or a prize", 0.15, [
         r"\b(processing|registration|joining|file|insurance|clearance|delivery|gst|training|withdrawal tax|security deposit|redelivery) (fee|charges?|tax)\b",
@@ -83,7 +118,27 @@ FORMAT_RE = [
     re.compile(r"!{2,}"),
     re.compile(r"\b(dear (customer|user|consumer|valued customer|winner))\b", re.I),
     re.compile(r"\b(acount|verfy|immediatly|updte|suspand|recieve|detials|plz|kindly)\b", re.I),
+    re.compile(r"(?:[\U0001F300-\U0001FAFF\u2600-\u27BF]\s*){3,}"),  # emoji runs (B3 #13)
 ]
+
+# B2: contexts where sharing a code is how the service works (delivery partner, driver, ...)
+LEGIT_RECIPIENT_RE = re.compile(
+    r"\b(with|to)\s+(the\s+|your\s+|our\s+)?(delivery\s+(partner|agent|executive|associate|person)|driver|captain|"
+    r"rider|technician|valet|agent at (the|your) door)\b"
+    r"|\b(delivery partner|driver|captain|rider|delivery agent)\s+ko\b"
+    r"|\bat (the time of )?(delivery|pickup|your doorstep)\b"
+    r"|\bto (receive|collect) (your|the) (order|package|parcel|delivery)\b"
+    r"|\bto (start|begin|end) (your |the )?(ride|trip)\b"
+    r"|\bonly (after|when) (you are in the car|boarding|receiving)", re.I)
+SCAM_RECIPIENT_RE = re.compile(
+    r"\b(caller|bank (officer|staff|executive|manager)|executive|customer care|helpline|our team|kyc (officer|desk)|"
+    r"police|officer|this number|whatsapp|reply|sms)\b|https?://|\bbit\.ly|\.apk\b", re.I)
+# B2 #5, #6: wifi passwords and promo / referral codes are not secrets
+HARMLESS_SECRET_RE = re.compile(
+    r"\b(wi-?fi|hotspot|wifi ka) (password|pass)\b|\b(promo|coupon|referral|discount|gift) code\b"
+    r"|\bcode\s+[A-Z]{2,}[A-Z0-9]*\d+[A-Z0-9]*\b|\bto (your |all your )?friends\b", re.I)
+COLLECT_MENTION_RE = re.compile(r"\bcollect request\b", re.I)
+PRIZE_RE = re.compile(r"\b(you('ve| have)? won|winner|lucky draw|lottery|jeete)\b|जीत", re.I)
 
 BRAND_RE = re.compile(r"\b(sbi|hdfc|icici|axis|kotak|pnb|bank|yono|paytm|phonepe|google pay|amazon|flipkart|"
                       r"electricity|bescom|bijli|india post|courier|rbi|npci|police|cbi|kbc|jio|airtel)\b", re.I)
@@ -96,10 +151,22 @@ def check(text: str, sender: str | None = None) -> tuple[list[dict], list[dict],
     flags: list[dict] = []
     spans: list[dict] = []
 
+    notes: list[str] = []
     for rule in TEXT_RULES:
         hits = rule.find(text)
+        if rule.id == "asks_secret" and hits:
+            legit = LEGIT_RECIPIENT_RE.search(text) and not SCAM_RECIPIENT_RE.search(text)
+            harmless = [h for h in hits if HARMLESS_SECRET_RE.search(text[max(0, h[0] - 10):h[1] + 25])]
+            if legit:
+                notes.append("Shares a code with a delivery partner or driver, which is how these services work. "
+                             "Only give it in person, never to a caller.")
+                hits = []
+            elif harmless:
+                hits = [h for h in hits if h not in harmless]
         flags.append({"id": rule.id, "label": rule.label, "hit": bool(hits), "weight": rule.weight if hits else 0.0})
         spans += [{"start": s, "end": e, "text": text[s:e], "source": "rule", "rule": rule.id} for s, e in hits]
+    if COLLECT_MENTION_RE.search(text) and not next(f for f in flags if f["id"] == "upi_collect")["hit"]:
+        notes.append("A collect request takes money FROM you. Approve it only if you know the person and expect to pay.")
 
     # identifiers -> link / UPI rules
     idents = extract(text)
@@ -163,4 +230,11 @@ def check(text: str, sender: str | None = None) -> tuple[list[dict], list[dict],
                   "weight": 0.08 if fmt else 0.0})
     if fmt:
         spans += [{"start": s, "end": e, "text": text[s:e], "source": "rule", "rule": "format_anomaly"} for s, e in fmt_hits]
+    # B3 #13: a prize claim dressed up with emoji / "!!!" and nothing else ("🎉🎉🎉 You won!!! 🎁")
+    hype = bool(PRIZE_RE.search(text)) and fmt
+    flags.append({"id": "prize_hype", "label": "Claims you won a prize, with excited formatting", "hit": hype,
+                  "weight": 0.1 if hype else 0.0})
+    for f in flags:
+        f.setdefault("notes", [])
+    flags[0]["notes"] = notes  # carried to the analyzer as caution tips
     return flags, spans, idents
