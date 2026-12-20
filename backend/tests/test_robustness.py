@@ -72,6 +72,7 @@ def test_uncertain_model_band_abstains():
     class Fake:
         ops = model.ops
         version = model.version
+        card = model.card
 
         def predict(self, text):
             p = model.predict(text)

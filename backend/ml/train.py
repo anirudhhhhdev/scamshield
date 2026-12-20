@@ -27,10 +27,10 @@ from .templates import ALL_CATEGORIES, CATEGORY_LABELS
 
 BACKEND = Path(__file__).resolve().parents[1]
 DEFAULT_CONFIG = REPO_ROOT / "experiments" / "configs" / "combined.json"
-DEFAULT_VERSION = "2.0.0"
+DEFAULT_VERSION = "2.1.0"
 
 LIMITATIONS = [
-    "The 13-way scam category head is trained ONLY on synthetic, template-generated Indian messages; its "
+    "The 14-way scam category head is trained ONLY on synthetic, template-generated Indian messages; its "
     "labels have never been validated on real messages.",
     "The only real labelled SMS data (UCI SMS Spam Collection, 2011) is English, UK/Singapore and "
     "labels generic spam vs ham - not Indian UPI/KYC fraud, and it counts marketing as spam.",

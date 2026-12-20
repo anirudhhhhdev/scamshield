@@ -28,6 +28,33 @@ def normalize(text: str) -> str:
     return "".join(out)
 
 
+_DIGIT_RUN = re.compile(r"\d+")
+
+
+def _bucket(n: int) -> str:
+    """Digit-run length bucket: short numbers / amounts, OTP-like, 7-9 digits, phone-like, long refs."""
+    if n <= 3:
+        return "0"
+    if n <= 6:
+        return "4"
+    if n <= 9:
+        return "7"
+    if n == 10:
+        return "9"
+    return "8"
+
+
+def normalize_buckets(text: str) -> str:
+    """Variant of `normalize` (B4): every digit of a run becomes the run's LENGTH BUCKET digit, so
+    char n-grams can tell an OTP (4-6 digits) from a phone number (10) or a UPI ref (12) even when
+    the n-gram window is shorter than the number. Still length-preserving."""
+    base = normalize(text)
+    return _DIGIT_RUN.sub(lambda m: _bucket(len(m.group())) * len(m.group()), base)
+
+
+NORMALIZERS = {"zero": normalize, "buckets": normalize_buckets}
+
+
 def letter_stats(text: str) -> tuple[int, int]:
     """(letters, latin_letters). Latin = ASCII letters and Latin-1/Extended letters."""
     letters = latin = 0

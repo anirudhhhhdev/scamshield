@@ -163,7 +163,7 @@ export default function Insights() {
         <div className="panel">
           <div className="panel-h"><h2>About the model</h2>{model?.card && <span className="right mono small muted">v{model.card.model_version}</span>}</div>
           <div className="panel-b" style={{ fontSize: 13, display: "grid", gap: 10 }} data-testid="model-summary">
-            <p>TF-IDF word and character n-grams feed a calibrated logistic regression (scam or not) and a 13-way pattern classifier. Rule checks and community reports are combined with the model score.</p>
+            <p>TF-IDF word and character n-grams feed a calibrated logistic regression (scam or not) and a 14-way pattern classifier. Rule checks and community reports are combined with the model score.</p>
             {model?.card ? (
               <>
                 <table className="cm">

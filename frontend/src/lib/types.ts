@@ -154,6 +154,7 @@ export const CATEGORY_LABELS: Record<string, string> = {
   otp_harvest: "OTP harvesting",
   investment_crypto: "Investment / crypto",
   sextortion_threat: "Sextortion / threat",
+  digital_arrest: "Digital arrest / police impersonation",
   legit_transactional: "Legit transactional",
   promotional: "Promotional",
   personal: "Personal",
