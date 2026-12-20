@@ -26,3 +26,6 @@ e2e/.logs/
 # per-message scores and transformer checkpoints (large; regenerate with ml.analysis / ml.transformer)
 experiments/results/**/scores.npz
 backend/models/distilbert*/
+
+# real, consent-based messages are private (see backend/data/realworld/README.md)
+backend/data/realworld/*.jsonl
