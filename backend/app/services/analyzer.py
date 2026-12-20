@@ -4,8 +4,9 @@ Risk formula (noisy-OR: each source independently "explains" the risk)
 
     p = calibrated scam probability from the model            (0..1)
     R = min(0.6, sum of weights of the red-flag rules that fired)
-    C = 0 if no identifier was reported, else min(0.65, 0.20 + 0.15 * n)
-        where n = most distinct users that reported any phone / UPI ID / URL in the message
+    C = 0 if fewer than 3 counted reporters, else min(0.6, 0.1 * n)
+        where n = most counted reporters of any phone / UPI ID / URL in the message
+        (counted = account >= 24 h old, not the demo account, identifier not hidden; B10)
     risk  = 100 * (1 - (1 - 0.9 * p) * (1 - R) * (1 - C))
 
 The Safe / Suspicious / Scam cut-offs are NOT constants in this file: they are operating
@@ -80,8 +81,12 @@ ADVICE = {
 }
 
 
+MIN_REPORTERS = 3
+
+
 def community_component(n: int) -> float:
-    return 0.0 if n <= 0 else min(0.65, 0.20 + 0.15 * n)
+    """Unverified reports change the score only from MIN_REPORTERS independent reporters (B10)."""
+    return 0.0 if n < MIN_REPORTERS else round(min(0.6, 0.1 * n), 3)
 
 
 def rules_component(flags: list[dict]) -> float:
@@ -137,7 +142,7 @@ def analyze(text: str, sender: str | None, report_counts: dict[tuple[str, str], 
     for it in idents:
         n = report_counts.get((it["kind"], it["value"]), 0)
         it["reports"] = n
-        if n:
+        if n >= MIN_REPORTERS:
             n_max = max(n_max, n)
             report_spans.append({"start": it["start"], "end": it["end"], "text": it["raw"], "source": "report",
                                  "rule": "community_report"})
@@ -148,9 +153,10 @@ def analyze(text: str, sender: str | None, report_counts: dict[tuple[str, str], 
     reasons = abstain_reasons(q, p, R, C, risky_ident, ops)
     status = "insufficient_confidence" if reasons else "decided"
 
-    flags.append({"id": "community_report", "label": "Contains a number, UPI ID or link reported by other users",
+    flags.append({"id": "community_report",
+                  "label": f"Contains a number, UPI ID or link reported by {MIN_REPORTERS}+ other users",
                   "hit": n_max > 0, "weight": round(C, 3),
-                  "details": [f"{it['raw']}: reported by {it['reports']} user{'s' if it['reports'] != 1 else ''}"
+                  "details": [f"{it['raw']}: reported by {it['reports']} user{'s' if it['reports'] != 1 else ''} (unverified)"
                               for it in idents if it.get("reports")]})
 
     probs = pred.category_probs

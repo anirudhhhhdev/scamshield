@@ -11,7 +11,7 @@ from ..config import get_settings
 from ..db import get_db
 from ..security import current_user
 from ..services.classifier import artifact_paths, get_model, model_status
-from .reports import top_identifiers
+from ..services.community import top_identifiers
 
 router = APIRouter(prefix="/api", tags=["insights"])
 TZ = "Asia/Kolkata"
@@ -72,7 +72,7 @@ async def insights(user: dict = Depends(current_user), days: int = Query(30, ge=
                    "avg_score": round(t["avg_score"]) if t["avg_score"] is not None else None,
                    "my_reports": my_reports, "abstained": t["abstained"], "demo_checks": t["demo"]},
         "flags": [{"id": f["_id"], "n": f["n"]} for f in facet["flags"]],
-        "top_reported": await top_identifiers(8),
+        "top_reported": await top_identifiers(8, bool(user.get("is_demo"))),
     }
 
 

@@ -67,9 +67,15 @@ def test_community_reports_raise_score(model):
     text = "Please call me back on 9876501234 regarding your order"
     base = analyze(text, None, {})
     reported = analyze(text, None, {("phone", "9876501234"): 3})
-    assert reported["score"] > base["score"] + 20
+    assert reported["score"] >= base["score"] + 5
     assert next(f for f in reported["flags"] if f["id"] == "community_report")["hit"]
-    assert community_component(0) == 0 and community_component(10) == 0.65
+    # B10: one or two unverified reports never change the score
+    for n in (1, 2):
+        few = analyze(text, None, {("phone", "9876501234"): n})
+        assert few["score"] == base["score"]
+        assert not next(f for f in few["flags"] if f["id"] == "community_report")["hit"]
+    assert community_component(0) == 0 and community_component(2) == 0
+    assert community_component(3) == 0.3 and community_component(10) == 0.6
 
 
 def test_verdict_bands_come_from_model_card(model):

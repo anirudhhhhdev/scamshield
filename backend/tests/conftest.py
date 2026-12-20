@@ -37,6 +37,8 @@ def auth_headers(client):
 def _reset_rate_limits():
     from app import ratelimit
     from app.auth import limiter
+    from app.services import community
     ratelimit.reset_all()
+    community.clear_cache()
     limiter.clear()
     yield

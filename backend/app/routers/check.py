@@ -4,15 +4,16 @@ from datetime import datetime, timezone
 
 from bson import ObjectId
 from bson.errors import InvalidId
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from starlette.concurrency import run_in_threadpool
 
 from ml.templates import ALL_CATEGORIES, CATEGORY_LABELS
 
+from .. import ratelimit
 from ..config import get_settings
 from ..db import get_db
 from ..schemas import CheckIn
-from ..security import current_user
+from ..security import current_user, optional_user
 from ..services import identifiers
 from ..services.analyzer import analyze
 from ..services.classifier import get_model
@@ -21,10 +22,10 @@ from ..services.community import report_counts
 router = APIRouter(prefix="/api", tags=["check"])
 
 
-async def run_analysis(body: CheckIn) -> dict:
+async def run_analysis(body: CheckIn, include_demo: bool = False) -> dict:
     # cheap regex pass first so community counts can be fetched in one aggregation
     pairs = [(i["kind"], i["value"]) for i in identifiers.extract(body.text)]
-    counts = await report_counts(pairs)
+    counts = await report_counts(pairs, include_demo)
     model = get_model()  # raises ModelUnavailable -> 503 before any work is queued
     try:
         return await asyncio.wait_for(run_in_threadpool(analyze, body.text, body.sender, counts, model),
@@ -60,14 +61,25 @@ def serialize(doc: dict, full: bool = False) -> dict:
 
 
 @router.post("/check/analyze")
-async def analyze_live(body: CheckIn, user: dict = Depends(current_user)):
-    """Analyse without saving (used for live analysis while typing)."""
-    return await run_analysis(body)
+async def analyze_live(body: CheckIn, request: Request, user: dict | None = Depends(optional_user)):
+    """Analyse without saving. Works without an account (B1): guests are limited per IP
+    (20/minute, 300/day by default) and nothing is stored for them."""
+    ip = ratelimit.client_ip(request)
+    if user is None:
+        ratelimit.enforce((ratelimit.GUEST_PER_MIN, ip), (ratelimit.GUEST_PER_DAY, ip))
+    else:
+        ratelimit.enforce((ratelimit.ANALYZE_PER_USER, str(user["_id"])), (ratelimit.ANALYZE_PER_IP, ip))
+    return await run_analysis(body, bool(user and user.get("is_demo")))
 
 
 @router.post("/checks", status_code=201)
-async def create_check(body: CheckIn, user: dict = Depends(current_user)):
-    result = await run_analysis(body)
+async def create_check(body: CheckIn, request: Request, user: dict = Depends(current_user)):
+    demo = bool(user.get("is_demo"))
+    limits = [(ratelimit.SAVE_PER_USER, str(user["_id"])), (ratelimit.ANALYZE_PER_IP, ratelimit.client_ip(request))]
+    if demo:
+        limits.append((ratelimit.DEMO_WRITES, str(user["_id"])))
+    ratelimit.enforce(*limits)
+    result = await run_analysis(body, demo)
     doc = {
         "user_id": user["_id"],
         "text": body.text,

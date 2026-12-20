@@ -43,6 +43,23 @@ async def ensure_indexes() -> None:
                                   unique=True, name="uniq_user_identifier")
     await db.reports.create_index([("kind", ASCENDING), ("value", ASCENDING)])
     await db.reports.create_index([("user_id", ASCENDING), ("_id", DESCENDING)])
+    await db.moderation.create_index([("kind", ASCENDING), ("value", ASCENDING)], unique=True)
+
+
+async def backfill_report_eligibility() -> int:
+    """One-off migration (B10): reports saved before the `eligible` flag existed get it, using the
+    same rule as new reports (account >= 24 h old at report time, not a demo account)."""
+    from datetime import timedelta
+    db = get_db()
+    n = 0
+    async for r in db.reports.find({"eligible": {"$exists": False}}, {"user_id": 1, "created_at": 1, "demo": 1}):
+        u = await db.users.find_one({"_id": r["user_id"]}, {"created_at": 1, "is_demo": 1}) or {}
+        demo = bool(r.get("demo") or u.get("is_demo"))
+        made = u.get("created_at")
+        ok = not demo and made is not None and r["created_at"] - made >= timedelta(hours=24)
+        await db.reports.update_one({"_id": r["_id"]}, {"$set": {"eligible": ok, "demo": demo}})
+        n += 1
+    return n
 
 
 async def ensure_indexes_forever(first_delay: float = 0.0, max_delay: float = 60.0) -> None:
@@ -52,6 +69,9 @@ async def ensure_indexes_forever(first_delay: float = 0.0, max_delay: float = 60
     while True:
         try:
             await ensure_indexes()
+            migrated = await backfill_report_eligibility()
+            if migrated:
+                log.info("backfilled eligibility on %d old reports", migrated)
             state.update(indexes_ready=True, last_error=None)
             log.info("indexes ready")
             return

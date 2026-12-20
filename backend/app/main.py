@@ -21,7 +21,7 @@ from . import db as dbmod
 from .bodylimit import BodySizeLimit
 from .db import close_client, ensure_indexes_forever, get_db
 from .security import bearer, optional_user
-from .routers import check, insights, lookup, reports
+from .routers import admin, check, insights, lookup, reports
 from .services.classifier import ModelUnavailable, load_model, model_status
 
 settings = get_settings()
@@ -111,6 +111,7 @@ app.include_router(check.router)
 app.include_router(lookup.router)
 app.include_router(reports.router)
 app.include_router(insights.router)
+app.include_router(admin.router)
 
 
 async def _db_ok() -> bool:

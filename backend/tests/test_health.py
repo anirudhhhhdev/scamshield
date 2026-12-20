@@ -76,7 +76,11 @@ def test_startup_survives_unreachable_mongo(monkeypatch):
         if calls["n"] < 3:
             raise ServerSelectionTimeoutError("dns")
 
+    async def nothing_to_backfill():
+        return 0
+
     monkeypatch.setattr(dbmod, "ensure_indexes", flaky)
+    monkeypatch.setattr(dbmod, "backfill_report_eligibility", nothing_to_backfill)
     monkeypatch.setitem(dbmod.state, "indexes_ready", False)
     asyncio.run(dbmod.ensure_indexes_forever(first_delay=0.01, max_delay=0.02))
     assert calls["n"] == 3 and dbmod.state["indexes_ready"] and dbmod.state["last_error"] is None
