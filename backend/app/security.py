@@ -24,10 +24,12 @@ def verify_password(password: str, hashed: str) -> bool:
         return False
 
 
-def create_token(user_id: str) -> str:
+def create_token(user_id: str, token_version: int = 0) -> str:
+    """`tv` is the user's token_version: bumping it (log out everywhere, password change,
+    account deletion) invalidates every token issued before (A10)."""
     s = get_settings()
     exp = datetime.now(timezone.utc) + timedelta(minutes=s.jwt_expire_minutes)
-    return jwt.encode({"sub": user_id, "exp": exp}, s.jwt_secret, algorithm="HS256")
+    return jwt.encode({"sub": user_id, "tv": token_version, "exp": exp}, s.jwt_secret, algorithm="HS256")
 
 
 INVALID = "Invalid or expired session"
@@ -50,7 +52,7 @@ async def current_user(creds: HTTPAuthorizationCredentials | None = Depends(bear
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Not authenticated")
     payload = _decode(creds.credentials)
     user = await get_db().users.find_one({"_id": payload["_oid"]})
-    if not user:
+    if not user or payload.get("tv", 0) != user.get("token_version", 0):
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, INVALID)
     return user
 

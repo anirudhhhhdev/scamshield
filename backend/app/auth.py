@@ -24,10 +24,29 @@ class RegisterIn(BaseModel):
     @field_validator("password")
     @classmethod
     def bcrypt_limit(cls, v: str) -> str:
-        if len(v.encode()) > 72:
-            raise ValueError("Password is too long. Use at most 72 bytes - emoji and non-English letters "
-                             "take 2-4 bytes each, so try a shorter password")
-        return v
+        return _bcrypt_limit(v)
+
+
+def _bcrypt_limit(v: str) -> str:
+    if len(v.encode()) > 72:
+        raise ValueError("Password is too long. Use at most 72 bytes - emoji and non-English letters "
+                         "take 2-4 bytes each, so try a shorter password")
+    return v
+
+
+class ChangePasswordIn(BaseModel):
+    current_password: str = Field(max_length=128)
+    new_password: str = Field(min_length=8, max_length=128)
+
+    @field_validator("new_password")
+    @classmethod
+    def bcrypt_limit(cls, v: str) -> str:
+        return _bcrypt_limit(v)
+
+
+class DeleteAccountIn(BaseModel):
+    password: str = Field(max_length=128)
+    confirm: str = Field(description='Must be the word "DELETE"')
 
 
 class LoginIn(BaseModel):
@@ -104,7 +123,7 @@ async def register(body: RegisterIn, request: Request):
     except DuplicateKeyError:
         raise HTTPException(409, "An account with this email already exists")
     doc["_id"] = res.inserted_id
-    return {"token": create_token(str(res.inserted_id)), "user": public_user(doc)}
+    return {"token": create_token(str(res.inserted_id), 0), "user": public_user(doc)}
 
 
 @router.post("/login")
@@ -116,9 +135,83 @@ async def login(body: LoginIn, request: Request):
         limiter.fail(email, ip)
         raise HTTPException(401, "Incorrect email or password")
     limiter.success(email, ip)
-    return {"token": create_token(str(u["_id"])), "user": public_user(u)}
+    return {"token": create_token(str(u["_id"]), u.get("token_version", 0)), "user": public_user(u)}
 
 
 @router.get("/me")
 async def me(user: dict = Depends(current_user)):
     return public_user(user)
+
+
+def _not_demo(user: dict) -> None:
+    if user.get("is_demo"):
+        raise HTTPException(403, "The shared demo account cannot be changed. Sign up for your own account.")
+
+
+async def _bump_token_version(user: dict) -> int:
+    res = await get_db().users.find_one_and_update({"_id": user["_id"]}, {"$inc": {"token_version": 1}},
+                                                   projection={"token_version": 1}, return_document=True)
+    return res["token_version"]
+
+
+@router.post("/change-password")
+async def change_password(body: ChangePasswordIn, request: Request, user: dict = Depends(current_user)):
+    """Signs out every other session (token_version + 1) and returns a fresh token for this one."""
+    _not_demo(user)
+    ip = client_ip(request)
+    limiter.check(user["email"], ip)
+    if not verify_password(body.current_password, user["password_hash"]):
+        limiter.fail(user["email"], ip)
+        raise HTTPException(400, "Your current password is not correct")
+    await get_db().users.update_one({"_id": user["_id"]}, {"$set": {"password_hash": hash_password(body.new_password)}})
+    tv = await _bump_token_version(user)
+    return {"token": create_token(str(user["_id"]), tv), "user": public_user(user)}
+
+
+@router.post("/logout-all", status_code=204)
+async def logout_everywhere(user: dict = Depends(current_user)):
+    """Invalidates every token for this account, including the one used for this request."""
+    _not_demo(user)
+    await _bump_token_version(user)
+
+
+@router.delete("/me", status_code=204)
+async def delete_account(body: DeleteAccountIn, request: Request, user: dict = Depends(current_user)):
+    """Deletes the account and everything it owns: saved checks and community reports."""
+    _not_demo(user)
+    if body.confirm != "DELETE":
+        raise HTTPException(422, 'Type DELETE to confirm')
+    ip = client_ip(request)
+    limiter.check(user["email"], ip)
+    if not verify_password(body.password, user["password_hash"]):
+        limiter.fail(user["email"], ip)
+        raise HTTPException(400, "Your password is not correct")
+    db = get_db()
+    await _bump_token_version(user)  # any token still out there stops working even mid-deletion
+    await db.checks.delete_many({"user_id": user["_id"]})
+    reports = await db.reports.find({"user_id": user["_id"]}, {"kind": 1, "value": 1}).to_list(None)
+    await db.reports.delete_many({"user_id": user["_id"]})
+    from .services.community import forget
+    for r in reports:
+        forget(r["kind"], r["value"])
+    await db.users.delete_one({"_id": user["_id"]})
+
+
+@router.get("/me/export")
+async def export_my_data(user: dict = Depends(current_user)):
+    """Everything stored about this account, as JSON ("Download my data")."""
+    db = get_db()
+    checks = await db.checks.find({"user_id": user["_id"]}).sort("_id", -1).to_list(None)
+    reports = await db.reports.find({"user_id": user["_id"]}).sort("_id", -1).to_list(None)
+
+    def clean(d: dict) -> dict:
+        out = {k: v for k, v in d.items() if k not in ("user_id", "password_hash")}
+        out["id"] = str(out.pop("_id"))
+        for k, v in out.items():
+            if isinstance(v, datetime):
+                out[k] = v.isoformat()
+        return out
+
+    return {"exported_at": datetime.now(timezone.utc).isoformat(),
+            "account": clean(dict(user)), "checks": [clean(c) for c in checks],
+            "reports": [clean(r) for r in reports]}
