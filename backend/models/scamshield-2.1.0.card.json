@@ -188,19 +188,19 @@
     "full_system_test": {
       "synthetic_test": {
         "flag_if_suspicious_or_scam": {
-          "precision": 0.9825,
-          "recall": 0.9557,
-          "f1": 0.9689
+          "precision": 0.9977,
+          "recall": 0.9497,
+          "f1": 0.9731
         },
         "flag_if_scam": {
-          "precision": 0.9885,
-          "recall": 0.9527,
-          "f1": 0.9703
+          "precision": 1.0,
+          "recall": 0.9468,
+          "f1": 0.9727
         },
         "verdict_counts": {
-          "Safe": 1030,
-          "Suspicious": 12,
-          "Scam": 1304
+          "Safe": 1058,
+          "Suspicious": 7,
+          "Scam": 1281
         },
         "abstention": {
           "abstained": 294,
@@ -210,19 +210,19 @@
       },
       "uci_test": {
         "flag_if_suspicious_or_scam": {
-          "precision": 0.989,
-          "recall": 0.9375,
-          "f1": 0.9626
+          "precision": 0.9886,
+          "recall": 0.9062,
+          "f1": 0.9457
         },
         "flag_if_scam": {
           "precision": 1.0,
-          "recall": 0.9375,
-          "f1": 0.9677
+          "recall": 0.9062,
+          "f1": 0.9508
         },
         "verdict_counts": {
-          "Safe": 683,
+          "Safe": 686,
           "Suspicious": 1,
-          "Scam": 90
+          "Scam": 87
         },
         "abstention": {
           "abstained": 10,
@@ -232,19 +232,19 @@
       },
       "all_scam_spam_short": {
         "flag_if_suspicious_or_scam": {
-          "precision": 0.3004,
-          "recall": 0.127,
-          "f1": 0.1785
+          "precision": 0.3142,
+          "recall": 0.0395,
+          "f1": 0.0702
         },
         "flag_if_scam": {
-          "precision": 0.2949,
-          "recall": 0.122,
-          "f1": 0.1726
+          "precision": 0.3171,
+          "recall": 0.0382,
+          "f1": 0.0681
         },
         "verdict_counts": {
-          "Safe": 6871,
-          "Suspicious": 33,
-          "Scam": 1485
+          "Safe": 7937,
+          "Suspicious": 20,
+          "Scam": 432
         },
         "abstention": {
           "abstained": 2197,
@@ -439,12 +439,81 @@
           "ece": 0.056
         }
       }
+    },
+    "full_system_test_noisy_or": {
+      "synthetic_test": {
+        "flag_if_suspicious_or_scam": {
+          "precision": 0.9825,
+          "recall": 0.9557,
+          "f1": 0.9689
+        },
+        "flag_if_scam": {
+          "precision": 0.9885,
+          "recall": 0.9527,
+          "f1": 0.9703
+        },
+        "verdict_counts": {
+          "Safe": 1030,
+          "Suspicious": 12,
+          "Scam": 1304
+        },
+        "abstention": {
+          "abstained": 294,
+          "coverage": 0.8747,
+          "model_accuracy_on_covered": 0.9868
+        }
+      },
+      "uci_test": {
+        "flag_if_suspicious_or_scam": {
+          "precision": 0.989,
+          "recall": 0.9375,
+          "f1": 0.9626
+        },
+        "flag_if_scam": {
+          "precision": 1.0,
+          "recall": 0.9375,
+          "f1": 0.9677
+        },
+        "verdict_counts": {
+          "Safe": 683,
+          "Suspicious": 1,
+          "Scam": 90
+        },
+        "abstention": {
+          "abstained": 10,
+          "coverage": 0.9871,
+          "model_accuracy_on_covered": 0.9974
+        }
+      },
+      "all_scam_spam_short": {
+        "flag_if_suspicious_or_scam": {
+          "precision": 0.3004,
+          "recall": 0.127,
+          "f1": 0.1785
+        },
+        "flag_if_scam": {
+          "precision": 0.2949,
+          "recall": 0.122,
+          "f1": 0.1726
+        },
+        "verdict_counts": {
+          "Safe": 6871,
+          "Suspicious": 33,
+          "Scam": 1485
+        },
+        "abstention": {
+          "abstained": 2197,
+          "coverage": 0.7381,
+          "model_accuracy_on_covered": 0.4761
+        }
+      }
     }
   },
   "test_set_notes": {
     "synthetic_test": "SYNTHETIC - held-out templates, never seen in training",
     "uci_test": "REAL - UCI SMS Spam Collection, stratified 15% test split",
-    "all_scam_spam_short": "REAL - multilingual email/message spam, out-of-domain stress test"
+    "all_scam_spam_short": "REAL - multilingual email/message spam, out-of-domain stress test",
+    "full_system_fusion": "full_system_test = shipped system (learned combiner), copied from experiments/results/fusion-v2.1.0-20261220-124028/fusion.json; full_system_test_noisy_or = the training run's noisy-OR numbers. Abstention counts do not depend on the fusion and are from the training run."
   },
   "categories": {
     "kyc_bank": "KYC / bank impersonation",
