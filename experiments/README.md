@@ -10,7 +10,7 @@ The runner needs Python on the path with the backend requirements installed. Run
 python -m ml.data.registry          # run from backend/: downloads UCI + all-scam-spam, builds data/processed/*.csv
 python experiments/run.py --config experiments/configs/syn2real.json
 python experiments/run.py --config experiments/configs/real_uci.json
-cd backend && python -m ml.train    # the "combined" config + saves the production artifact
+cd backend && python -m ml.train    # the "combined-buckets" config (v2.1.0) + saves the production artifact
 ```
 
 A run writes `experiments/results/<name>-<UTC timestamp>/`, which contains:
