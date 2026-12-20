@@ -60,10 +60,13 @@ export default function Reports() {
     setBusy(true);
     setMsg(null);
     try {
-      const r = await api<Report & { summary: { count: number } }>("/api/reports", {
+      const r = await api<Report & { counts: boolean; summary: { count: number } }>("/api/reports", {
         method: "POST", json: { kind, value, category, note: note || null },
       });
-      setMsg({ ok: true, text: `Reported ${r.value}. ${r.summary.count} user${r.summary.count > 1 ? "s have" : " has"} reported it so far.` });
+      const n = r.summary.count;
+      setMsg({ ok: true, text: r.counts
+        ? `Reported ${r.value}. ${n} user${n === 1 ? " has" : "s have"} reported it (unverified). It affects scores once 3 different people report it.`
+        : `Reported ${r.value}. Reports from accounts younger than 24 hours (and from the demo account) are kept but not counted yet.` });
       setValue("");
       setNote("");
       await load();
