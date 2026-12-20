@@ -6,11 +6,12 @@
   "git_commit": "8d2056caeb8ebcfce97b2c6610cb6f3c04420f56",
   "intended_use": "Assist a person in judging whether an SMS / WhatsApp message is a scam. Advisory only - not a guarantee, not for automated blocking.",
   "pipeline": [
-    "normalise text (lower-case, digits->0, length preserving)",
+    "normalise text (lower-case; each digit run replaced by a length-bucket token: number_mode=buckets, chosen on validation)",
     "TF-IDF word 1-2-grams + char_wb 3-5-grams",
     "logreg_cal: LogisticRegression(class_weight=balanced) + sigmoid calibration, GroupKFold(3)",
-    "multinomial LogisticRegression category head (synthetic labels)",
-    "rule engine + community reports fused with noisy-OR",
+    "multinomial LogisticRegression category head, 14 classes (synthetic labels)",
+    "learned score combiner: LogisticRegression on [model logit, rule flags] fitted on the validation split (ml/fusion.py); rules too rare on validation (<20 hits) and community reports are added with noisy-OR",
+    "safety floor: some rules (OTP/PIN ask, collect request, app install, prize hype, extortion) never allow a Safe verdict",
     "operating points + uncertain band chosen on validation"
   ],
   "training_data": {
@@ -462,10 +463,13 @@
     "personal": "Personal"
   },
   "limitations": [
-    "The 14-way scam category head is trained ONLY on synthetic, template-generated Indian messages; its labels have never been validated on real messages.",
+    "The 14-way scam category head is trained ONLY on synthetic, template-generated Indian messages; its labels have never been validated on real messages. digital_arrest (new in 2.1.0) has 14 hand-written templates.",
     "The only real labelled SMS data (UCI SMS Spam Collection, 2011) is English, UK/Singapore and labels generic spam vs ham - not Indian UPI/KYC fraud, and it counts marketing as spam.",
-    "Trained on English and romanised Hindi only; Devanagari and other scripts trigger 'insufficient confidence'.",
+    "Trained on English and romanised Hindi only. A few Devanagari key phrases are covered by rules; otherwise Devanagari and other scripts lead to 'insufficient confidence'.",
     "Out-of-domain email-style spam (all-scam-spam short subset) is detected poorly - see the model card metrics.",
+    "The learned combiner's weights are fitted on a validation split that is mostly synthetic. It beat noisy-OR on validation (log-loss 0.1377 -> 0.0445) but lowered recall on real UCI test SMS (0.938 -> 0.906) and on out-of-domain data (experiments/results/fusion-v2.1.0-20261220-124028).",
+    "With the learned combiner the validation-chosen cut-offs are 85 (Suspicious) and 86 (Scam), so the Suspicious band is almost empty; most Suspicious verdicts come from the safety floor.",
+    "Many genuine bank/UPI alerts land in the uncertain band and get 'insufficient confidence' instead of Safe (7 of 33 hand-written legit messages, none called Scam).",
     "Scam scripts change quickly; a TF-IDF model only knows words it has seen.",
     "Probabilities are calibrated on the validation mix of synthetic + UCI data; calibration on real Indian traffic is not measured."
   ],
@@ -500,5 +504,12 @@
     "suspicious_score": 85,
     "scam_score": 86,
     "comparison_run": "fusion-v2.1.0-20261220-124028"
+  },
+  "evaluation_extra": {
+    "handwritten_regression": {
+      "data": "backend/tests/data/handwritten_messages.jsonl (HAND-WRITTEN, not real messages)",
+      "dev": "30/35 (baseline v2.0.0: 17/35) - experiments/results/regression-final-v2.1.0-20261220-130505",
+      "holdout": "22/24 (baseline v2.0.0: 17/24), scored once after all changes - same folder; baseline in regression-baseline-v2.0.0-20261219-191142"
+    }
   }
 }
