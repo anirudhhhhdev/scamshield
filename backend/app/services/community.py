@@ -138,6 +138,6 @@ async def top_identifiers(limit: int, include_demo: bool = False) -> list[dict]:
             continue
         cats = r["categories"]
         out.append({"kind": key[0], "value": key[1], "reports": r["reports"],
-                    "category": max(set(cats), key=cats.count), "last_reported": r["last"].isoformat(),
+                    "category": max(set(cats), key=cats.count) if cats else "other", "last_reported": r["last"].isoformat(),
                     "demo_only": bool(r["demo_only"]), "verified": False})
     return out[:limit]

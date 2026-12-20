@@ -11,6 +11,7 @@ from pymongo.errors import DuplicateKeyError
 from .config import get_settings
 from .db import get_db
 from .ratelimit import MAX_KEYS, REGISTER_PER_IP, Limit, client_ip, enforce, too_many
+from .services import demo
 from .security import create_token, current_user, hash_password, verify_password
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
@@ -135,7 +136,28 @@ async def login(body: LoginIn, request: Request):
         limiter.fail(email, ip)
         raise HTTPException(401, "Incorrect email or password")
     limiter.success(email, ip)
-    return {"token": create_token(str(u["_id"]), u.get("token_version", 0)), "user": public_user(u)}
+    refreshing = demo.refresh_in_background(u)  # A1: stale demo data is rebuilt after login
+    return {"token": create_token(str(u["_id"]), u.get("token_version", 0)), "user": public_user(u),
+            "demo_refreshing": refreshing}
+
+
+DEMO_LOGINS_PER_IP = Limit("demo_login_ip", 30, 3600, "Too many demo sign-ins from your network. Try again later.")
+
+
+@router.post("/demo")
+async def demo_login(request: Request):
+    """One-click "Try the demo": signs in as the shared demo account without typing a password (A4).
+    The first time ever it seeds the data before answering; later, stale data is refreshed in the
+    background."""
+    enforce((DEMO_LOGINS_PER_IP, client_ip(request)))
+    u = await demo.ensure_demo_user()
+    if u.get("demo_seeded_at") is None:
+        await demo.seed()
+        refreshing = False
+    else:
+        refreshing = demo.refresh_in_background(u)
+    return {"token": create_token(str(u["_id"]), u.get("token_version", 0)), "user": public_user(u),
+            "demo_refreshing": refreshing}
 
 
 @router.get("/me")
