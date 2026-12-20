@@ -42,7 +42,7 @@ async def create_report(body: ReportIn, request: Request, user: dict = Depends(c
     try:
         res = await get_db().reports.insert_one(doc)
     except DuplicateKeyError:
-        raise HTTPException(409, "You have already reported this")
+        raise HTTPException(409, "You have already reported this") from None
     community.forget(body.kind, value)
     doc["_id"] = res.inserted_id
     return serialize(doc) | {"counts": doc["eligible"],
@@ -57,7 +57,7 @@ async def my_reports(user: dict = Depends(current_user), limit: int = Query(20, 
         try:
             q["_id"] = {"$lt": ObjectId(cursor)}
         except InvalidId:
-            raise HTTPException(422, "Bad cursor")
+            raise HTTPException(422, "Bad cursor") from None
     docs = await get_db().reports.find(q).sort("_id", -1).limit(limit + 1).to_list(limit + 1)
     more = len(docs) > limit
     docs = docs[:limit]
@@ -73,7 +73,7 @@ async def delete_report(report_id: str, user: dict = Depends(current_user)):
     try:
         oid = ObjectId(report_id)
     except InvalidId:
-        raise HTTPException(404, "Report not found")
+        raise HTTPException(404, "Report not found") from None
     doc = await get_db().reports.find_one_and_delete({"_id": oid, "user_id": user["_id"]})
     if not doc:
         raise HTTPException(404, "Report not found")

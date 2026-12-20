@@ -89,7 +89,7 @@ class ScamModel:
         cprobs = self.category.predict_proba(X)[0]
         cat = self.classes[int(np.argmax(cprobs))]
         spans = self._spans(text, X, self.bin_coef)
-        return Prediction(p_scam, cat, {c: float(p) for c, p in zip(self.classes, cprobs)}, spans)
+        return Prediction(p_scam, cat, {c: float(p) for c, p in zip(self.classes, cprobs, strict=False)}, spans)
 
     # ---------------------------------------------------------- explanations
     def _occurrences(self, norm: str):

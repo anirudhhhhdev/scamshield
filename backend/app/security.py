@@ -42,7 +42,7 @@ def _decode(token: str) -> dict:
         payload["_oid"] = ObjectId(payload["sub"])
         return payload
     except (jwt.PyJWTError, KeyError, TypeError, ValueError):  # bson InvalidId is a ValueError
-        raise HTTPException(status.HTTP_401_UNAUTHORIZED, INVALID)
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, INVALID) from None
 
 
 async def current_user(creds: HTTPAuthorizationCredentials | None = Depends(bearer)) -> dict:

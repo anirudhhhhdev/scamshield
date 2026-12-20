@@ -10,18 +10,18 @@ from fastapi import Depends, FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
-from starlette.concurrency import run_in_threadpool
 from fastapi.security import HTTPAuthorizationCredentials
 from pymongo.errors import PyMongoError
+from starlette.concurrency import run_in_threadpool
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from . import auth
-from .config import get_settings
 from . import db as dbmod
 from .bodylimit import BodySizeLimit
+from .config import get_settings
 from .db import close_client, ensure_indexes_forever, get_db
-from .security import bearer, optional_user
 from .routers import admin, check, insights, lookup, reports
+from .security import bearer, optional_user
 from .services.classifier import ModelUnavailable, load_model, model_status
 
 settings = get_settings()

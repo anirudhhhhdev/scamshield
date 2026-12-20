@@ -171,7 +171,7 @@ async def seed(seed_value: int | None = None) -> dict:
 
             def build() -> list[dict]:
                 docs = []
-                for (text, sender), when in zip(samples, times):
+                for (text, sender), when in zip(samples, times, strict=False):
                     pairs = {(x["kind"], x["value"]) for x in identifiers.extract(text)}
                     result = analyze(text, sender, {p: counts[p] for p in pairs if p in counts}, model)
                     stored = mask_secrets(text)

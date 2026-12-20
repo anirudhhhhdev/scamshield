@@ -1,0 +1,15 @@
+# Lint settings for the backend (run: ruff check .)
+target-version = "py311"
+line-length = 130
+
+[lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+ignore = [
+  "B008",  # FastAPI's Depends()/Query() in default arguments is the intended pattern
+  "E501",  # long lines are allowed for readable regexes and templates
+  "UP017", # timezone.utc and datetime.UTC are the same; keep the explicit form
+]
+
+[lint.per-file-ignores]
+# research/training scripts keep a few compact one-liners (timing, metric counts)
+"ml/*" = ["E702"]

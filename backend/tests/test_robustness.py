@@ -129,7 +129,7 @@ def test_card_without_operating_points_is_rejected(tmp_path, restore_model):
     src, _ = classifier.artifact_paths(real.version, classifier.Path(classifier.get_settings().model_dir))
     art = tmp_path / src.name
     shutil.copy(src, art)
-    (tmp_path / src.name.replace(".joblib", ".card.json")).write_text('{"model_version": "%s"}' % real.version)
+    (tmp_path / src.name.replace(".joblib", ".card.json")).write_text(f'{{"model_version": "{real.version}"}}')
     assert classifier.load_model(art) is None
     assert "operating points" in classifier.model_status()["error"]
 

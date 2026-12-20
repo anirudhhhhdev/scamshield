@@ -122,6 +122,7 @@ def test_demo_account_write_cap(client, monkeypatch):
 
 def test_old_reports_are_backfilled(client):
     import asyncio
+
     from app.db import backfill_report_eligibility, close_client
     db = _db()
     now = datetime.now(timezone.utc)

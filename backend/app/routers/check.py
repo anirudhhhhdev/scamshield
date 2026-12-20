@@ -31,15 +31,15 @@ async def run_analysis(body: CheckIn, include_demo: bool = False) -> dict:
     try:
         return await asyncio.wait_for(run_in_threadpool(analyze, body.text, body.sender, counts, model),
                                       timeout=get_settings().inference_timeout_s)
-    except asyncio.TimeoutError:
-        raise HTTPException(503, "Analysis timed out, please try again")
+    except TimeoutError:
+        raise HTTPException(503, "Analysis timed out, please try again") from None
 
 
 def _oid(value: str) -> ObjectId:
     try:
         return ObjectId(value)
     except (InvalidId, TypeError):
-        raise HTTPException(404, "Not found")
+        raise HTTPException(404, "Not found") from None
 
 
 def serialize(doc: dict, full: bool = False) -> dict:

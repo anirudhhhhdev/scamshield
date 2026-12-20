@@ -3,7 +3,6 @@ import time
 from datetime import datetime, timezone
 
 from cachetools import TTLCache
-
 from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, EmailStr, Field, field_validator
 from pymongo.errors import DuplicateKeyError
@@ -11,8 +10,8 @@ from pymongo.errors import DuplicateKeyError
 from .config import get_settings
 from .db import get_db
 from .ratelimit import MAX_KEYS, REGISTER_PER_IP, Limit, client_ip, enforce, too_many
-from .services import demo
 from .security import create_token, current_user, hash_password, verify_password
+from .services import demo
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
 
@@ -122,7 +121,7 @@ async def register(body: RegisterIn, request: Request):
     try:
         res = await get_db().users.insert_one(doc)
     except DuplicateKeyError:
-        raise HTTPException(409, "An account with this email already exists")
+        raise HTTPException(409, "An account with this email already exists") from None
     doc["_id"] = res.inserted_id
     return {"token": create_token(str(res.inserted_id), 0), "user": public_user(doc)}
 

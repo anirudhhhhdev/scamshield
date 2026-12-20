@@ -70,12 +70,12 @@ def test_save_history_filters_and_pagination(client, user):
 
 def _aged_user(client, hours=48):
     """A user whose account is old enough for their reports to count (B10)."""
-    import asyncio
     from datetime import datetime, timedelta, timezone
     h = _new_user(client)
     uid = client.get("/api/auth/me", headers=h).json()["id"]
     import pymongo
     from bson import ObjectId
+
     from app.config import get_settings
     s = get_settings()
     pymongo.MongoClient(s.mongo_uri)[s.mongo_db].users.update_one(

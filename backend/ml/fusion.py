@@ -89,7 +89,7 @@ class Combiner:
     def to_card(self) -> dict:
         return {"type": "learned", "intercept": round(float(self.lr.intercept_[0]), 5),
                 "model_logit_weight": round(float(self.lr.coef_[0][0]), 5),
-                "rule_weights": {r: round(float(w), 5) for r, w in zip(self.learn, self.lr.coef_[0][1:])},
+                "rule_weights": {r: round(float(w), 5) for r, w in zip(self.learn, self.lr.coef_[0][1:], strict=False)},
                 "residual_rules": [r for r in self.rule_ids if r not in self.learn], "C": self.C,
                 "fitted_on": "val", "min_hits": MIN_HITS}
 
@@ -110,7 +110,7 @@ def val_scores(y, s) -> dict:
 def system_metrics(y, s, ops, hits) -> dict:
     from app.services.analyzer import verdict_for
     score = np.round(100 * s)
-    v = np.array([verdict_for(sc, ops, set(h)) for sc, h in zip(score, hits)])
+    v = np.array([verdict_for(sc, ops, set(h)) for sc, h in zip(score, hits, strict=False)])
     flagged = (v != "Safe").astype(float)
     return {"flag_if_suspicious_or_scam": binary_metrics(y, flagged, 0.5, probabilistic=False),
             "flag_if_scam": binary_metrics(y, (v == "Scam").astype(float), 0.5, probabilistic=False),
@@ -137,7 +137,7 @@ def main() -> None:
     tv = [r["text"] for r in val]
     pv = probs(val)
     rule_ids, Fv, hv = rule_matrix(tv)
-    counts = dict(zip(rule_ids, Fv.sum(0).astype(int).tolist()))
+    counts = dict(zip(rule_ids, Fv.sum(0).astype(int).tolist(), strict=False))
     learn = [r for r in rule_ids if counts[r] >= MIN_HITS]
 
     # validation: noisy-OR needs no fitting; the combiner is scored out-of-fold
