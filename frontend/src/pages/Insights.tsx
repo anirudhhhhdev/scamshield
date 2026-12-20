@@ -66,7 +66,7 @@ export default function Insights() {
       <div className="stats" data-testid="stats">
         <div className="stat"><div className="label">Checks</div><div className="value">{t.checks}</div><div className="sub">last {data.days} days</div></div>
         <div className="stat"><div className="label">Flagged</div><div className="value">{pct(t.flagged_share)}</div><div className="sub">{t.flagged} suspicious or scam</div></div>
-        <div className="stat"><div className="label">Scams caught</div><div className="value" style={{ color: "var(--scam)" }}>{t.scam}</div><div className="sub">score 70+</div></div>
+        <div className="stat"><div className="label">Scams caught</div><div className="value" style={{ color: "var(--scam)" }}>{t.scam}</div><div className="sub">verdict Scam</div></div>
         <div className="stat"><div className="label">Unsure</div><div className="value">{t.abstained ?? 0}</div><div className="sub">insufficient confidence · avg score {t.avg_score ?? "—"}</div></div>
         <div className="stat"><div className="label">Your reports</div><div className="value">{t.my_reports}</div><div className="sub">identifiers flagged</div></div>
       </div>
@@ -179,7 +179,7 @@ export default function Insights() {
                   </tbody>
                 </table>
                 <p className="small">The Indian scam examples and pattern labels are <b>synthetic</b> (generated from templates). Real labelled data is limited to English UK/Singapore SMS spam, so these numbers do not show accuracy on real Indian messages.</p>
-                <p><Link to="/model">Full model card, baselines and limitations</Link></p>
+                <p><Link to="/app/model">Full model card, baselines and limitations</Link></p>
               </>
             ) : <p className="muted">Model card unavailable.</p>}
           </div>

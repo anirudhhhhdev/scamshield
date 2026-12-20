@@ -79,7 +79,7 @@ export default function Links() {
                 <span className="muted small">{KIND_LABEL[res.kind]}</span>
                 {target?.value && target.kind !== "upi_link" && (
                   <Link className="right btn ghost sm"
-                        to={`/reports?kind=${target.kind}&value=${encodeURIComponent(target.value)}`}>
+                        to={`/app/reports?kind=${target.kind}&value=${encodeURIComponent(target.value)}`}>
                     Report as fraud
                   </Link>
                 )}
