@@ -3,6 +3,7 @@ import logging
 
 from motor.motor_asyncio import AsyncIOMotorClient, AsyncIOMotorDatabase
 from pymongo import ASCENDING, DESCENDING
+from pymongo.errors import OperationFailure
 
 from .config import get_settings
 
@@ -44,6 +45,18 @@ async def ensure_indexes() -> None:
     await db.reports.create_index([("kind", ASCENDING), ("value", ASCENDING)])
     await db.reports.create_index([("user_id", ASCENDING), ("_id", DESCENDING)])
     await db.moderation.create_index([("kind", ASCENDING), ("value", ASCENDING)], unique=True)
+    await ensure_retention_ttl()
+
+
+async def ensure_retention_ttl() -> None:
+    """B11: saved checks expire `check_retention_days` after they were made (MongoDB TTL index,
+    removed by the server about once a minute). Changing the setting updates the index in place."""
+    seconds = int(get_settings().check_retention_days * 86400)
+    db = get_db()
+    try:
+        await db.checks.create_index("created_at", name="retention_ttl", expireAfterSeconds=seconds)
+    except OperationFailure:  # same index, different expiry: change it in place
+        await db.command({"collMod": "checks", "index": {"name": "retention_ttl", "expireAfterSeconds": seconds}})
 
 
 async def backfill_report_eligibility() -> int:

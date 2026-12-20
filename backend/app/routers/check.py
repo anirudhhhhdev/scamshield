@@ -18,6 +18,7 @@ from ..services import identifiers
 from ..services.analyzer import analyze
 from ..services.classifier import get_model
 from ..services.community import report_counts
+from ..services.privacy import mask_result, mask_secrets
 
 router = APIRouter(prefix="/api", tags=["check"])
 
@@ -80,9 +81,11 @@ async def create_check(body: CheckIn, request: Request, user: dict = Depends(cur
         limits.append((ratelimit.DEMO_WRITES, str(user["_id"])))
     ratelimit.enforce(*limits)
     result = await run_analysis(body, demo)
+    stored = mask_secrets(body.text)  # B11: OTPs, card/account fragments and long numbers are masked
+    result = mask_result(result, stored)
     doc = {
         "user_id": user["_id"],
-        "text": body.text,
+        "text": stored,
         "sender": body.sender,
         "score": result["score"],
         "verdict": result["verdict"],
@@ -137,6 +140,12 @@ async def get_check(check_id: str, user: dict = Depends(current_user)):
     if not doc:
         raise HTTPException(404, "Check not found")
     return serialize(doc, full=True)
+
+
+@router.delete("/checks", status_code=204)
+async def delete_all_checks(user: dict = Depends(current_user)):
+    """"Delete all my history" (B11)."""
+    await get_db().checks.delete_many({"user_id": user["_id"]})
 
 
 @router.delete("/checks/{check_id}", status_code=204)
