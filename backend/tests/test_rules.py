@@ -52,10 +52,8 @@ def test_collect_request_mention_is_caution_not_floor():
 
 
 @pytest.mark.parametrize("text", [
-    "Tumhari video mere paas hai. 5000 bhejo warna sab ko bhej dunga",
     "This is Inspector Sharma from Mumbai Police. A parcel in your name contains drugs. Join the video call now.",
     "An FIR has been registered against your Aadhaar for money laundering.",
-    "tere private photos mere paas hai, 10000 bhej warna viral kar dunga",
     "Customs has seized a parcel with MDMA in your name",
 ])
 def test_threat_and_extortion(text):
@@ -70,3 +68,19 @@ def test_emoji_prize_hype():
 def test_devanagari_key_phrases():
     assert "urgency" in hits("आपका बैंक खाता बंद हो जाएगा। तुरंत KYC अपडेट करें")
     assert "threat" in hits("आप डिजिटल अरेस्ट में हैं")
+
+
+def test_pin_to_receive_money():
+    assert "upi_collect" in hits("I have sent a request for Rs 3500, just approve it with your PIN to get money.")
+    assert "upi_collect" in hits("Don't worry sir, just enter your UPI PIN to receive the refund")
+    assert "upi_collect" not in hits("Never enter your UPI PIN to receive money. A PIN is only needed to send money.")
+
+
+@pytest.mark.parametrize("text", [
+    "Tumhari video mere paas hai. 5000 bhejo warna sab ko bhej dunga",
+    "tere private photos mere paas hai, 10000 bhej warna viral kar dunga",
+    "Pay now or your photos will be sent to all your contacts",
+])
+def test_extortion_is_a_floor_rule(text):
+    from app.services.analyzer import SAFETY_FLOOR_RULES
+    assert "extortion" in hits(text) and "extortion" in SAFETY_FLOOR_RULES

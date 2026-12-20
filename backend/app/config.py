@@ -23,7 +23,7 @@ class Settings(BaseSettings):
     cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
     max_body_bytes: int = 64_000
     model_dir: str = str(BACKEND_DIR / "models")
-    model_version: str = "2.0.0"
+    model_version: str = "2.1.0"
     inference_timeout_s: float = 10.0
     login_max_attempts: int = 10          # failed logins per (email, IP) before a 429
     login_window_s: int = 300

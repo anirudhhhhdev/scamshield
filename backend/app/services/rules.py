@@ -75,8 +75,9 @@ TEXT_RULES = [
         r"\b(accept|approve)\b[^.]{0,25}\b(collect )?request\b[^.]{0,40}\b(receive|get|refund|cashback|claim|credit|prize|reward|paise)",
         r"\bcollect request\b[^.]{0,40}\b(to receive|to get|refund|cashback|claim|prize|reward)\b",
         r"\bpin daal\w*",
+        r"\b(upi )?pin\b[^.]{0,20}\b(to (get|receive|claim) (the |your )?(money|payment|amount|refund|cashback)|milenge|aa jayenge)",
         r"\bscan\b[^.]{0,30}\bqr\b[^.]{0,40}\b(receive|refund|get)\b",
-    ]),
+    ], negatable=True),
     Rule("impersonation", "Claims to be bank, customer-care or government staff", 0.15, [
         r"\b(calling|call|speaking|bol raha|bol rahi|this is|i am|main)\b[^.]{0,15}\b(from )?(your |the )?(bank|customer care|head office|kyc (officer|department)|rbi|npci|electricity (board|department|officer)|telecom department|trai)\b",
         r"\b(bank|kyc|electricity) (officer|executive|manager)\b",
@@ -92,13 +93,16 @@ TEXT_RULES = [
         r"\b(drugs|mdma|narcotic\w*|illegal (items|goods)|fake passports?)\b",
         r"\b(case|fir|complaint)\b[^.]{0,20}\b(registered|filed|lodged|booked)\b",
         r"\b(join|stay on|be on|connect on)\b[^.]{0,25}\b(video|skype|whatsapp) call\b",
+        r"(पुलिस|गिरफ्तार|डिजिटल अरेस्ट)",
+    ]),
+    # pay-or-I-leak threats are never legitimate, so this one is part of the safety floor
+    Rule("extortion", "Threatens to leak your photos or videos unless you pay", 0.30, [
         r"\b(video|photos?|pics?)\b[^.]{0,40}\b(viral|leak\w*|upload\w*|contacts|family|relatives)\b",
         r"\b(photos?|videos?) will be (sent|shared|uploaded)",
         r"\b(bhej\w*|de do|pay|transfer)\b[^.]{0,25}\bwarna\b",
         r"\bviral kar (dunga|dungi|denge|di jayegi|diya jayega)\b",
         r"\bsab ?(ko|ke paas|logon ko) bhej (dunga|dungi|denge)\b",
         r"\b(video|photos?|pics?)\b[^.]{0,15}\bmere paas\b",
-        r"(पुलिस|गिरफ्तार|डिजिटल अरेस्ट)",
     ]),
     Rule("money_lure", "Promises prizes, guaranteed returns or easy daily income", 0.15, [
         r"\b(you('ve| have)? won|winner|lucky draw|lottery|jeete|inam)\b",

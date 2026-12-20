@@ -26,6 +26,8 @@ Abstention ("insufficient confidence") - the verdict band is still computed, but
 """
 from __future__ import annotations
 
+import math
+
 from ml.preprocess import quality_signals
 from ml.templates import CATEGORY_LABELS, SAFE_CATEGORIES, SCAM_CATEGORIES
 
@@ -74,7 +76,10 @@ ADVICE = {
     "investment_crypto": ["Guaranteed high returns are a warning sign. Check SEBI registration on sebi.gov.in.",
                           "Never pay a 'withdrawal tax' to release profits shown in an app."],
     "sextortion_threat": ["Do not pay - payment leads to more demands. Stop replying and keep screenshots.",
-                          "Police and CBI never demand money over calls or 'digital arrest' video calls. Report at cybercrime.gov.in."],
+                          "Report it at cybercrime.gov.in or call 1930. Block the sender on every app."],
+    "digital_arrest": ["There is no such thing as a 'digital arrest'. Police, CBI, customs and courts never arrest or "
+                       "question people over a video call, and never ask you to transfer money for 'verification'.",
+                       "Hang up, do not transfer anything, and call 1930 or your local police station directly."],
     "legit_transactional": ["Looks like a routine alert. If you did not make this transaction, contact your bank using its official app."],
     "promotional": ["Looks like marketing. You can block promotional messages with DND (text START 0 to 1909)."],
     "personal": ["Looks like a normal personal message."],
@@ -94,8 +99,23 @@ def rules_component(flags: list[dict]) -> float:
 
 
 def fuse(p: float, R: float, C: float) -> float:
-    """Noisy-OR risk in [0, 1]."""
+    """Noisy-OR risk in [0, 1] (v2.0.0 fusion, still used when the model card has no learned fusion)."""
     return 1 - (1 - 0.9 * p) * (1 - R) * (1 - C)
+
+
+def residual_rules(hits: dict[str, float], learned: list[str] | dict) -> float:
+    """Hand weights of rules the combiner could not learn (too rare on validation), capped at 0.6."""
+    return min(0.6, sum(w for rid, w in hits.items() if rid not in learned))
+
+
+def fuse_learned(p: float, hits: dict[str, float], C: float, fusion: dict) -> float:
+    """B7 learned combiner (see ml/fusion.py): logistic regression on [logit(p), rule flags] fitted on
+    the validation split, then noisy-OR with the residual rules and community reports."""
+    q = min(max(p, 1e-4), 1 - 1e-4)
+    z = fusion["intercept"] + fusion["model_logit_weight"] * math.log(q / (1 - q))
+    z += sum(w for rid, w in fusion["rule_weights"].items() if rid in hits)
+    pc = 1 / (1 + math.exp(-z))
+    return 1 - (1 - pc) * (1 - residual_rules(hits, fusion["rule_weights"])) * (1 - C)
 
 
 # Safety floor: these red flags are never compatible with a legitimate message (a bank never asks
@@ -103,7 +123,7 @@ def fuse(p: float, R: float, C: float) -> float:
 # so when one fires the verdict is at least "Suspicious" whatever the model says.
 # B4: the floor applies only to real asks - asks_secret / upi_collect no longer fire when the ask
 # is negated ("never share your OTP") or a known-legitimate context (delivery partner, driver).
-SAFETY_FLOOR_RULES = frozenset({"asks_secret", "upi_collect", "app_install", "prize_hype"})
+SAFETY_FLOOR_RULES = frozenset({"asks_secret", "upi_collect", "app_install", "prize_hype", "extortion"})
 
 
 def verdict_for(score: float, ops: dict, hits: set[str] | frozenset[str] = frozenset()) -> str:
@@ -152,7 +172,12 @@ def analyze(text: str, sender: str | None, report_counts: dict[tuple[str, str], 
             report_spans.append({"start": it["start"], "end": it["end"], "text": it["raw"], "source": "report",
                                  "rule": "community_report"})
     C = community_component(n_max)
-    score = int(round(100 * fuse(p, R, C)))
+    fusion = model.card.get("fusion") or {}
+    if fusion.get("type") == "learned":
+        hits = {f["id"]: f["weight"] for f in flags if f["hit"]}
+        score = int(round(100 * fuse_learned(p, hits, C, fusion)))
+    else:
+        score = int(round(100 * fuse(p, R, C)))
     verdict = verdict_for(score, ops, {f["id"] for f in flags if f["hit"]})
     risky_ident = any(it["analysis"]["risk"] in ("high", "medium") for it in idents)
     reasons = abstain_reasons(q, p, R, C, risky_ident, ops)
