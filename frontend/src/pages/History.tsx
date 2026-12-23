@@ -121,7 +121,7 @@ export default function History() {
             {verdict || category || query ? "Try clearing a filter." : <>Go to <Link to="/app">Check</Link>, paste a message and press “Save to history”.</>}
           </div>
         ) : (
-          <div className="table-wrap">
+          <div className="table-wrap" tabIndex={0} role="region" aria-label="Table (scroll sideways on small screens)">
             <table className="t" data-testid="history-table">
               <thead>
                 <tr><th>When</th><th>Verdict</th><th className="n">Score</th><th className="hide-sm">Pattern</th><th>Message</th><th /></tr>
@@ -129,9 +129,12 @@ export default function History() {
               <tbody>
                 {items.map((c) => (
                   <Fragment key={c.id}>
-                    <tr className={`click ${open === c.id ? "open" : ""}`} onClick={() => toggle(c.id)} data-testid="history-row"
-                        tabIndex={0} onKeyDown={(e) => { if (e.key === "Enter") toggle(c.id); }} aria-expanded={open === c.id}>
-                      <td className="mono small" style={{ whiteSpace: "nowrap" }}>{fmtDateTime(c.created_at)}</td>
+                    <tr className={`click ${open === c.id ? "open" : ""}`} onClick={() => toggle(c.id)} data-testid="history-row">
+                      <td className="mono small" style={{ whiteSpace: "nowrap" }}>
+                        {/* the button carries keyboard focus and the expanded state; a table row cannot (WCAG 4.1.2) */}
+                        <button type="button" className="row-toggle" aria-expanded={open === c.id}
+                                onClick={(e) => { e.stopPropagation(); toggle(c.id); }}>{fmtDateTime(c.created_at)}</button>
+                      </td>
                       <td>
                         {c.status === "insufficient_confidence"
                           ? <span className="tag Unsure" title={`Score band: ${c.verdict}`}>Unsure</span>

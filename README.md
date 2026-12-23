@@ -125,7 +125,7 @@ docs/             HOW_IT_WORKS, RESULTS, DEPLOYMENT, API, screenshots/
 ```powershell
 cd backend;  python -m pytest -q        # 204 tests; needs MongoDB running
 ruff check .
-cd ..\frontend; npm test                # 30 tests
+cd ..\frontend; npm test                # 31 tests
 npx oxlint; npm run build
 ```
 
@@ -133,6 +133,13 @@ End-to-end. This needs bash (for example Git Bash) and a one-time `python -m pla
 
 ```bash
 PYTHON=python bash e2e/run_e2e.sh
+```
+
+Accessibility (axe-core, WCAG 2.1 A and AA rules, every page at desktop and phone width). With the app running and `npm run build; npx vite preview` in `frontend`:
+
+```powershell
+npm i --no-save axe-core@4.10.2
+node scripts/a11y-audit.cjs
 ```
 
 To score the hand-written messages, run `cd backend; python -m ml.regression --tag mytag --split dev`. Use `--split holdout` only for a final, one-time check.

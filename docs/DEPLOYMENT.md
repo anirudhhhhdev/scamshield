@@ -75,7 +75,7 @@ Created from `render.yaml` (service `scamshield-api`, Docker, root directory `ba
 | `MONGO_DB` | yes | `scamshield` (from `render.yaml`) |
 | `CORS_ORIGINS` | yes | `https://scamshield-anirudh-ed2c.vercel.app` |
 | `ADMIN_EMAILS` | recommended | your own account's email; it can moderate reports and see `/api/admin/ip-debug` |
-| `TRUSTED_PROXY_HOPS` | after step 7 | see step 7 |
+| `TRUSTED_PROXY_HOPS` | yes | `4` (measured on the live site, see step 7) |
 | `MODEL_VERSION` | no | defaults to `2.1.0`. Set `2.0.0` to roll back to the previous model; its files are still in `backend/models/` |
 
 Other limits have sensible defaults; see `backend/.env.example`.
@@ -125,7 +125,7 @@ curl https://scamshield-api-qtja.onrender.com/api/health          # direct
 
 ## 7. Set `TRUSTED_PROXY_HOPS`
 
-Rate limits need the real client IP; see [HOW_IT_WORKS.md](HOW_IT_WORKS.md#rate-limiting-and-client-ips-a5-a7-a8). The default is 1 in production, but behind Vercel the correct value is probably **2**. Check it like this:
+Rate limits need the real client IP; see [HOW_IT_WORKS.md](HOW_IT_WORKS.md#rate-limiting-and-client-ips-a5-a7-a8). The default is 1 in production, but behind Vercel and Render the correct value is **4** (measured 23 Dec 2026: client, Vercel, Cloudflare, Render's load balancer). Check it again if you change hosts:
 
 1. Set `ADMIN_EMAILS` to your email on Render (step 3) and wait for the redeploy.
 2. Sign in on the website with that account.
@@ -136,10 +136,23 @@ Rate limits need the real client IP; see [HOW_IT_WORKS.md](HOW_IT_WORKS.md#rate-
    curl.exe -H "Authorization: Bearer $t" https://scamshield-anirudh-ed2c.vercel.app/api/admin/ip-debug
    ```
 5. Look up your public IP, for example by searching "what is my ip".
-6. In the output, find your IP in `x_forwarded_for`. Counting from the **right**, if it is entry 1 keep the default; if it is entry 2, set `TRUSTED_PROXY_HOPS=2` on Render.
+6. In the output, find your IP in `x_forwarded_for`. Count its position from the **right** and set `TRUSTED_PROXY_HOPS` to that number on Render.
 7. After the redeploy, run step 4 again: `client_ip_used` must be your IP.
 
-Calls made directly to the onrender.com URL (not through Vercel) can still choose their own IP when hops is 2. The per-user limits and the 20,000-key cap still apply to them.
+Calls made directly to the onrender.com URL (not through Vercel) can still choose their own IP by sending a forged header. The per-user limits and the 20,000-key cap still apply to them.
+
+## Troubleshooting: the database
+
+Look in Render → service → **Logs**. If the database is unreachable the API still starts, `/api/health` says `degraded`, and guest checks work, but sign-in, history and reports return 503. `degraded` for the first 20–30 seconds after a deploy is normal.
+
+| Log message | Cause | Fix |
+|---|---|---|
+| `InvalidURI` | The value is not a valid connection string | It must start with `mongodb+srv://`. Don't paste `MONGO_URI=` into the Value box, and use no quotes or spaces. Special characters in the password must be percent-encoded; a password of only letters and digits avoids this |
+| `bad auth : authentication failed` | Atlas rejected the username or password | Replace the whole `<db_password>` placeholder, **including the `< >`**. If it still fails, set a new password in Atlas |
+| `ServerSelectionTimeoutError` | Render can't reach Atlas | Atlas → **Network Access** must allow `0.0.0.0/0`; also check the cluster is not paused |
+| No error, but the data is missing | Wrong variable or database name | The app reads `MONGO_URI` (not `MONGODB_URI`), and the database comes from `MONGO_DB`, not from the end of the connection string |
+
+Saved variables only apply to a **new deploy**. Never paste the connection string into a chat, an issue or a commit; if you do, change the password.
 
 ## Building the API image yourself
 

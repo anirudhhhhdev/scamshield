@@ -82,7 +82,7 @@ export default function Model() {
 
         <section className="panel">
           <div className="panel-h"><h2>Data</h2><span className="right small muted">{c.training_data.train_rows} train · {c.training_data.val_rows} val rows</span></div>
-          <div className="table-wrap">
+          <div className="table-wrap" tabIndex={0} role="region" aria-label="Table (scroll sideways on small screens)">
             <table className="t" data-testid="datasets">
               <thead><tr><th>Dataset</th><th>Kind</th><th>Used for</th><th className="hide-sm">Licence</th><th className="n">Rows</th></tr></thead>
               <tbody>
@@ -107,7 +107,7 @@ export default function Model() {
 
       <section className="panel section">
         <div className="panel-h"><h2>Test results</h2><span className="right small muted">threshold chosen on validation, test scored once</span></div>
-        <div className="table-wrap">
+        <div className="table-wrap" tabIndex={0} role="region" aria-label="Table (scroll sideways on small screens)">
           <table className="t" data-testid="test-metrics">
             <thead>
               <tr><th>Test set</th><th className="n">n</th><th className="n">Precision</th><th className="n">Recall</th><th className="n">F1</th>
@@ -144,7 +144,7 @@ export default function Model() {
       <div className="card-grid section">
         <section className="panel">
           <div className="panel-h"><h2>Baselines (F1 on test)</h2></div>
-          <div className="table-wrap">
+          <div className="table-wrap" tabIndex={0} role="region" aria-label="Table (scroll sideways on small screens)">
             <table className="t" data-testid="baselines">
               <thead><tr><th>Model</th>{baselineSets.map((k) => <th key={k} className="n">{k}</th>)}</tr></thead>
               <tbody>

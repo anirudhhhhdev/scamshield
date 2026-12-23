@@ -18,7 +18,7 @@ type InsightsData = {
   top_reported: { kind: string; value: string; reports: number; category: string; demo_only?: boolean }[];
 };
 
-const COLORS = { Safe: "#2f7a47", Suspicious: "#b8790b", Scam: "#c42a1f" } as const;
+const COLORS = { Safe: "#2f7a47", Suspicious: "#b8790b", Scam: "#b3261c" } as const;
 const FLAG_LABELS: Record<string, string> = {
   urgency: "Urgency / block threat", asks_secret: "Asks for OTP / PIN", upi_collect: "Collect request / PIN to receive",
   impersonation: "Poses as bank / officials", app_install: "Install an app / APK", threat: "Threats",
@@ -83,9 +83,9 @@ export default function Insights() {
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={data.per_day} margin={{ top: 4, right: 4, bottom: 0, left: -24 }} barCategoryGap={3}>
                 <CartesianGrid vertical={false} stroke="#e4e1d8" />
-                <XAxis dataKey="date" tickFormatter={fmtDay} tick={{ fontSize: 11, fill: "#75777d", fontFamily: "IBM Plex Mono" }}
+                <XAxis dataKey="date" tickFormatter={fmtDay} tick={{ fontSize: 11, fill: "#66686e", fontFamily: "IBM Plex Mono" }}
                        tickLine={false} axisLine={{ stroke: "#b9b5a8" }} interval="preserveStartEnd" minTickGap={24} />
-                <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: "#75777d", fontFamily: "IBM Plex Mono" }} tickLine={false} axisLine={false} />
+                <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: "#66686e", fontFamily: "IBM Plex Mono" }} tickLine={false} axisLine={false} />
                 <Tooltip content={<DayTip />} cursor={{ fill: "rgba(23,24,27,.05)" }} />
                 <Bar dataKey="Safe" stackId="v" fill={COLORS.Safe} stroke="#fbfaf7" strokeWidth={1} isAnimationActive={false} />
                 <Bar dataKey="Suspicious" stackId="v" fill={COLORS.Suspicious} stroke="#fbfaf7" strokeWidth={1} isAnimationActive={false} />
@@ -142,7 +142,7 @@ export default function Insights() {
         <div className="panel">
           <div className="panel-h"><h2>Most reported identifiers</h2><span className="right small muted">all users</span></div>
           {data.top_reported.length === 0 ? <div className="empty">No community reports yet.</div> : (
-            <div className="table-wrap">
+            <div className="table-wrap" tabIndex={0} role="region" aria-label="Table (scroll sideways on small screens)">
               <table className="t">
                 <thead><tr><th>Identifier</th><th className="hide-sm">Type</th><th>Pattern</th><th className="n">Reports</th></tr></thead>
                 <tbody>
@@ -166,6 +166,7 @@ export default function Insights() {
             <p>TF-IDF word and character n-grams feed a calibrated logistic regression (scam or not) and a 14-way pattern classifier. Rule checks and community reports are combined with the model score.</p>
             {model?.card ? (
               <>
+                <div className="table-wrap" tabIndex={0} role="region" aria-label="Model test results (scroll sideways on small screens)">
                 <table className="cm">
                   <thead><tr><th style={{ textAlign: "left" }}>Test set</th><th>Precision</th><th>Recall</th><th>F1</th></tr></thead>
                   <tbody>
@@ -178,6 +179,7 @@ export default function Insights() {
                     ))}
                   </tbody>
                 </table>
+                </div>
                 <p className="small">The Indian scam examples and pattern labels are <b>synthetic</b> (generated from templates). Real labelled data is limited to English UK/Singapore SMS spam, so these numbers do not show accuracy on real Indian messages.</p>
                 <p><Link to="/app/model">Full model card, baselines and limitations</Link></p>
               </>

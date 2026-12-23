@@ -141,7 +141,7 @@ export default function Reports() {
             {mine === null ? <SkeletonRows rows={3} cols={4} /> : mine.length === 0 ? (
               <div className="empty"><strong>No reports yet</strong>When something tries to scam you, report it here to warn others.</div>
             ) : (
-              <div className="table-wrap">
+              <div className="table-wrap" tabIndex={0} role="region" aria-label="Table (scroll sideways on small screens)">
                 <table className="t">
                   <thead><tr><th>Type</th><th>Identifier</th><th className="hide-sm">Category</th><th className="n">Users</th><th className="hide-sm">When</th><th /></tr></thead>
                   <tbody>
