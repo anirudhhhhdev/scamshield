@@ -153,7 +153,7 @@ export default function VerdictPanel({ a, pending, message }: { a: Analysis; pen
       {a.identifiers.length > 0 && (
         <div style={{ borderTop: "1px solid var(--rule)" }}>
           <div className="panel-h" style={{ borderBottom: 0, paddingBottom: 0 }}><h2>Found in message</h2></div>
-          <div className="table-wrap">
+          <div className="table-wrap" tabIndex={0} role="region" aria-label="Table (scroll sideways on small screens)">
             <table className="t">
               <tbody>
                 {a.identifiers.map((i) => (

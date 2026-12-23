@@ -48,8 +48,8 @@ export function HighlightLegend() {
   return (
     <div className="legend" aria-label="Highlight legend">
       <span><i style={{ background: "rgba(196,42,31,.26)" }} />model weight (darker = stronger)</span>
-      <span><i style={{ background: "rgba(196,42,31,.10)", boxShadow: "inset 0 -2px 0 #c42a1f" }} />red-flag rule</span>
-      <span><i style={{ background: "#f5e5c6", boxShadow: "inset 0 -2px 0 #a86400" }} />reported by users</span>
+      <span><i style={{ background: "rgba(196,42,31,.10)", boxShadow: "inset 0 -2px 0 #b3261c" }} />red-flag rule</span>
+      <span><i style={{ background: "#f5e5c6", boxShadow: "inset 0 -2px 0 #8f5600" }} />reported by users</span>
     </div>
   );
 }
