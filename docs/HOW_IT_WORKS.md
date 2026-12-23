@@ -145,9 +145,9 @@ Limits live in `app/ratelimit.py`:
 
 Every proxy appends the address it received the request from to the **right** of `X-Forwarded-For`; the leftmost entry is whatever the client wrote. So the app takes the N-th entry **from the right**, where N = `TRUSTED_PROXY_HOPS`. It is 0 in development (headers ignored, a spoof test checks this) and 1 by default in production.
 
-- **Through the site:** browser → Vercel → Render. Vercel documents that it **overwrites** `X-Forwarded-For` with the real client IP, and Render appends the address Vercel connected from. The chain is probably `[client, vercel-egress]`, so the right setting is likely **2**, not 1. With 1, every user would share Vercel's IP and one bucket.
-- **Directly to onrender.com:** the chain is `[anything the client wrote…, client]`, so with 2 a direct caller could pick their own IP.
-- **This must be checked after deploying:** `GET /api/admin/ip-debug` shows the chain. Steps are in [DEPLOYMENT.md](DEPLOYMENT.md#7-set-trusted_proxy_hops).
+- **Through the site:** browser → Vercel → Cloudflare (Render's edge) → Render's load balancer → app. Measured on the live site on 23 Dec 2026, the chain is `[client, Vercel, Cloudflare, Render internal]`: **4 entries**, so the right setting is **4**. With 2, the app picked Cloudflare's address, which many visitors share. A forged `X-Forwarded-For` sent through the site was dropped by Vercel.
+- **Directly to onrender.com:** Vercel is skipped, so the chain is one shorter. A direct caller who sends a forged header can pick their own IP (confirmed on the live API), and direct callers who send none share one bucket. The per-user limits and the per-email login delay still apply.
+- **Check it again if hosting changes:** the number depends on the host's proxies. `GET /api/admin/ip-debug` shows the chain. Steps are in [DEPLOYMENT.md](DEPLOYMENT.md#7-set-trusted_proxy_hops).
 
 ### Login lock-out trade-off (A6)
 
@@ -184,7 +184,7 @@ No external pinger is used: Render's 750 free instance hours per month are share
 - **Hand-made lists:** the official domain and PSP handle lists are hand-maintained and incomplete. NPCI's list could not be downloaded from the build sandbox.
 - **Rules:** they are regexes. A scammer who avoids the exact words, or writes in another language or script, gets past them.
 - **Community reports:** they can still be gamed by three accounts that are a day old.
-- **Client IP:** depends on `TRUSTED_PROXY_HOPS` being set correctly after deployment (§5).
+- **Client IP:** depends on `TRUSTED_PROXY_HOPS` matching the host's proxies (4 today), and callers who skip the website and call Render directly can forge it, which gets them past the per-IP limits (§5).
 - **One seed per run:** there are no bootstrap confidence intervals; with 24 holdout messages one message is ±4 percentage points.
 
 ## Interview questions (short answers)
