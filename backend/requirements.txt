@@ -51,6 +51,8 @@ joblib==1.6.0
     #   scikit-learn
 motor==3.7.1
     # via -r requirements.in
+narwhals==2.31.0
+    # via scikit-learn
 numpy==2.4.6
     # via
     #   -r requirements.in
@@ -87,7 +89,7 @@ requests==2.34.2
     #   tldextract
 requests-file==3.0.1
     # via tldextract
-scikit-learn==1.8.0
+scikit-learn==1.9.1
     # via -r requirements.in
 scipy==1.17.1
     # via
