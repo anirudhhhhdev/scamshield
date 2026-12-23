@@ -72,6 +72,7 @@ def test_uncertain_model_band_abstains():
     class Fake:
         ops = model.ops
         version = model.version
+        card = model.card
 
         def predict(self, text):
             p = model.predict(text)
@@ -128,7 +129,7 @@ def test_card_without_operating_points_is_rejected(tmp_path, restore_model):
     src, _ = classifier.artifact_paths(real.version, classifier.Path(classifier.get_settings().model_dir))
     art = tmp_path / src.name
     shutil.copy(src, art)
-    (tmp_path / src.name.replace(".joblib", ".card.json")).write_text('{"model_version": "%s"}' % real.version)
+    (tmp_path / src.name.replace(".joblib", ".card.json")).write_text(f'{{"model_version": "{real.version}"}}')
     assert classifier.load_model(art) is None
     assert "operating points" in classifier.model_status()["error"]
 
@@ -166,10 +167,11 @@ def test_login_rate_limit(client):
     client.post("/api/auth/register", json={"name": "RL", "email": email, "password": "secret123"})
     codes = [client.post("/api/auth/login", json={"email": email, "password": "wrongpass"}).status_code
              for _ in range(11)]
-    assert codes[:10] == [401] * 10 and codes[10] == 429
+    # after 5 failures the per-email delay starts (doubling, capped); attempts inside it get 429
+    assert codes[:5] == [401] * 5 and codes[5] == 429
     ok = client.post("/api/auth/login", json={"email": email, "password": "secret123"})
-    assert ok.status_code == 429  # still locked inside the window
-    limiter.failures.clear()
+    assert ok.status_code == 429  # still inside the delay
+    limiter.clear()
     assert client.post("/api/auth/login", json={"email": email, "password": "secret123"}).status_code == 200
 
 

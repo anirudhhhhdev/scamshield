@@ -18,7 +18,12 @@ def user(client):
 
 
 def test_requires_auth(client):
-    assert client.post("/api/check/analyze", json={"text": "hi"}).status_code == 401
+    # B1: analysing and lookups work without an account; history, reports and insights do not
+    assert client.post("/api/check/analyze", json={"text": "hi there, how are you"}).status_code == 200
+    assert client.post("/api/checks", json={"text": "hi"}).status_code == 401
+    assert client.get("/api/checks").status_code == 401
+    assert client.post("/api/reports", json={"kind": "phone", "value": "9811122233"}).status_code == 401
+    assert client.get("/api/insights").status_code == 401
 
 
 def test_analyze_live_does_not_save(client, user):
@@ -63,31 +68,54 @@ def test_save_history_filters_and_pagination(client, user):
     assert client.get("/api/checks", headers=user).json()["total"] == 3
 
 
-def test_reports_unique_and_counted(client, user):
-    phone = "9811122233"
-    r = client.post("/api/reports", json={"kind": "phone", "value": "+91 98111 22233", "category": "kyc_bank"}, headers=user)
-    assert r.status_code == 201 and r.json()["value"] == phone
-    dup = client.post("/api/reports", json={"kind": "phone", "value": phone, "category": "otp_harvest"}, headers=user)
-    assert dup.status_code == 409
-    other = _new_user(client)
-    assert client.post("/api/reports", json={"kind": "phone", "value": "09811122233"}, headers=other).status_code == 201
-    assert client.post("/api/reports", json={"kind": "phone", "value": "12345"}, headers=other).status_code == 422
+def _aged_user(client, hours=48):
+    """A user whose account is old enough for their reports to count (B10)."""
+    from datetime import datetime, timedelta, timezone
+    h = _new_user(client)
+    uid = client.get("/api/auth/me", headers=h).json()["id"]
+    import pymongo
+    from bson import ObjectId
 
-    look = client.post("/api/lookup", json={"value": "98111 22233"}, headers=user).json()
-    assert look["kind"] == "phone" and look["reports"]["count"] == 2 and look["risk"] == "high"
+    from app.config import get_settings
+    s = get_settings()
+    pymongo.MongoClient(s.mongo_uri)[s.mongo_db].users.update_one(
+        {"_id": ObjectId(uid)}, {"$set": {"created_at": datetime.now(timezone.utc) - timedelta(hours=hours)}})
+    return h
+
+
+def test_reports_unique_and_counted(client):
+    phone = "9811122233"
+    users = [_aged_user(client) for _ in range(3)]
+    r = client.post("/api/reports", json={"kind": "phone", "value": "+91 98111 22233", "category": "kyc_bank"}, headers=users[0])
+    assert r.status_code == 201 and r.json()["value"] == phone and r.json()["counts"] is True
+    dup = client.post("/api/reports", json={"kind": "phone", "value": phone, "category": "otp_harvest"}, headers=users[0])
+    assert dup.status_code == 409
+    assert client.post("/api/reports", json={"kind": "phone", "value": "09811122233"}, headers=users[1]).status_code == 201
+    assert client.post("/api/reports", json={"kind": "phone", "value": "12345"}, headers=users[1]).status_code == 422
+
+    look = client.post("/api/lookup", json={"value": "98111 22233"}, headers=users[0]).json()
+    assert look["kind"] == "phone" and look["reports"]["count"] == 2
+    assert look["risk"] == "low" and look["flags"][0]["severity"] == "info"  # 2 unverified reports: info only
+    assert "unverified" in look["flags"][0]["label"] and look["display_value"] == "98xxxxxx33"
 
     msg = f"Hello, call me on {phone} regarding your parcel"
-    res = client.post("/api/check/analyze", json={"text": msg}, headers=user).json()
+    before = client.post("/api/check/analyze", json={"text": msg}, headers=users[0]).json()
+    assert not next(f for f in before["flags"] if f["id"] == "community_report")["hit"]
+    assert client.post("/api/reports", json={"kind": "phone", "value": phone}, headers=users[2]).status_code == 201
+    res = client.post("/api/check/analyze", json={"text": msg}, headers=users[0]).json()
     flag = next(f for f in res["flags"] if f["id"] == "community_report")
     assert flag["hit"] and res["components"]["community"] > 0
     assert any(s["source"] == "report" for s in res["spans"])
+    look = client.post("/api/lookup", json={"value": phone}).json()
+    assert look["reports"]["count"] == 3 and look["risk"] == "medium"
 
-    mine = client.get("/api/reports", headers=user).json()["items"]
-    assert mine[0]["total_reports"] == 2
-    top = client.get("/api/reports/top", headers=user).json()["items"]
-    assert top[0]["value"] == phone and top[0]["reports"] == 2
-    assert client.delete(f"/api/reports/{mine[0]['id']}", headers=other).status_code == 404
-    assert client.delete(f"/api/reports/{mine[0]['id']}", headers=user).status_code == 204
+    mine = client.get("/api/reports", headers=users[0]).json()["items"]
+    assert mine[0]["total_reports"] == 3
+    # phone numbers are not listed publicly (privacy); URLs and UPI IDs are
+    top = client.get("/api/reports/top", headers=users[0]).json()["items"]
+    assert all(t["kind"] in ("url", "upi") for t in top)
+    assert client.delete(f"/api/reports/{mine[0]['id']}", headers=users[1]).status_code == 404
+    assert client.delete(f"/api/reports/{mine[0]['id']}", headers=users[0]).status_code == 204
 
 
 def test_lookup_kinds(client, user):
@@ -113,4 +141,6 @@ def test_insights(client, user):
 
 def test_model_info(client):
     m = client.get("/api/model").json()
-    assert m["available"] and 0 < m["heldout_binary"]["f1"] <= 1
+    assert m["available"] and 0 < m["card"]["metrics"]["main_model_test"]["synthetic_test"]["f1"] <= 1
+    # legacy summary fields were removed (B15)
+    assert not {"heldout_binary", "heldout_category", "naive_random_split", "dataset"} & set(m)

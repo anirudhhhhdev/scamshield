@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { render } from "@testing-library/react";
-import Highlight, { segments } from "./Highlight";
+import Highlight from "./Highlight";
+import { segments } from "../lib/segments";
 
 describe("Highlight segments", () => {
   const text = "call 9876543210 now";

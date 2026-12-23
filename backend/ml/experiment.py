@@ -22,8 +22,8 @@ from sklearn.model_selection import GroupKFold
 
 from .data import registry
 from .data.schema import Record
-from .evaluate import binary_metrics, category_metrics, choose_threshold, selective_band
 from .errors import dump_errors
+from .evaluate import binary_metrics, category_metrics, choose_threshold, selective_band
 from .features import fit_features
 from .models import make_category_model, make_model, rules_eval
 from .preprocess import PREPROCESS_VERSION
@@ -76,7 +76,7 @@ class RuleCache:
 
     def _fill(self, texts):
         todo = [t for t in dict.fromkeys(texts) if t not in self._c]
-        for t, v in zip(todo, rules_eval(todo)):
+        for t, v in zip(todo, rules_eval(todo), strict=False):
             self._c[t] = v
 
     def __call__(self, texts: list[str]) -> np.ndarray:
@@ -185,7 +185,7 @@ def run_experiment(cfg: dict, out_dir: Path | None = None, log=print) -> dict:
         y = _y(rows)
         score = np.round(100 * s)
         ops_now = {"scam_score": scam_score, "suspicious_score": susp_score}
-        verdicts = np.array([verdict_for(sc, ops_now, h) for sc, h in zip(score, rules.hits([r["text"] for r in rows]))])
+        verdicts = np.array([verdict_for(sc, ops_now, h) for sc, h in zip(score, rules.hits([r["text"] for r in rows]), strict=False)])
         flagged = (verdicts != "Safe").astype(float)
         inside = (p_te[k] >= band["low"]) & (p_te[k] <= band["high"]) & (r_te == 0)
         outside = ~inside

@@ -74,6 +74,8 @@ class ScamModel:
         self.category = bundle["category"]
         self.classes = list(self.category.classes_)
         self.word_vocab = self.features.transformer_list[0][1].vocabulary_
+        # explanations must use the same normaliser the features were fitted with (zero or buckets)
+        self.normalize = self.features.transformer_list[0][1].preprocessor or normalize
         char_vec = self.features.transformer_list[1][1]
         self.char_vocab = char_vec.vocabulary_
         self.char_range = char_vec.ngram_range
@@ -87,7 +89,7 @@ class ScamModel:
         cprobs = self.category.predict_proba(X)[0]
         cat = self.classes[int(np.argmax(cprobs))]
         spans = self._spans(text, X, self.bin_coef)
-        return Prediction(p_scam, cat, {c: float(p) for c, p in zip(self.classes, cprobs)}, spans)
+        return Prediction(p_scam, cat, {c: float(p) for c, p in zip(self.classes, cprobs, strict=False)}, spans)
 
     # ---------------------------------------------------------- explanations
     def _occurrences(self, norm: str):
@@ -114,7 +116,7 @@ class ScamModel:
                         yield self.n_word + j, s, e
 
     def _spans(self, text: str, X, coef: np.ndarray, top_k: int = 6) -> list[dict]:
-        norm = normalize(text)
+        norm = self.normalize(text)
         occ = list(self._occurrences(norm))
         if not occ:
             return []

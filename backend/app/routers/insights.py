@@ -11,7 +11,7 @@ from ..config import get_settings
 from ..db import get_db
 from ..security import current_user
 from ..services.classifier import artifact_paths, get_model, model_status
-from .reports import top_identifiers
+from ..services.community import top_identifiers
 
 router = APIRouter(prefix="/api", tags=["insights"])
 TZ = "Asia/Kolkata"
@@ -72,7 +72,7 @@ async def insights(user: dict = Depends(current_user), days: int = Query(30, ge=
                    "avg_score": round(t["avg_score"]) if t["avg_score"] is not None else None,
                    "my_reports": my_reports, "abstained": t["abstained"], "demo_checks": t["demo"]},
         "flags": [{"id": f["_id"], "n": f["n"]} for f in facet["flags"]],
-        "top_reported": await top_identifiers(8),
+        "top_reported": await top_identifiers(8, bool(user.get("is_demo"))),
     }
 
 
@@ -90,19 +90,10 @@ async def model_info():
             card = json.loads(card_path.read_text())
     if card is None:
         return {"available": False, "loaded": False, "error": status["error"], "card": None}
-    main = card["metrics"]["main_model_test"]
-    cat = card["metrics"].get("category_head_test", {}).get("synthetic_test", {})
     return {
         "available": True,
         "loaded": status["loaded"],
         "error": status["error"],
         "model_version": card["model_version"],
-        # legacy summary fields (kept for older clients)
-        "dataset": {"total": card["training_data"]["train_rows"] + card["training_data"]["val_rows"],
-                    "train": card["training_data"]["train_rows"], "val": card["training_data"]["val_rows"],
-                    "contains_synthetic": card["training_data"]["contains_synthetic"]},
-        "heldout_binary": main.get("synthetic_test"),
-        "heldout_category": cat or None,
-        "naive_random_split": None,
         "card": card,
     }

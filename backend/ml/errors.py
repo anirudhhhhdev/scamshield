@@ -13,7 +13,7 @@ from .models import linear_coef
 def top_tokens(feats, coef: np.ndarray, X_row, k: int = 6, sign: int = 1) -> list[str]:
     names = feats.get_feature_names_out()
     row = X_row.tocoo()
-    contrib = [(names[j].split("__", 1)[-1], float(coef[j] * v)) for j, v in zip(row.col, row.data)]
+    contrib = [(names[j].split("__", 1)[-1], float(coef[j] * v)) for j, v in zip(row.col, row.data, strict=False)]
     contrib.sort(key=lambda t: -sign * t[1])
     return [f"{n!r}:{c:+.2f}" for n, c in contrib[:k] if sign * c > 0]
 

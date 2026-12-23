@@ -1,7 +1,8 @@
 import { Link } from "react-router-dom";
-import { Check, X } from "lucide-react";
+import { Ban, Check, KeyRound, Phone, Send, X } from "lucide-react";
 import type { Analysis, ConfidenceLevel, Flag, Verdict } from "../lib/types";
 import { KIND_LABEL, pct } from "../lib/format";
+import { reasonLine, shareText } from "../lib/verdict";
 
 type Band = Verdict | "Unsure";
 
@@ -59,25 +60,68 @@ export function Confidence({ level }: { level: ConfidenceLevel }) {
   );
 }
 
-export default function VerdictPanel({ a, pending }: { a: Analysis; pending?: boolean }) {
+const NOT_SURE = "We can't tell. Treat it with caution";
+
+export function ShareWarning({ a, message }: { a: Analysis; message?: string }) {
+  async function share() {
+    const text = shareText(a, message);
+    if (navigator.share) {
+      try { await navigator.share({ text }); return; } catch (e) { if ((e as Error).name === "AbortError") return; }
+    }
+    window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank", "noopener");
+  }
+  return (
+    <button type="button" className="btn ghost sm" onClick={share} data-testid="share-warning">
+      <Send size={14} aria-hidden /> Send this warning to family
+    </button>
+  );
+}
+
+/** Simple view (B13): big verdict, one-line reason, three actions. */
+export function SimpleVerdict({ a, message }: { a: Analysis; message?: string }) {
+  const unsure = a.status === "insufficient_confidence";
+  const band: Band = unsure ? "Unsure" : a.verdict;
+  const safe = band === "Safe";
+  return (
+    <div className={`simple ${band}`} data-testid="simple-verdict">
+      <div className={`verdict-word big ${band}`} data-testid="verdict">{unsure ? NOT_SURE : a.verdict}</div>
+      <p className="reason" data-testid="reason">{reasonLine(a)}</p>
+      {safe ? (
+        <p className="small tip">{a.advice[0] ?? "Looks normal."} Still, never share an OTP or PIN with anyone.</p>
+      ) : (
+        <ul className="actions" aria-label="What to do now">
+          <li><Ban size={16} aria-hidden /> Don't click any link in it.</li>
+          <li><KeyRound size={16} aria-hidden /> Don't share any OTP, PIN or password. No bank or app ever asks.</li>
+          <li><Phone size={16} aria-hidden /> Lost money? Call <a href="tel:1930" className="mono">1930</a> right away.</li>
+        </ul>
+      )}
+      {!safe && <ShareWarning a={a} message={message} />}
+    </div>
+  );
+}
+
+export default function VerdictPanel({ a, pending, message }: { a: Analysis; pending?: boolean; message?: string }) {
   const comp = a.components;
   const unsure = a.status === "insufficient_confidence";
   const band: Band = unsure ? "Unsure" : a.verdict;
-  const cutoffs: [number, number] = [a.thresholds?.suspicious ?? 50, a.thresholds?.scam ?? 75];
+  // cut-offs always come from the API (they are chosen on validation data for each model version)
+  const cutoffs: [number, number] = [a.thresholds.suspicious, a.thresholds.scam];
   return (
     <div className={`panel ${pending ? "pending" : ""}`} data-testid="verdict-panel" aria-live="polite">
+      <SimpleVerdict a={a} message={message} />
+      <details className="tech" data-testid="tech-details">
+        <summary>Technical details</summary>
       <div className="verdict-top">
         <div>
-          <div className="muted small">Verdict</div>
-          <div className={`verdict-word ${band}`} data-testid="verdict">{unsure ? "Insufficient confidence" : a.verdict}</div>
-          {unsure && <div className="small muted" data-testid="leaning">Score band would be: {a.verdict}</div>}
+          <div className="muted small">Risk score</div>
+          <div className="small muted">{unsure ? "Not decided" : a.verdict}</div>
         </div>
         <div className="score" data-testid="score">{a.score}<small>/100</small></div>
         <ScoreMeter score={a.score} verdict={band} cutoffs={cutoffs} />
       </div>
       {unsure && (
         <div className="abstain" data-testid="abstain">
-          <strong>Not enough to decide.</strong>
+          <strong>Why we can't tell</strong>
           <ul>{a.abstain_reasons.map((r) => <li key={r.id} data-reason={r.id}>{r.text}</li>)}</ul>
         </div>
       )}
@@ -123,7 +167,7 @@ export default function VerdictPanel({ a, pending }: { a: Analysis; pending?: bo
                     </td>
                     <td className="n">
                       {i.kind !== "upi_link" && (
-                        <Link to={`/reports?kind=${i.kind}&value=${encodeURIComponent(i.value)}`} className="small">Report</Link>
+                        <Link to={`/app/reports?kind=${i.kind}&value=${encodeURIComponent(i.value)}`} className="small">Report</Link>
                       )}
                     </td>
                   </tr>
@@ -139,11 +183,12 @@ export default function VerdictPanel({ a, pending }: { a: Analysis; pending?: bo
       </div>
       <FlagList flags={a.flags} />
       <div className="advice">
-        <h2>What to do</h2>
+        <h2>Advice</h2>
         <ol>
           {a.advice.map((t) => <li key={t}>{linkify(t)}</li>)}
         </ol>
       </div>
+      </details>
     </div>
   );
 }

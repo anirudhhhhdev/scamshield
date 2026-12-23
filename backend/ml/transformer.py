@@ -70,7 +70,7 @@ def logits_of(model, tok, texts: list[str], max_length: int, bs: int = 64) -> np
     enc = tok(texts, truncation=True, max_length=max_length)
     order = np.argsort([len(x) for x in enc["input_ids"]])  # length-sorted batches = less padding
     out = np.zeros(len(texts), dtype=np.float32)
-    for i, b in zip(range(0, len(order), bs), batches(enc, order, bs, tok)):
+    for i, b in zip(range(0, len(order), bs), batches(enc, order, bs, tok), strict=False):
         lg = model(**b).logits
         out[order[i:i + bs]] = (lg[:, 1] - lg[:, 0]).float().numpy()  # binary logit
     return out
@@ -210,9 +210,8 @@ def occlusion(prob_fn, text: str) -> tuple[list[tuple[str, float]], int]:
 
 
 def run(cfg: dict, out_dir: Path, tfidf_run: Path | None, skip_train: bool, log=print) -> dict:
-    from transformers import AutoModelForSequenceClassification, AutoTokenizer
-
     import transformers
+    from transformers import AutoModelForSequenceClassification, AutoTokenizer
 
     torch.set_num_threads(os.cpu_count() or 4)
     train_rows, val = select(cfg["train"]), select(cfg["val"])

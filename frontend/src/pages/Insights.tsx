@@ -66,7 +66,7 @@ export default function Insights() {
       <div className="stats" data-testid="stats">
         <div className="stat"><div className="label">Checks</div><div className="value">{t.checks}</div><div className="sub">last {data.days} days</div></div>
         <div className="stat"><div className="label">Flagged</div><div className="value">{pct(t.flagged_share)}</div><div className="sub">{t.flagged} suspicious or scam</div></div>
-        <div className="stat"><div className="label">Scams caught</div><div className="value" style={{ color: "var(--scam)" }}>{t.scam}</div><div className="sub">score 70+</div></div>
+        <div className="stat"><div className="label">Scams caught</div><div className="value" style={{ color: "var(--scam)" }}>{t.scam}</div><div className="sub">verdict Scam</div></div>
         <div className="stat"><div className="label">Unsure</div><div className="value">{t.abstained ?? 0}</div><div className="sub">insufficient confidence · avg score {t.avg_score ?? "—"}</div></div>
         <div className="stat"><div className="label">Your reports</div><div className="value">{t.my_reports}</div><div className="sub">identifiers flagged</div></div>
       </div>
@@ -163,7 +163,7 @@ export default function Insights() {
         <div className="panel">
           <div className="panel-h"><h2>About the model</h2>{model?.card && <span className="right mono small muted">v{model.card.model_version}</span>}</div>
           <div className="panel-b" style={{ fontSize: 13, display: "grid", gap: 10 }} data-testid="model-summary">
-            <p>TF-IDF word and character n-grams feed a calibrated logistic regression (scam or not) and a 13-way pattern classifier. Rule checks and community reports are combined with the model score.</p>
+            <p>TF-IDF word and character n-grams feed a calibrated logistic regression (scam or not) and a 14-way pattern classifier. Rule checks and community reports are combined with the model score.</p>
             {model?.card ? (
               <>
                 <table className="cm">
@@ -179,7 +179,7 @@ export default function Insights() {
                   </tbody>
                 </table>
                 <p className="small">The Indian scam examples and pattern labels are <b>synthetic</b> (generated from templates). Real labelled data is limited to English UK/Singapore SMS spam, so these numbers do not show accuracy on real Indian messages.</p>
-                <p><Link to="/model">Full model card, baselines and limitations</Link></p>
+                <p><Link to="/app/model">Full model card, baselines and limitations</Link></p>
               </>
             ) : <p className="muted">Model card unavailable.</p>}
           </div>

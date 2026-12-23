@@ -1,22 +1,24 @@
 import { NavLink, Outlet } from "react-router-dom";
-import { BarChart3, Cpu, Flag, History, Link2, LogOut, MessageSquareWarning } from "lucide-react";
+import { BarChart3, Cpu, Flag, History, Link2, LogOut, MessageSquareWarning, UserCog } from "lucide-react";
 import { useAuth } from "../lib/auth";
+import Footer from "./Footer";
 import { ShieldMark } from "./ShieldMark";
 
 const NAV = [
-  { to: "/", label: "Check", icon: MessageSquareWarning, k: "1" },
-  { to: "/links", label: "UPI & Links", icon: Link2, k: "2" },
-  { to: "/reports", label: "Reports", icon: Flag, k: "3" },
-  { to: "/history", label: "History", icon: History, k: "4" },
-  { to: "/insights", label: "Insights", icon: BarChart3, k: "5" },
-  { to: "/model", label: "Model", icon: Cpu, k: "6" },
+  { to: "/app", label: "Check", icon: MessageSquareWarning, k: "1" },
+  { to: "/app/links", label: "UPI & Links", icon: Link2, k: "2" },
+  { to: "/app/reports", label: "Reports", icon: Flag, k: "3" },
+  { to: "/app/history", label: "History", icon: History, k: "4" },
+  { to: "/app/insights", label: "Insights", icon: BarChart3, k: "5" },
+  { to: "/app/model", label: "Model", icon: Cpu, k: "6" },
+  { to: "/app/account", label: "Account", icon: UserCog, k: "7" },
 ];
 
 function Nav() {
   return (
     <nav className="nav" aria-label="Main">
       {NAV.map(({ to, label, icon: Icon, k }) => (
-        <NavLink key={to} to={to} end={to === "/"}>
+        <NavLink key={to} to={to} end={to === "/app"}>
           <Icon size={16} strokeWidth={1.75} aria-hidden />
           {label}
           <span className="k">{k}</span>
@@ -27,7 +29,7 @@ function Nav() {
 }
 
 export default function Shell() {
-  const { user, logout } = useAuth();
+  const { user, logout, demoRefreshing } = useAuth();
   return (
     <div className="shell">
       <aside className="side">
@@ -61,12 +63,15 @@ export default function Shell() {
       <div style={{ minWidth: 0 }}>
         {user?.is_demo && (
           <div className="demo-banner" role="note" data-testid="demo-banner">
-            Demo account — the history, reports and charts here are seeded sample data generated for this demo, not real user activity.
+            <b>Demo account – resets automatically.</b> The history, reports and charts are generated sample data,
+            not real activity. Anything you add is wiped at the next reset and never counts for real users.
+            {demoRefreshing && <span data-testid="demo-refreshing"> Fresh sample data is being generated – reload in a few seconds.</span>}
           </div>
         )}
         <main className="main">
           <Outlet />
         </main>
+        <Footer />
       </div>
     </div>
   );

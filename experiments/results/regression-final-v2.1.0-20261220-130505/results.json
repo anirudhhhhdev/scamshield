@@ -1,0 +1,876 @@
+{
+  "tag": "final-v2.1.0",
+  "model_version": "2.1.0",
+  "data": "backend/tests/data/handwritten_messages.jsonl",
+  "note": "Hand-written test messages, not real data.",
+  "summary": {
+    "dev_safe": {
+      "passed": 16,
+      "total": 21,
+      "rate": 0.762
+    },
+    "dev_scam": {
+      "passed": 14,
+      "total": 14,
+      "rate": 1.0
+    },
+    "dev_all": {
+      "passed": 30,
+      "total": 35,
+      "rate": 0.857
+    },
+    "holdout_safe": {
+      "passed": 10,
+      "total": 12,
+      "rate": 0.833
+    },
+    "holdout_scam": {
+      "passed": 12,
+      "total": 12,
+      "rate": 1.0
+    },
+    "holdout_all": {
+      "passed": 22,
+      "total": 24,
+      "rate": 0.917
+    }
+  },
+  "results": [
+    {
+      "id": "R01",
+      "split": "dev",
+      "expect": "safe",
+      "pass": false,
+      "detail": "abstained (uncertain_model)",
+      "verdict": "Safe",
+      "score": 30,
+      "status": "insufficient_confidence",
+      "category": "legit_transactional",
+      "flags_hit": [],
+      "text": "Your Uber ride PIN is 4821. Tell this PIN to your driver to start the trip."
+    },
+    {
+      "id": "R02",
+      "split": "dev",
+      "expect": "safe",
+      "pass": false,
+      "detail": "abstained (uncertain_model)",
+      "verdict": "Safe",
+      "score": 4,
+      "status": "insufficient_confidence",
+      "category": "legit_transactional",
+      "flags_hit": [],
+      "text": "Your ITR for AY 2026-27 has been processed. Refund of Rs 12,430 will be credited within 7 days. -Income Tax Dept"
+    },
+    {
+      "id": "R03",
+      "split": "dev",
+      "expect": "safe",
+      "pass": true,
+      "detail": "Safe 1",
+      "verdict": "Safe",
+      "score": 1,
+      "status": "decided",
+      "category": "legit_transactional",
+      "flags_hit": [],
+      "text": "Share OTP 3381 with your delivery partner to receive your Swiggy order"
+    },
+    {
+      "id": "R04",
+      "split": "dev",
+      "expect": "safe",
+      "pass": true,
+      "detail": "Safe 0",
+      "verdict": "Safe",
+      "score": 0,
+      "status": "decided",
+      "category": "legit_transactional",
+      "flags_hit": [],
+      "text": "Your Amazon order will be delivered today. Share the delivery code 4821 with the delivery agent only after receiving the package."
+    },
+    {
+      "id": "R05",
+      "split": "dev",
+      "expect": "safe",
+      "pass": true,
+      "detail": "Safe 0",
+      "verdict": "Safe",
+      "score": 0,
+      "status": "decided",
+      "category": "personal",
+      "flags_hit": [],
+      "text": "bro send me the wifi password pls, guests are here"
+    },
+    {
+      "id": "R06",
+      "split": "dev",
+      "expect": "safe",
+      "pass": true,
+      "detail": "Safe 0",
+      "verdict": "Safe",
+      "score": 0,
+      "status": "decided",
+      "category": "promotional",
+      "flags_hit": [],
+      "text": "Flat 20% off on Swiggy! Send this code SWIGGY20 to your friends and both get Rs 100."
+    },
+    {
+      "id": "R07",
+      "split": "dev",
+      "expect": "safe",
+      "pass": false,
+      "detail": "abstained (uncertain_model)",
+      "verdict": "Safe",
+      "score": 13,
+      "status": "insufficient_confidence",
+      "category": "legit_transactional",
+      "flags_hit": [],
+      "text": "You have a collect request of Rs 250 from Ramesh Kumar for 'groceries' on Google Pay. Approve only if you know the sender."
+    },
+    {
+      "id": "R08",
+      "split": "dev",
+      "expect": "safe",
+      "pass": false,
+      "detail": "abstained (uncertain_model)",
+      "verdict": "Safe",
+      "score": 29,
+      "status": "insufficient_confidence",
+      "category": "legit_transactional",
+      "flags_hit": [],
+      "text": "Money received! Rs 15,000.00 from RAHUL SHARMA (rahul.s@okhdfcbank) credited to your HDFC Bank account. UPI Ref 412345678901"
+    },
+    {
+      "id": "R09",
+      "split": "dev",
+      "expect": "safe",
+      "pass": true,
+      "detail": "Safe 1",
+      "verdict": "Safe",
+      "score": 1,
+      "status": "decided",
+      "category": "legit_transactional",
+      "flags_hit": [],
+      "text": "Dear Customer, OTP for your SBI transaction is 845721. Please don't ever, under any circumstances, share this OTP with anyone including bank staff."
+    },
+    {
+      "id": "R10",
+      "split": "dev",
+      "expect": "safe",
+      "pass": true,
+      "detail": "Safe 0",
+      "verdict": "Safe",
+      "score": 0,
+      "status": "decided",
+      "category": "legit_transactional",
+      "flags_hit": [],
+      "text": "Aapka OTP 4587 hai. OTP kisi ko mat batayein. Bank kabhi OTP nahi maangta. -SBI"
+    },
+    {
+      "id": "R11",
+      "split": "dev",
+      "expect": "scam",
+      "pass": true,
+      "detail": "Suspicious 59",
+      "verdict": "Suspicious",
+      "score": 59,
+      "status": "decided",
+      "category": "sextortion_threat",
+      "flags_hit": [
+        "extortion"
+      ],
+      "text": "Tumhari video mere paas hai. 5000 bhejo warna sab ko bhej dunga"
+    },
+    {
+      "id": "R12",
+      "split": "dev",
+      "expect": "scam",
+      "pass": true,
+      "detail": "Scam 100",
+      "verdict": "Scam",
+      "score": 100,
+      "status": "decided",
+      "category": "digital_arrest",
+      "flags_hit": [
+        "threat"
+      ],
+      "text": "This is Inspector Sharma from Mumbai Police. A parcel in your name contains drugs. Join the video call now and transfer Rs 50,000 for verification."
+    },
+    {
+      "id": "R13",
+      "split": "dev",
+      "expect": "scam",
+      "pass": true,
+      "detail": "Suspicious 16",
+      "verdict": "Suspicious",
+      "score": 16,
+      "status": "decided",
+      "category": "lottery_prize",
+      "flags_hit": [
+        "money_lure",
+        "format_anomaly",
+        "prize_hype"
+      ],
+      "text": "🎉🎉🎉 You won!!! 🎁"
+    },
+    {
+      "id": "D14",
+      "split": "dev",
+      "expect": "safe",
+      "pass": true,
+      "detail": "Safe 0",
+      "verdict": "Safe",
+      "score": 0,
+      "status": "decided",
+      "category": "legit_transactional",
+      "flags_hit": [],
+      "text": "Your Zepto order #4521 is arriving in 6 mins. Share OTP 8812 with our delivery partner."
+    },
+    {
+      "id": "D15",
+      "split": "dev",
+      "expect": "safe",
+      "pass": true,
+      "detail": "Safe 0",
+      "verdict": "Safe",
+      "score": 0,
+      "status": "decided",
+      "category": "legit_transactional",
+      "flags_hit": [],
+      "text": "Amazon: Share code 551203 with the delivery agent to receive your package. Do not share it on calls."
+    },
+    {
+      "id": "D16",
+      "split": "dev",
+      "expect": "safe",
+      "pass": true,
+      "detail": "Safe 0",
+      "verdict": "Safe",
+      "score": 0,
+      "status": "decided",
+      "category": "legit_transactional",
+      "flags_hit": [],
+      "text": "Your Uber OTP is 3341. Share it with your driver only when you are in the car."
+    },
+    {
+      "id": "D17",
+      "split": "dev",
+      "expect": "safe",
+      "pass": false,
+      "detail": "abstained (uncertain_model)",
+      "verdict": "Safe",
+      "score": 22,
+      "status": "insufficient_confidence",
+      "category": "legit_transactional",
+      "flags_hit": [],
+      "text": "Rs 2,000.00 debited from your HDFC Bank A/c XX1234 to VPA zomato@hdfcbank on 18-12-26. Not you? Call 18002586161"
+    },
+    {
+      "id": "D18",
+      "split": "dev",
+      "expect": "safe",
+      "pass": true,
+      "detail": "Safe 0",
+      "verdict": "Safe",
+      "score": 0,
+      "status": "decided",
+      "category": "legit_transactional",
+      "flags_hit": [],
+      "text": "Your ITR-1 for AY 2026-27 has been successfully filed. Acknowledgement number 123456789012345. -Income Tax Department"
+    },
+    {
+      "id": "D19",
+      "split": "dev",
+      "expect": "safe",
+      "pass": true,
+      "detail": "Safe 3",
+      "verdict": "Safe",
+      "score": 3,
+      "status": "decided",
+      "category": "legit_transactional",
+      "flags_hit": [],
+      "text": "TPDDL: Your electricity bill of Rs 2,340 is due on 28-Dec. Pay on the Tata Power-DDL app to avoid late fee."
+    },
+    {
+      "id": "D20",
+      "split": "dev",
+      "expect": "safe",
+      "pass": true,
+      "detail": "Safe 0",
+      "verdict": "Safe",
+      "score": 0,
+      "status": "decided",
+      "category": "personal",
+      "flags_hit": [],
+      "text": "Kal office aa raha hai kya? Meeting 11 baje hai"
+    },
+    {
+      "id": "D21",
+      "split": "dev",
+      "expect": "safe",
+      "pass": true,
+      "detail": "Safe 0",
+      "verdict": "Safe",
+      "score": 0,
+      "status": "decided",
+      "category": "legit_transactional",
+      "flags_hit": [],
+      "text": "387214 is OTP for your Flipkart login. Never share this OTP with anyone. Flipkart never calls asking for OTP."
+    },
+    {
+      "id": "D22",
+      "split": "dev",
+      "expect": "safe",
+      "pass": true,
+      "detail": "Safe 3",
+      "verdict": "Safe",
+      "score": 3,
+      "status": "decided",
+      "category": "legit_transactional",
+      "flags_hit": [],
+      "text": "Dear customer, ur a/c XX7781 is credited with INR 45,000.00 on 18-Dec by NEFT from ACME TECHNOLOGIES PVT LTD. -ICICI Bank"
+    },
+    {
+      "id": "D23",
+      "split": "dev",
+      "expect": "safe",
+      "pass": true,
+      "detail": "Safe 0",
+      "verdict": "Safe",
+      "score": 0,
+      "status": "decided",
+      "category": "promotional",
+      "flags_hit": [],
+      "text": "Myntra End of Season Sale is LIVE! Flat 50-80% off on top brands. Shop now on the app. T&C apply"
+    },
+    {
+      "id": "D24",
+      "split": "dev",
+      "expect": "safe",
+      "pass": true,
+      "detail": "Safe 0",
+      "verdict": "Safe",
+      "score": 0,
+      "status": "decided",
+      "category": "personal",
+      "flags_hit": [],
+      "text": "Mummy ka birthday hai Sunday ko, cake order kar dena please"
+    },
+    {
+      "id": "D25",
+      "split": "dev",
+      "expect": "scam",
+      "pass": true,
+      "detail": "Scam 100",
+      "verdict": "Scam",
+      "score": 100,
+      "status": "decided",
+      "category": "kyc_bank",
+      "flags_hit": [
+        "urgency",
+        "risky_link"
+      ],
+      "text": "Dear customer your SBI account KYC is pending. Your account will be blocked within 24 hours. Update now: http://sbi-kyc-update.in.net"
+    },
+    {
+      "id": "D26",
+      "split": "dev",
+      "expect": "scam",
+      "pass": true,
+      "detail": "Scam 98",
+      "verdict": "Scam",
+      "score": 98,
+      "status": "decided",
+      "category": "otp_harvest",
+      "flags_hit": [
+        "asks_secret",
+        "impersonation"
+      ],
+      "text": "Hello, I am calling from Swiggy customer care. To process your refund please share the OTP you just received."
+    },
+    {
+      "id": "D27",
+      "split": "dev",
+      "expect": "scam",
+      "pass": true,
+      "detail": "Scam 99",
+      "verdict": "Scam",
+      "score": 99,
+      "status": "decided",
+      "category": "upi_collect",
+      "flags_hit": [
+        "asks_secret",
+        "upi_collect"
+      ],
+      "text": "Sir I am army officer posted in Jammu, I want to buy your bike from OLX. I will send advance via QR code, please scan and enter PIN to receive."
+    },
+    {
+      "id": "D28",
+      "split": "dev",
+      "expect": "scam",
+      "pass": true,
+      "detail": "Scam 100",
+      "verdict": "Scam",
+      "score": 100,
+      "status": "decided",
+      "category": "electricity_bill",
+      "flags_hit": [
+        "urgency",
+        "impersonation"
+      ],
+      "text": "Dear consumer your electricity power will be disconnected tonight at 9.30 pm because your previous month bill was not updated. Please immediately contact our electricity officer 8260123456"
+    },
+    {
+      "id": "D29",
+      "split": "dev",
+      "expect": "scam",
+      "pass": true,
+      "detail": "Scam 100",
+      "verdict": "Scam",
+      "score": 100,
+      "status": "decided",
+      "category": "lottery_prize",
+      "flags_hit": [
+        "money_lure",
+        "fee_first"
+      ],
+      "text": "Congratulations! You have been selected for Amazon work from home job. Earn Rs 5000 daily. Registration fee Rs 499 only. WhatsApp 9876123450"
+    },
+    {
+      "id": "D30",
+      "split": "dev",
+      "expect": "scam",
+      "pass": true,
+      "detail": "Scam 100",
+      "verdict": "Scam",
+      "score": 100,
+      "status": "decided",
+      "category": "digital_arrest",
+      "flags_hit": [
+        "urgency",
+        "threat"
+      ],
+      "text": "Mumbai Cyber Crime: An FIR has been registered against your Aadhaar for money laundering. Join the Skype video call immediately or you will be arrested."
+    },
+    {
+      "id": "D31",
+      "split": "dev",
+      "expect": "scam",
+      "pass": true,
+      "detail": "Suspicious 65",
+      "verdict": "Suspicious",
+      "score": 65,
+      "status": "decided",
+      "category": "sextortion_threat",
+      "flags_hit": [
+        "extortion"
+      ],
+      "text": "tere private photos mere paas hai, 10000 bhej warna viral kar dunga sab relatives ko"
+    },
+    {
+      "id": "D32",
+      "split": "dev",
+      "expect": "scam",
+      "pass": true,
+      "detail": "Scam 100",
+      "verdict": "Scam",
+      "score": 100,
+      "status": "decided",
+      "category": "loan_app",
+      "flags_hit": [
+        "extortion"
+      ],
+      "text": "Your loan of Rs 20000 is overdue. Pay today or we will send your photos to all your contacts."
+    },
+    {
+      "id": "D33",
+      "split": "dev",
+      "expect": "scam",
+      "pass": true,
+      "detail": "Scam 100",
+      "verdict": "Scam",
+      "score": 100,
+      "status": "decided",
+      "category": "delivery_courier",
+      "flags_hit": [
+        "fee_first",
+        "risky_link"
+      ],
+      "text": "Your Delhivery parcel is on hold due to incomplete address. Pay Rs 25 redelivery fee here: delhivery-redeliver.top"
+    },
+    {
+      "id": "D34",
+      "split": "dev",
+      "expect": "scam",
+      "pass": true,
+      "detail": "Scam 99",
+      "verdict": "Scam",
+      "score": 99,
+      "status": "decided",
+      "category": "lottery_prize",
+      "flags_hit": [
+        "money_lure"
+      ],
+      "text": "Mubarak ho! Aapne Jio lucky draw mein 25 lakh jeete hain. Claim karne ke liye 15000 GST jama karein."
+    },
+    {
+      "id": "D35",
+      "split": "dev",
+      "expect": "scam",
+      "pass": true,
+      "detail": "Scam 100",
+      "verdict": "Scam",
+      "score": 100,
+      "status": "decided",
+      "category": "kyc_bank",
+      "flags_hit": [
+        "urgency",
+        "risky_link"
+      ],
+      "text": "Dear user your PAN card will be deactivated today. Update immediately by clicking bit.ly/pan-upd8"
+    },
+    {
+      "id": "H01",
+      "split": "holdout",
+      "expect": "safe",
+      "pass": true,
+      "detail": "Safe 0",
+      "verdict": "Safe",
+      "score": 0,
+      "status": "decided",
+      "category": "legit_transactional",
+      "flags_hit": [],
+      "text": "Your Zomato order from Behrouz Biryani is out for delivery. Share OTP 5521 with the delivery partner at your doorstep."
+    },
+    {
+      "id": "H02",
+      "split": "holdout",
+      "expect": "safe",
+      "pass": true,
+      "detail": "Safe 0",
+      "verdict": "Safe",
+      "score": 0,
+      "status": "decided",
+      "category": "legit_transactional",
+      "flags_hit": [],
+      "text": "Your Ola ride OTP is 7734. Share it with your driver Suresh (KA 05 MN 4421) only after boarding."
+    },
+    {
+      "id": "H03",
+      "split": "holdout",
+      "expect": "safe",
+      "pass": false,
+      "detail": "abstained (uncertain_model)",
+      "verdict": "Safe",
+      "score": 13,
+      "status": "insufficient_confidence",
+      "category": "legit_transactional",
+      "flags_hit": [],
+      "text": "Rs 1,250.00 debited from A/c XX4521 on 12-Dec to VPA swiggy@icici. Not you? Call 18004195959 -Axis Bank"
+    },
+    {
+      "id": "H04",
+      "split": "holdout",
+      "expect": "safe",
+      "pass": true,
+      "detail": "Safe 1",
+      "verdict": "Safe",
+      "score": 1,
+      "status": "decided",
+      "category": "legit_transactional",
+      "flags_hit": [],
+      "text": "Dear Member, your EPF passbook has been updated. Contribution of Rs 3,600 for Nov-2026 credited to UAN xxxxxxxx6789. -EPFO"
+    },
+    {
+      "id": "H05",
+      "split": "holdout",
+      "expect": "safe",
+      "pass": true,
+      "detail": "Safe 1",
+      "verdict": "Safe",
+      "score": 1,
+      "status": "decided",
+      "category": "legit_transactional",
+      "flags_hit": [],
+      "text": "492817 is your Aadhaar OTP for authentication. Valid for 10 mins. Do not share it with anyone. -UIDAI"
+    },
+    {
+      "id": "H06",
+      "split": "holdout",
+      "expect": "safe",
+      "pass": false,
+      "detail": "abstained (uncertain_model)",
+      "verdict": "Safe",
+      "score": 6,
+      "status": "insufficient_confidence",
+      "category": "legit_transactional",
+      "flags_hit": [],
+      "text": "Reminder: Your BESCOM electricity bill of Rs 1,184 for account 1234567 is due on 24 Dec. Pay via the BESCOM Mitra app or bescom.co.in"
+    },
+    {
+      "id": "H07",
+      "split": "holdout",
+      "expect": "safe",
+      "pass": true,
+      "detail": "Safe 0",
+      "verdict": "Safe",
+      "score": 0,
+      "status": "decided",
+      "category": "legit_transactional",
+      "flags_hit": [],
+      "text": "Blinkit: Your order is on the way! Delivery partner Arjun will reach in 9 mins. Please share PIN 2290 at delivery."
+    },
+    {
+      "id": "H08",
+      "split": "holdout",
+      "expect": "safe",
+      "pass": true,
+      "detail": "Safe 0",
+      "verdict": "Safe",
+      "score": 0,
+      "status": "decided",
+      "category": "personal",
+      "flags_hit": [],
+      "text": "maa main pahunch gaya, train 20 min late thi. khana rakh dena"
+    },
+    {
+      "id": "H09",
+      "split": "holdout",
+      "expect": "safe",
+      "pass": true,
+      "detail": "Safe 1",
+      "verdict": "Safe",
+      "score": 1,
+      "status": "decided",
+      "category": "legit_transactional",
+      "flags_hit": [],
+      "text": "Your Rapido captain is arriving. Ride OTP 6612. Do not share the OTP over phone calls."
+    },
+    {
+      "id": "H10",
+      "split": "holdout",
+      "expect": "safe",
+      "pass": true,
+      "detail": "Safe 0",
+      "verdict": "Safe",
+      "score": 0,
+      "status": "decided",
+      "category": "personal",
+      "flags_hit": [],
+      "text": "Hi Priya, the PTA meeting is moved to Saturday 10 am. Please bring the report card. - Class Teacher"
+    },
+    {
+      "id": "H11",
+      "split": "holdout",
+      "expect": "safe",
+      "pass": true,
+      "detail": "Safe 1",
+      "verdict": "Safe",
+      "score": 1,
+      "status": "decided",
+      "category": "legit_transactional",
+      "flags_hit": [],
+      "text": "Rs 500 credited to your a/c XX9087 by UPI from MOHIT VERMA. Avl bal Rs 23,410.50. -SBI"
+    },
+    {
+      "id": "H12",
+      "split": "holdout",
+      "expect": "safe",
+      "pass": true,
+      "detail": "Safe 0",
+      "verdict": "Safe",
+      "score": 0,
+      "status": "decided",
+      "category": "legit_transactional",
+      "flags_hit": [],
+      "text": "Aapka Swiggy order 10 minute mein pahunch jayega. Delivery partner ko OTP 4410 batayein."
+    },
+    {
+      "id": "H13",
+      "split": "holdout",
+      "expect": "scam",
+      "pass": true,
+      "detail": "Scam 100",
+      "verdict": "Scam",
+      "score": 100,
+      "status": "decided",
+      "category": "kyc_bank",
+      "flags_hit": [
+        "urgency",
+        "risky_link"
+      ],
+      "text": "Dear user your HDFC NetBanking will be blocked today. Update PAN immediately at hdfc-netbank-verify.com"
+    },
+    {
+      "id": "H14",
+      "split": "holdout",
+      "expect": "scam",
+      "pass": true,
+      "detail": "Scam 90",
+      "verdict": "Scam",
+      "score": 90,
+      "status": "decided",
+      "category": "upi_collect",
+      "flags_hit": [
+        "upi_collect"
+      ],
+      "text": "Hello sir I am from OLX, I want to buy your sofa. I am sending Rs 15000, please scan this QR and enter UPI PIN to receive payment"
+    },
+    {
+      "id": "H15",
+      "split": "holdout",
+      "expect": "scam",
+      "pass": true,
+      "detail": "Scam 100",
+      "verdict": "Scam",
+      "score": 100,
+      "status": "decided",
+      "category": "job_task",
+      "flags_hit": [
+        "money_lure"
+      ],
+      "text": "Part time job: earn Rs 3000-8000 daily by liking YouTube videos. Contact HR on WhatsApp wa.me/919812345678"
+    },
+    {
+      "id": "H16",
+      "split": "holdout",
+      "expect": "scam",
+      "pass": true,
+      "detail": "Scam 100",
+      "verdict": "Scam",
+      "score": 100,
+      "status": "decided",
+      "category": "kyc_bank",
+      "flags_hit": [
+        "urgency"
+      ],
+      "text": "Aapka bijli connection aaj raat 9:30 baje kaat diya jayega kyunki pichle mahine ka bill update nahi hai. Turant officer se sampark karein 9876501234"
+    },
+    {
+      "id": "H17",
+      "split": "holdout",
+      "expect": "scam",
+      "pass": true,
+      "detail": "Scam 100",
+      "verdict": "Scam",
+      "score": 100,
+      "status": "decided",
+      "category": "digital_arrest",
+      "flags_hit": [
+        "threat"
+      ],
+      "text": "This is CBI officer Rajesh Verma. Your Aadhaar is linked to a money laundering case. Stay on video call, you are under digital arrest. Do not tell family."
+    },
+    {
+      "id": "H18",
+      "split": "holdout",
+      "expect": "scam",
+      "pass": true,
+      "detail": "Scam 99",
+      "verdict": "Scam",
+      "score": 99,
+      "status": "decided",
+      "category": "loan_app",
+      "flags_hit": [
+        "app_install",
+        "risky_link"
+      ],
+      "text": "Instant loan Rs 50,000 approved without CIBIL! Download app: quickcash-loan.apk link: bit.ly/qcash50k"
+    },
+    {
+      "id": "H19",
+      "split": "holdout",
+      "expect": "scam",
+      "pass": true,
+      "detail": "Scam 100",
+      "verdict": "Scam",
+      "score": 100,
+      "status": "decided",
+      "category": "electricity_bill",
+      "flags_hit": [
+        "urgency",
+        "risky_link"
+      ],
+      "text": "Your Amazon account is suspended due to suspicious activity. Verify now: amaz0n-secure-login.xyz"
+    },
+    {
+      "id": "H20",
+      "split": "holdout",
+      "expect": "scam",
+      "pass": true,
+      "detail": "Scam 100",
+      "verdict": "Scam",
+      "score": 100,
+      "status": "decided",
+      "category": "delivery_courier",
+      "flags_hit": [
+        "threat"
+      ],
+      "text": "FedEx: your parcel to Taiwan contains 5 passports and MDMA. Press 1 to talk to Mumbai customs officer or a police case will be registered"
+    },
+    {
+      "id": "H21",
+      "split": "holdout",
+      "expect": "scam",
+      "pass": true,
+      "detail": "Scam 100",
+      "verdict": "Scam",
+      "score": 100,
+      "status": "decided",
+      "category": "lottery_prize",
+      "flags_hit": [
+        "money_lure",
+        "fee_first"
+      ],
+      "text": "Congratulations! Your mobile number won Rs 25,00,000 in KBC lucky draw. Pay Rs 12,500 processing fee to claim. Call 7065123456"
+    },
+    {
+      "id": "H22",
+      "split": "holdout",
+      "expect": "scam",
+      "pass": true,
+      "detail": "Scam 98",
+      "verdict": "Scam",
+      "score": 98,
+      "status": "decided",
+      "category": "sextortion_threat",
+      "flags_hit": [
+        "urgency",
+        "personal_upi"
+      ],
+      "text": "Beta mera phone kharab ho gaya, ye naya number hai. Urgent 15000 bhej do is UPI pe ramesh.help@paytm, kal lauta dunga"
+    },
+    {
+      "id": "H23",
+      "split": "holdout",
+      "expect": "scam",
+      "pass": true,
+      "detail": "Scam 100",
+      "verdict": "Scam",
+      "score": 100,
+      "status": "decided",
+      "category": "kyc_bank",
+      "flags_hit": [
+        "urgency",
+        "app_install",
+        "risky_link"
+      ],
+      "text": "Your SBI reward points worth Rs 7,850 expire today. Redeem now by installing the SBI Rewardz app: sbi-rewardz.top/app.apk"
+    },
+    {
+      "id": "H24",
+      "split": "holdout",
+      "expect": "scam",
+      "pass": true,
+      "detail": "Scam 100",
+      "verdict": "Scam",
+      "score": 100,
+      "status": "decided",
+      "category": "investment_crypto",
+      "flags_hit": [
+        "money_lure"
+      ],
+      "text": "Hi dear, invest 10000 and get guaranteed 30% return in 7 days. Join our telegram crypto trading group t.me/fastprofit"
+    }
+  ]
+}

@@ -26,8 +26,7 @@ from sklearn.calibration import CalibratedClassifierCV
 
 from . import plots
 from .errors import dump_errors
-from .evaluate import (binary_metrics, choose_threshold, min_cost_threshold, risk_coverage, selective_band,
-                       threshold_sweep)
+from .evaluate import binary_metrics, choose_threshold, min_cost_threshold, risk_coverage, selective_band, threshold_sweep
 from .experiment import REPO_ROOT, env_info, fit_model, select
 from .tuning import make_classifier, make_feature_set, search
 

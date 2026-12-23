@@ -10,14 +10,15 @@ import numpy as np
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.pipeline import FeatureUnion
 
-from .preprocess import WORD_TOKEN_PATTERN, normalize
+from .preprocess import NORMALIZERS, WORD_TOKEN_PATTERN
 
 DEFAULTS = {"word_max_features": 12000, "char_max_features": 20000, "word_min_df": 2, "char_min_df": 3,
-            "sublinear_tf": True}
+            "sublinear_tf": True, "number_mode": "zero"}  # number_mode: "zero" (every digit -> 0) | "buckets"
 
 
 def make_features(params: dict | None = None) -> FeatureUnion:
     p = {**DEFAULTS, **(params or {})}
+    normalize = NORMALIZERS[p["number_mode"]]
     word = TfidfVectorizer(preprocessor=normalize, token_pattern=WORD_TOKEN_PATTERN, ngram_range=(1, 2),
                            min_df=p["word_min_df"], max_features=p["word_max_features"],
                            sublinear_tf=p["sublinear_tf"], dtype=np.float32)

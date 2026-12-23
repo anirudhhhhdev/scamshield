@@ -118,7 +118,7 @@ export default function History() {
         {items === null ? (error ? <div className="empty" data-testid="history-error"><strong>Could not load history</strong>{error}</div> : <SkeletonRows rows={6} cols={5} />) : items.length === 0 ? (
           <div className="empty">
             <strong>{verdict || category || query ? "No checks match these filters" : "No saved checks yet"}</strong>
-            {verdict || category || query ? "Try clearing a filter." : <>Go to <Link to="/">Check</Link>, paste a message and press “Save to history”.</>}
+            {verdict || category || query ? "Try clearing a filter." : <>Go to <Link to="/app">Check</Link>, paste a message and press “Save to history”.</>}
           </div>
         ) : (
           <div className="table-wrap">

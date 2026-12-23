@@ -1,5 +1,8 @@
 import { useState } from "react";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "../lib/auth";
+import { passwordProblem } from "../lib/api";
+import DemoButton from "../components/DemoButton";
 import { ShieldMark } from "../components/ShieldMark";
 import Highlight from "../components/Highlight";
 import type { Span } from "../lib/types";
@@ -16,7 +19,10 @@ const SPEC_SPANS: Span[] = [
 
 export default function Login() {
   const { login, register } = useAuth();
-  const [mode, setMode] = useState<"login" | "register">("login");
+  const [params] = useSearchParams();
+  const nav = useNavigate();
+  const next = params.get("next")?.startsWith("/app") ? params.get("next")! : "/app";
+  const [mode, setMode] = useState<"login" | "register">(params.get("mode") === "register" ? "register" : "login");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -25,11 +31,16 @@ export default function Login() {
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
+    if (mode === "register") {
+      const problem = passwordProblem(password);
+      if (problem) { setError(problem); return; }
+    }
     setBusy(true);
     setError(null);
     try {
       if (mode === "login") await login(email, password);
       else await register(name, email, password);
+      nav(next, { replace: true });
     } catch (err) {
       setError((err as Error).message);
     } finally {
@@ -40,14 +51,14 @@ export default function Login() {
   return (
     <div className="auth">
       <div className="auth-form">
-        <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+        <Link to="/" style={{ display: "flex", alignItems: "center", gap: 8, color: "inherit", textDecoration: "none" }}>
           <ShieldMark size={26} />
           <span className="brand-name" style={{ fontSize: 18 }}>ScamShield</span>
-        </div>
+        </Link>
         <div>
           <h1>{mode === "login" ? "Sign in" : "Create an account"}</h1>
           <p className="muted" style={{ marginTop: 4 }}>
-            Check a suspicious SMS, WhatsApp message, UPI ID or link before you act on it.
+            {mode === "login" ? "Sign in to see your history, report numbers and view insights." : "An account keeps a history of your checks and lets you report numbers. Checking a message does not need one."}
           </p>
         </div>
         <form onSubmit={submit} data-testid="auth-form">
@@ -63,25 +74,23 @@ export default function Login() {
           </label>
           <label className="field">
             <span>Password</span>
-            <input className="input" name="password" type="password" required minLength={6} value={password}
+            <input className="input" name="password" type="password" required minLength={mode === "register" ? 8 : 1} value={password}
                    onChange={(e) => setPassword(e.target.value)} autoComplete={mode === "login" ? "current-password" : "new-password"} />
           </label>
+          {mode === "register" && <p className="small muted" style={{ margin: 0 }}>At least 8 characters. Emoji and non-English letters count as 2–4 bytes; the limit is 72 bytes.</p>}
           {error && <p className="error" role="alert">{error}</p>}
           <button className="btn" disabled={busy} data-testid="auth-submit">
             {busy ? "Please wait…" : mode === "login" ? "Sign in" : "Create account"}
           </button>
         </form>
+        <DemoButton />
         <div className="small" style={{ display: "flex", justifyContent: "space-between", gap: 8, flexWrap: "wrap" }}>
           {mode === "login" ? (
             <span>New here? <button className="linkbtn" onClick={() => { setMode("register"); setError(null); }} data-testid="to-register">Create an account</button></span>
           ) : (
             <span>Have an account? <button className="linkbtn" onClick={() => { setMode("login"); setError(null); }}>Sign in</button></span>
           )}
-          {mode === "login" && (
-            <button className="linkbtn" onClick={() => { setEmail("demo@scamshield.app"); setPassword("demo1234"); }}>
-              Use demo account
-            </button>
-          )}
+          <Link className="linkbtn" to="/">Check a message without an account</Link>
         </div>
         <p className="note" style={{ marginTop: "auto" }}>
           Lost money already? Call <b className="mono">1930</b> or file at cybercrime.gov.in — the sooner, the better the chance of freezing it.

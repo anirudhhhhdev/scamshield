@@ -14,8 +14,9 @@ from __future__ import annotations
 import csv
 import hashlib
 import re
+from collections.abc import Iterable
 from pathlib import Path
-from typing import Iterable, TypedDict
+from typing import TypedDict
 
 BACKEND = Path(__file__).resolve().parents[2]
 DATA_DIR = BACKEND / "data"

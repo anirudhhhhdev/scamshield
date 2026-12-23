@@ -6,7 +6,11 @@ from urllib.parse import parse_qs, urlparse
 
 from .textutil import edit_distance
 
-# Common PSP (payment service provider) handles. Not exhaustive - NPCI lists many more.
+# Common PSP (payment service provider) handles. NOT exhaustive - NPCI's list is the source of truth:
+#   https://www.npci.org.in/what-we-do/upi/3rd-party-apps  and  .../upi/live-members
+# That page returned HTTP 403 to the build sandbox on 2026-12-20, so these entries could not be
+# re-checked against it; they are handles printed in the apps themselves. Because the list is
+# incomplete, an unknown handle is only "info" - it is NOT evidence of fraud on its own.
 KNOWN_PSP = {
     "okaxis": "Google Pay (Axis)", "oksbi": "Google Pay (SBI)", "okhdfcbank": "Google Pay (HDFC)",
     "okicici": "Google Pay (ICICI)", "ybl": "PhonePe (Yes Bank)", "ibl": "PhonePe (ICICI)",
@@ -18,6 +22,10 @@ KNOWN_PSP = {
     "freecharge": "Freecharge", "airtel": "Airtel Payments Bank", "jio": "Jio Payments Bank", "waicici": "WhatsApp Pay (ICICI)",
     "wahdfcbank": "WhatsApp Pay (HDFC)", "waaxis": "WhatsApp Pay (Axis)", "wasbi": "WhatsApp Pay (SBI)",
     "abfspay": "Aditya Birla", "cnrb": "Canara Bank", "unionbank": "Union Bank", "kbl": "Karnataka Bank",
+    # added 2026-12-20 (handles named in the review)
+    "axisb": "CRED (Axis)", "ikwik": "MobiKwik", "naviaxis": "Navi (Axis)", "okbizaxis": "Google Pay for Business (Axis)",
+    "pingpay": "Samsung Pay (Axis)", "superyes": "super.money (Yes Bank)",
+    "kmbl": "Kotak", "yesbankltd": "Yes Bank", "rbl": "RBL Bank", "aubank": "AU Small Finance Bank",
 }
 BAIT_WORDS = ["support", "refund", "kyc", "helpdesk", "help.desk", "customercare", "customer.care", "care",
               "cashback", "reward", "claim", "prize", "lottery", "bonus", "gift", "verify", "helpline", "official"]
@@ -41,8 +49,8 @@ def analyze_upi(value: str) -> dict:
             flags.append({"id": "lookalike_psp", "severity": "high",
                           "label": f"Handle '@{handle}' looks like '@{close[0]}' but is not a known PSP"})
         else:
-            flags.append({"id": "unknown_psp", "severity": "medium",
-                          "label": f"'@{handle}' is not in our list of common UPI handles"})
+            flags.append({"id": "unknown_psp", "severity": "info",
+                          "label": f"'@{handle}' is not in our (incomplete) list of UPI handles - that alone is not a warning sign"})
     bait = [w for w in BAIT_WORDS if w in user]
     brand = [b for b in BRANDS if b in user]
     if bait:

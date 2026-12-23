@@ -23,11 +23,31 @@ class Settings(BaseSettings):
     cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
     max_body_bytes: int = 64_000
     model_dir: str = str(BACKEND_DIR / "models")
-    model_version: str = "2.0.0"
+    model_version: str = "2.1.0"
     inference_timeout_s: float = 10.0
-    login_max_attempts: int = 10
+    login_max_attempts: int = 10          # failed logins per (email, IP) before a 429
     login_window_s: int = 300
+    login_email_free_failures: int = 5    # failures per email (any IP) before the growing delay starts
+    login_email_max_delay_s: int = 30     # cap of the per-email delay (never a long lock-out)
+    # proxies that append to X-Forwarded-For in front of the app; None = 1 in production, 0 otherwise
+    trusted_proxy_hops: int | None = None
+    register_per_hour: int = 5
+    guest_checks_per_minute: int = 20
+    guest_checks_per_day: int = 300
+    reports_per_day: int = 10
+    demo_writes_per_hour: int = 30
+    demo_reseed_hours: float = 12.0
+    check_retention_days: int = 90        # saved checks are deleted after this many days (TTL index)
+    admin_emails: str = ""                # comma-separated; may moderate reports and see health details
     log_level: str = "INFO"
+
+    def proxy_hops(self) -> int:
+        if self.trusted_proxy_hops is not None:
+            return max(0, self.trusted_proxy_hops)
+        return 1 if self.env == "production" else 0
+
+    def admins(self) -> set[str]:
+        return {e.strip().lower() for e in self.admin_emails.split(",") if e.strip()}
 
 
 def check_jwt_secret(s: Settings) -> Settings:

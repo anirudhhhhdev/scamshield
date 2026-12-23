@@ -96,7 +96,7 @@ def _one_fold(fold: int, kind: str, texts, y, tr, te, grid, feat_params, seed) -
     for model, space in grid.items():
         keys = sorted(space)
         for values in itertools.product(*(space[k] for k in keys)):
-            params = dict(zip(keys, values))
+            params = dict(zip(keys, values, strict=False))
             t0 = time.time()
             clf = make_classifier(model, params, seed).fit(Xtr, y[tr])
             s, thr = scores_of(clf, Xte)
