@@ -78,6 +78,15 @@ Created from `render.yaml` (service `scamshield-api`, Docker, root directory `ba
 | `TRUSTED_PROXY_HOPS` | yes | `4` (measured on the live site, see step 7) |
 | `MODEL_VERSION` | no | defaults to `2.1.0`. Set `2.0.0` to roll back to the previous model; its files are still in `backend/models/` |
 
+**Optional features.** Both are built and stay off until their variables are set:
+
+| Feature | Variables | Where the key comes from |
+|---|---|---|
+| Password reset by e-mail | `BREVO_API_KEY`, `EMAIL_FROM` (sender verified at Brevo), `SITE_URL` (`https://scamshield-anirudh-ed2c.vercel.app`) | A Brevo account: **SMTP & API** → **API keys** |
+| Google Safe Browsing | `SAFE_BROWSING_API_KEY` | Google Cloud: enable **Safe Browsing API**, then **Credentials** → **Create API key**. Google limits this API to non-commercial use |
+
+`GET /api/auth/features` shows which ones are on.
+
 Other limits have sensible defaults; see `backend/.env.example`.
 
 **Memory:**

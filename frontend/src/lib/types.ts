@@ -82,6 +82,8 @@ export type LookupResult = {
   host?: string | null;
   registrable_domain?: string;
   official_brand?: string | null;
+  /** only present when the server has a Safe Browsing key */
+  safe_browsing?: "listed" | "not_listed" | "not_checked";
   params?: { payee: string; name?: string; amount?: string; currency?: string; note?: string };
   reports: { count: number; categories: { category: string; n: number }[]; last_reported?: string | null };
   report_target: { kind: string; value: string | null };

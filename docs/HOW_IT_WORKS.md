@@ -162,8 +162,18 @@ The trade-off: a hard per-email lock-out would stop distributed guessing complet
 
 - **Passwords:** hashed with bcrypt, which only uses the first 72 bytes, so longer passwords are rejected with a clear message.
 - **Revoking tokens:** each JWT carries `tv` (token version). Logging out everywhere, changing the password or deleting the account bumps the version, so old tokens get 401.
+- **Password reset by e-mail (optional):** the link holds a signed token that lasts 30 minutes. It carries `tv`, and using it bumps `tv`, so it works once. It has its own audience, so it cannot be used to sign in. The answer is the same for unknown addresses, and the e-mail is sent after the response, so timing reveals nothing either. The token sits after `#` in the link, which browsers never send to a server.
 - **Errors:** a database error gives **503** (not 401), so the UI says "try again" instead of signing you out.
 - **Startup:** the app starts even when MongoDB is down. Indexes are created by a background task that retries with back-off, and `/api/health` answers `{"status": "degraded"}` instead of crashing.
+
+### Google Safe Browsing (B8, optional)
+
+With a key, links are also looked up in Google's list of dangerous sites (`app/services/safebrowsing.py`).
+
+- A listed link makes the message **Scam**, whatever the model says.
+- Only the link is sent, without the part after `?` or `#`. The message is never sent.
+- Results are cached for 5 minutes. If Google does not answer within 2 seconds, the check is skipped and our own rules still apply.
+- "Not listed" is not proof that a link is safe, because new phishing pages take time to be listed.
 
 ### Cold start (A3)
 

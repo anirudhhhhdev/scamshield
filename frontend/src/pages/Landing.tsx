@@ -20,7 +20,7 @@ export default function Landing() {
   return (
     <div className="landing">
       <header className="land-top">
-        <Link to="/" className="brand" aria-label="ScamShield home">
+        <Link to="/" className="brand">
           <ShieldMark />
           <span className="brand-name">ScamShield</span>
           <span className="brand-tag">IN</span>

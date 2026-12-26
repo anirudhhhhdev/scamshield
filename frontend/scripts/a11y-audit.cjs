@@ -38,6 +38,8 @@ async function run(browser, name, viewport) {
     for (const x of v) lines.push(`   - [${x.impact}] ${x.id}: ${x.help} (${x.count} element(s))`, ...x.nodes.map((n) => "       " + n));
   };
   await report("/");
+  await report("/forgot-password");
+  await report("/reset-password#token=x", "/reset-password");
   await report("/", "/ (result)", async (pg) => {
     await pg.getByTestId("message-input").fill(SCAM);
     await pg.getByTestId("simple-verdict").waitFor({ timeout: 30000 });

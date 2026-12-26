@@ -7,5 +7,6 @@
 | 3. Accessibility and deployment docs (PR #6) | Done |
 | 4. Deployment on Render and Vercel | Done |
 | 5. Project memory and CI repair | See [TASK_TRACKER.md](TASK_TRACKER.md) |
-| 6. Dependency upgrades | Next |
-| 7. Optional: reset emails (A10), Safe Browsing (B8), real consented messages (B6) | Waiting for the owner |
+| 6. Reset emails (A10) and Safe Browsing (B8) | Built; keys needed from the owner |
+| 7. Dependency upgrades | Next |
+| 8. Evaluation on real consented messages (B6) | Tool built; waiting for messages |

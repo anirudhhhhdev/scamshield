@@ -123,9 +123,9 @@ docs/             HOW_IT_WORKS, RESULTS, DEPLOYMENT, API, screenshots/
 ## Testing
 
 ```powershell
-cd backend;  python -m pytest -q        # 204 tests; needs MongoDB running
+cd backend;  python -m pytest -q        # 219 tests; needs MongoDB running
 ruff check .
-cd ..\frontend; npm test                # 31 tests
+cd ..\frontend; npm test                # 36 tests
 npx oxlint; npm run build
 ```
 
@@ -171,7 +171,7 @@ Made from the real app with `node frontend/scripts/screenshots.cjs`.
 
 - Guest checks are not saved.
 - Saved checks are masked and deleted after 90 days.
-- There is no password reset by email, because no email provider is connected. If you forget your password, create a new account.
+- Password reset by email and Google Safe Browsing link checks are built, but stay off until the server has a key for them ([docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)).
 
 The full policy is on the [privacy page](https://scamshield-anirudh-ed2c.vercel.app/privacy).
 

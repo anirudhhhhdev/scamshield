@@ -14,7 +14,7 @@ from ..config import get_settings
 from ..db import get_db
 from ..schemas import CheckIn
 from ..security import current_user, optional_user
-from ..services import identifiers
+from ..services import identifiers, safebrowsing
 from ..services.analyzer import analyze
 from ..services.classifier import get_model
 from ..services.community import report_counts
@@ -25,11 +25,13 @@ router = APIRouter(prefix="/api", tags=["check"])
 
 async def run_analysis(body: CheckIn, include_demo: bool = False) -> dict:
     # cheap regex pass first so community counts can be fetched in one aggregation
-    pairs = [(i["kind"], i["value"]) for i in identifiers.extract(body.text)]
-    counts = await report_counts(pairs, include_demo)
+    found = identifiers.extract(body.text)
     model = get_model()  # raises ModelUnavailable -> 503 before any work is queued
+    counts, (listed, _) = await asyncio.gather(
+        report_counts([(i["kind"], i["value"]) for i in found], include_demo),
+        safebrowsing.check([i["raw"] for i in found if i["kind"] == "url"]))
     try:
-        return await asyncio.wait_for(run_in_threadpool(analyze, body.text, body.sender, counts, model),
+        return await asyncio.wait_for(run_in_threadpool(analyze, body.text, body.sender, counts, model, listed),
                                       timeout=get_settings().inference_timeout_s)
     except TimeoutError:
         raise HTTPException(503, "Analysis timed out, please try again") from None

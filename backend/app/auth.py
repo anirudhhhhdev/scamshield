@@ -1,17 +1,38 @@
+import logging
 import math
 import time
 from datetime import datetime, timezone
 
 from cachetools import TTLCache
-from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request
 from pydantic import BaseModel, EmailStr, Field, field_validator
-from pymongo.errors import DuplicateKeyError
+from pymongo.errors import DuplicateKeyError, PyMongoError
+from starlette.concurrency import run_in_threadpool
 
 from .config import get_settings
 from .db import get_db
-from .ratelimit import MAX_KEYS, REGISTER_PER_IP, Limit, client_ip, enforce, too_many
-from .security import create_token, current_user, hash_password, verify_password
-from .services import demo
+from .ratelimit import (
+    MAX_KEYS,
+    REGISTER_PER_IP,
+    RESET_PER_EMAIL,
+    RESET_PER_IP,
+    Limit,
+    client_ip,
+    enforce,
+    too_many,
+)
+from .security import (
+    create_reset_token,
+    create_token,
+    current_user,
+    hash_password,
+    read_reset_token,
+    verify_password,
+)
+from .services import demo, mailer, safebrowsing
+from .services.outbound import OutboundError
+
+log = logging.getLogger("scamshield.auth")
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
 
@@ -36,6 +57,20 @@ def _bcrypt_limit(v: str) -> str:
 
 class ChangePasswordIn(BaseModel):
     current_password: str = Field(max_length=128)
+    new_password: str = Field(min_length=8, max_length=128)
+
+    @field_validator("new_password")
+    @classmethod
+    def bcrypt_limit(cls, v: str) -> str:
+        return _bcrypt_limit(v)
+
+
+class ForgotPasswordIn(BaseModel):
+    email: EmailStr
+
+
+class ResetPasswordIn(BaseModel):
+    token: str = Field(max_length=1000)
     new_password: str = Field(min_length=8, max_length=128)
 
     @field_validator("new_password")
@@ -187,6 +222,52 @@ async def change_password(body: ChangePasswordIn, request: Request, user: dict =
     await get_db().users.update_one({"_id": user["_id"]}, {"$set": {"password_hash": hash_password(body.new_password)}})
     tv = await _bump_token_version(user)
     return {"token": create_token(str(user["_id"]), tv), "user": public_user(user)}
+
+
+@router.get("/features")
+async def features():
+    """Which optional features have their keys, so the website only offers what works."""
+    return {"password_reset": mailer.enabled(), "safe_browsing": safebrowsing.enabled()}
+
+
+async def _email_reset_link(email: str) -> None:
+    """Runs after the response, so neither its answer nor its timing shows whether an account exists."""
+    try:
+        u = await get_db().users.find_one({"email": email})
+        if u and not u.get("is_demo"):
+            await run_in_threadpool(mailer.send_reset, email, create_reset_token(str(u["_id"]), u.get("token_version", 0)))
+    except (OutboundError, PyMongoError) as e:
+        # never the address or the link
+        log.error("password reset e-mail not sent: %s", e if isinstance(e, OutboundError) else type(e).__name__)
+
+
+@router.post("/forgot-password", status_code=202)
+async def forgot_password(body: ForgotPasswordIn, request: Request, tasks: BackgroundTasks):
+    if not mailer.enabled():
+        raise HTTPException(503, "Password reset by e-mail is not available yet")
+    enforce((RESET_PER_IP, client_ip(request)))
+    email = body.email.lower()
+    if RESET_PER_EMAIL.retry_after(email) is None:  # over the limit: same answer, no e-mail
+        RESET_PER_EMAIL.hit(email)
+        tasks.add_task(_email_reset_link, email)
+    return {"detail": "If an account exists for this address, a reset link is on its way."}
+
+
+@router.post("/reset-password", status_code=204)
+async def reset_password(body: ResetPasswordIn, request: Request):
+    """Sets a new password from an e-mailed link and signs out every session."""
+    enforce((RESET_PER_IP, client_ip(request)))
+    claims = read_reset_token(body.token)
+    user = None
+    if claims:
+        uid, tv = claims
+        # matching token_version in the update itself means two uses of one link cannot both succeed
+        user = await get_db().users.find_one_and_update(
+            {"_id": uid, "token_version": tv if tv else {"$in": [0, None]}, "is_demo": {"$ne": True}},
+            {"$set": {"password_hash": hash_password(body.new_password)}, "$inc": {"token_version": 1}})
+    if user is None:
+        raise HTTPException(400, "This reset link has expired or was already used. Please ask for a new one.")
+    limiter.success(user["email"], client_ip(request))
 
 
 @router.post("/logout-all", status_code=204)

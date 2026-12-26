@@ -211,6 +211,8 @@ table.t { width: 100%; border-collapse: collapse; font-size: 13px; }
 /* ---------- auth ---------- */
 .auth { min-height: 100vh; display: grid; grid-template-columns: minmax(320px, 440px) 1fr; }
 .auth-form { padding: var(--s7) var(--s6); display: flex; flex-direction: column; gap: var(--s4); border-right: 1px solid var(--rule); background: var(--sheet); }
+.narrow { max-width: 440px; }
+.stack { display: grid; gap: var(--s3); }
 .auth-form form { display: flex; flex-direction: column; gap: var(--s3); }
 .auth-side { padding: var(--s7); display: flex; flex-direction: column; justify-content: center; gap: var(--s4); max-width: 640px; }
 .specimen { border: 1px solid var(--rule-strong); background: var(--sheet); }

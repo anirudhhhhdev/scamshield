@@ -13,7 +13,8 @@ The Safe / Suspicious / Scam cut-offs are NOT constants in this file: they are o
 points chosen on the validation split by `python -m ml.train` and stored in the model
 card (`operating_points.suspicious_score` / `scam_score`). One policy override: if a
 SAFETY_FLOOR rule fires (asks for OTP/PIN, collect request, remote-access app) the verdict is
-at least Suspicious.
+at least Suspicious. A second one: if Google Safe Browsing (optional, see safebrowsing.py) lists a
+link in the message, the verdict is Scam.
 
 Abstention ("insufficient confidence") - the verdict band is still computed, but
 `status` becomes "insufficient_confidence" when the model should not decide:
@@ -31,7 +32,7 @@ import math
 from ml.preprocess import quality_signals
 from ml.templates import CATEGORY_LABELS, SAFE_CATEGORIES, SCAM_CATEGORIES
 
-from . import rules
+from . import rules, safebrowsing
 from .classifier import ScamModel, get_model
 
 MIN_WORDS = 3
@@ -150,7 +151,7 @@ def abstain_reasons(q: dict, p: float, R: float, C: float, risky_ident: bool, op
 
 
 def analyze(text: str, sender: str | None, report_counts: dict[tuple[str, str], int],
-            model: ScamModel | None = None) -> dict:
+            model: ScamModel | None = None, listed_links: dict[str, str] | None = None) -> dict:
     model = model or get_model()
     ops = model.ops
     pred = model.predict(text)
@@ -178,6 +179,14 @@ def analyze(text: str, sender: str | None, report_counts: dict[tuple[str, str], 
         score = int(round(100 * fuse_learned(p, hits, C, fusion)))
     else:
         score = int(round(100 * fuse(p, R, C)))
+    listed_links = listed_links or {}
+    for it in idents:
+        if it["raw"] in listed_links:
+            it["analysis"]["risk"] = "high"
+            rule_spans.append({"start": it["start"], "end": it["end"], "text": it["raw"], "source": "rule",
+                               "rule": "safe_browsing"})
+    if listed_links:
+        score = max(score, ops["scam_score"])
     verdict = verdict_for(score, ops, {f["id"] for f in flags if f["hit"]})
     risky_ident = any(it["analysis"]["risk"] in ("high", "medium") for it in idents)
     reasons = abstain_reasons(q, p, R, C, risky_ident, ops)
@@ -188,6 +197,10 @@ def analyze(text: str, sender: str | None, report_counts: dict[tuple[str, str], 
                   "hit": n_max > 0, "weight": round(C, 3),
                   "details": [f"{it['raw']}: reported by {it['reports']} user{'s' if it['reports'] != 1 else ''} (unverified)"
                               for it in idents if it.get("reports")]})
+
+    if listed_links:  # weight 1: it decides the verdict on its own
+        flags.append({"id": "safe_browsing", "label": safebrowsing.label(sorted(listed_links.values())[0]),
+                      "hit": True, "weight": 1.0, "details": sorted(listed_links)})
 
     probs = pred.category_probs
     best_scam = max(SCAM_CATEGORIES, key=lambda c: probs.get(c, 0))
