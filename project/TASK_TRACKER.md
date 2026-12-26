@@ -6,7 +6,10 @@
 - [x] Production deployment on Render and Vercel
 - [x] Fix vulnerable frontend packages
 - [x] Add project memory
-- [ ] Merge the CI repair and verify production
+- [x] Merge the CI repair (PR #7)
+- [x] Build password reset by e-mail (A10)
+- [x] Build Google Safe Browsing checks (B8)
+- [ ] Merge both features and verify production
 - [ ] Review PR #3, GitHub Actions versions
 - [ ] Review PR #5, Python packages
 - [ ] Review PR #4, npm packages

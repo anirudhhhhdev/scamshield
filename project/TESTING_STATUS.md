@@ -1,16 +1,16 @@
 # Testing status
 
-Last full local run: 2026-12-26, on the CI repair.
+Last full local run: 2026-12-26, on the password reset and Safe Browsing work.
 
 | Check | Command | Result |
 |---|---|---|
 | Backend lint | `cd backend && ruff check .` | Clean |
-| Backend tests (MongoDB on port 27017) | `cd backend && ENV=test python -m pytest -q -p no:logging` | 204 passed |
+| Backend tests (MongoDB on port 27017) | `cd backend && ENV=test python -m pytest -q -p no:logging` | 219 passed |
 | Package security | `cd frontend && npm audit --audit-level=high` | 0 vulnerabilities |
 | Frontend lint | `cd frontend && npx oxlint --deny-warnings` | Clean |
-| Frontend tests | `cd frontend && npm test` | Passed |
+| Frontend tests | `cd frontend && npm test` | 36 passed |
 | Build and browser journey | `bash e2e/run_e2e.sh` | 3 passed |
-| Accessibility | `frontend/scripts/a11y-audit.cjs` | 0 violations on 2026-12-23, not rerun since |
+| Accessibility | `frontend/scripts/a11y-audit.cjs` | 0 violations |
 
 Live site, 2026-12-26: digital-arrest message gave Scam, HDFC OTP message gave Safe, demo login worked, and the account,
 history, insights, model and reports endpoints returned 200.

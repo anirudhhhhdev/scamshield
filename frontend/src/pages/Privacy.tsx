@@ -1,11 +1,13 @@
 import PublicLayout from "../components/PublicLayout";
+import { useFeatures } from "../lib/features";
 
 export default function Privacy() {
+  const features = useFeatures();
   return (
     <PublicLayout className="prose">
       <div data-testid="privacy">
         <h1>Privacy</h1>
-        <p className="muted small">Last updated 20 December 2026. ScamShield is a student project run by one person, not a company.</p>
+        <p className="muted small">Last updated 26 December 2026. ScamShield is a student project run by one person, not a company.</p>
 
         <h2>Checking a message without an account</h2>
         <p>The text is analysed and the result is sent back to you. <b>Nothing is saved.</b> To stop abuse, your IP address is
@@ -34,7 +36,19 @@ export default function Privacy() {
         <ul>
           <li>No ads, no trackers, no analytics, and no selling or sharing of data.</li>
           <li>Messages are not used to train the model.</li>
-          <li>There is no e-mail password reset (no e-mail service is connected). If you forget your password, create a new account.</li>
+        </ul>
+
+        <h2>Other services that may receive data</h2>
+        <ul>
+          <li><b>Links (Google Safe Browsing):</b> {features?.safe_browsing === false
+            ? "currently off. If it is switched on, "
+            : "when this check is on, "}
+            the address of a link you check is sent to Google to see whether it is a known dangerous site. The part
+            after “?” or “#” is removed first, and the rest of your message is never sent.</li>
+          <li><b>Password reset (Brevo):</b> {features?.password_reset === false
+            ? "currently off, so if you forget your password you need to create a new account. If it is switched on, "
+            : "when you ask for a reset link, "}
+            your e-mail address and the message with the link are sent to Brevo, which delivers the e-mail.</li>
         </ul>
 
         <h2>Where it runs</h2>

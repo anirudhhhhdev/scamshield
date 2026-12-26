@@ -3,7 +3,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 from .. import ratelimit
 from ..schemas import LookupIn
 from ..security import optional_user
-from ..services import identifiers
+from ..services import identifiers, safebrowsing
 from ..services.community import mask_phone, report_label, report_severity, report_summary
 from ..services.upi import analyze_upi, analyze_upi_link
 from ..services.urls import analyze_url
@@ -36,6 +36,13 @@ async def lookup(body: LookupIn, request: Request, user: dict | None = Depends(o
         result = analyze_upi_link(value)
     else:
         result = analyze_url(value)
+        listed, checked = await safebrowsing.check([value])
+        if value in listed:
+            result["risk"] = "high"
+            result["flags"].insert(0, {"id": "safe_browsing", "severity": "high",
+                                       "label": safebrowsing.label(listed[value])})
+        if safebrowsing.enabled():
+            result["safe_browsing"] = "listed" if value in listed else "not_listed" if checked else "not_checked"
 
     # community reports for the identifier itself (and for the payee of a upi:// link)
     report_kind, report_value = kind, result.get("value")

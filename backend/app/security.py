@@ -32,6 +32,26 @@ def create_token(user_id: str, token_version: int = 0) -> str:
     return jwt.encode({"sub": user_id, "tv": token_version, "exp": exp}, s.jwt_secret, algorithm="HS256")
 
 
+RESET_AUDIENCE = "password-reset"
+
+
+def create_reset_token(user_id: str, token_version: int) -> str:
+    """A reset link works once: using it bumps token_version, which this token carries. Its audience
+    keeps it from working as a sign-in token, and a sign-in token from working as a reset."""
+    s = get_settings()
+    exp = datetime.now(timezone.utc) + timedelta(minutes=s.reset_expire_minutes)
+    return jwt.encode({"sub": user_id, "tv": token_version, "exp": exp, "aud": RESET_AUDIENCE},
+                      s.jwt_secret, algorithm="HS256")
+
+
+def read_reset_token(token: str) -> tuple[ObjectId, int] | None:
+    try:
+        p = jwt.decode(token, get_settings().jwt_secret, algorithms=["HS256"], audience=RESET_AUDIENCE)
+        return ObjectId(p["sub"]), int(p["tv"])
+    except (jwt.PyJWTError, KeyError, TypeError, ValueError):
+        return None
+
+
 INVALID = "Invalid or expired session"
 
 

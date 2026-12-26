@@ -112,6 +112,11 @@ export default function Links() {
                     <dt>Host</dt><dd>{res.host ?? "—"}</dd>
                     <dt>Domain</dt><dd>{res.registrable_domain ?? "—"}</dd>
                     <dt>Official site</dt><dd>{res.official_brand ?? "not on our list"}</dd>
+                    {res.safe_browsing && <>
+                      <dt>Google check</dt>
+                      <dd>{{ listed: "listed as dangerous", not_listed: "not on Google's list (this does not prove it is safe)",
+                        not_checked: "could not be checked just now" }[res.safe_browsing]}</dd>
+                    </>}
                   </>}
                   {res.kind === "upi_link" && res.params && <>
                     <dt>Pays to</dt><dd>{res.params.payee || "—"}</dd>

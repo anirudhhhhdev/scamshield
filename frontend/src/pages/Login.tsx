@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "../lib/auth";
 import { passwordProblem } from "../lib/api";
+import { useFeatures } from "../lib/features";
 import DemoButton from "../components/DemoButton";
 import { ShieldMark } from "../components/ShieldMark";
 import Highlight from "../components/Highlight";
@@ -19,6 +20,7 @@ const SPEC_SPANS: Span[] = [
 
 export default function Login() {
   const { login, register } = useAuth();
+  const features = useFeatures();
   const [params] = useSearchParams();
   const nav = useNavigate();
   const next = params.get("next")?.startsWith("/app") ? params.get("next")! : "/app";
@@ -90,6 +92,7 @@ export default function Login() {
           ) : (
             <span>Have an account? <button className="linkbtn" onClick={() => { setMode("login"); setError(null); }}>Sign in</button></span>
           )}
+          {mode === "login" && features?.password_reset && <Link className="linkbtn" to="/forgot-password">Forgot password?</Link>}
           <Link className="linkbtn" to="/">Check a message without an account</Link>
         </div>
         <p className="note" style={{ marginTop: "auto" }}>

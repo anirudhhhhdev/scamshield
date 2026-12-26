@@ -39,6 +39,12 @@ class Settings(BaseSettings):
     demo_reseed_hours: float = 12.0
     check_retention_days: int = 90        # saved checks are deleted after this many days (TTL index)
     admin_emails: str = ""                # comma-separated; may moderate reports and see health details
+    # optional: password reset by e-mail (all three needed) and Google Safe Browsing link checks
+    brevo_api_key: str = ""
+    email_from: str = ""                  # sender address verified at Brevo
+    site_url: str = ""                    # public address of the website, used in reset links
+    reset_expire_minutes: int = 30
+    safe_browsing_api_key: str = ""
     log_level: str = "INFO"
 
     def proxy_hops(self) -> int:

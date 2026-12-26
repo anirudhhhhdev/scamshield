@@ -15,6 +15,9 @@ Rate-limited routes return **429** with a `Retry-After` header. A database outag
 | GET | `/api/auth/me/export` | Download everything stored about the account (JSON) |
 | POST | `/api/auth/change-password` | Returns a new token; all older tokens stop working |
 | POST | `/api/auth/logout-all` | Revoke every token of this account |
+| GET | `/api/auth/features` | *guest* `{password_reset, safe_browsing}`: which optional features have their keys |
+| POST | `/api/auth/forgot-password` | *guest* `{email}`. Always 202 with the same text, whether or not the account exists; 503 while the feature is off. 10/hour per IP, 3 e-mails/hour per address |
+| POST | `/api/auth/reset-password` | *guest* `{token, new_password}`. 204, and all older tokens stop working; 400 if the link expired or was used |
 | POST | `/api/check/analyze` | *guest* (20/min, 300/day per IP; signed in: 60/min per user) Analyse `{text, sender?}` without saving. Returns score, verdict, **status**, **abstain_reasons**, **scam_probability**, **confidence_level**, thresholds, spans, flags, identifiers, advice. |
 | POST | `/api/checks` | Analyse and save (OTPs / account numbers masked before saving; deleted after 90 days) |
 | DELETE | `/api/checks` | Delete all my saved checks |

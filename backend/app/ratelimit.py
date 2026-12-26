@@ -116,11 +116,13 @@ LOOKUP_PER_IP = Limit("lookup_ip", 60, 60)
 REPORT_PER_USER_DAY = Limit("report_user_day", _s().reports_per_day, 86400,
                             "You have reached today's report limit. Thank you for helping - try again tomorrow.")
 REPORT_PER_IP = Limit("report_ip", 30, 3600)
+RESET_PER_IP = Limit("reset_ip", 10, 3600, "Too many password reset requests from your network. Try again later.")
+RESET_PER_EMAIL = Limit("reset_email", 3, 3600)
 DEMO_WRITES = Limit("demo_writes", _s().demo_writes_per_hour, 3600,
                     "The shared demo account is limited to a few new items per hour. Sign up for your own account.")
 
 ALL = [REGISTER_PER_IP, GUEST_PER_MIN, GUEST_PER_DAY, ANALYZE_PER_USER, ANALYZE_PER_IP, SAVE_PER_USER,
-       LOOKUP_PER_USER, LOOKUP_PER_IP, REPORT_PER_USER_DAY, REPORT_PER_IP, DEMO_WRITES]
+       LOOKUP_PER_USER, LOOKUP_PER_IP, REPORT_PER_USER_DAY, REPORT_PER_IP, RESET_PER_IP, RESET_PER_EMAIL, DEMO_WRITES]
 
 
 def enforce(*pairs: tuple[Limit, str]) -> None:
