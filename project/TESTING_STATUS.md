@@ -1,0 +1,20 @@
+# Testing status
+
+Last full local run: 2026-12-26, on the CI repair.
+
+| Check | Command | Result |
+|---|---|---|
+| Backend lint | `cd backend && ruff check .` | Clean |
+| Backend tests (MongoDB on port 27017) | `cd backend && ENV=test python -m pytest -q -p no:logging` | 204 passed |
+| Package security | `cd frontend && npm audit --audit-level=high` | 0 vulnerabilities |
+| Frontend lint | `cd frontend && npx oxlint --deny-warnings` | Clean |
+| Frontend tests | `cd frontend && npm test` | Passed |
+| Build and browser journey | `bash e2e/run_e2e.sh` | 3 passed |
+| Accessibility | `frontend/scripts/a11y-audit.cjs` | 0 violations on 2026-12-23, not rerun since |
+
+Live site, 2026-12-26: digital-arrest message gave Scam, HDFC OTP message gave Safe, demo login worked, and the account,
+history, insights, model and reports endpoints returned 200.
+
+Open question: one demo login was refused with a 403 on 2026-12-23 before reaching the API. Cause not confirmed; later logins worked.
+
+For MongoDB in a cloud session: start `dockerd`, then `docker run -d --name mongo -p 27017:27017 mongo:8`.
