@@ -9,8 +9,8 @@
 - [x] Merge the CI repair (PR #7)
 - [x] Build password reset by e-mail (A10)
 - [x] Build Google Safe Browsing checks (B8)
-- [ ] Merge both features and verify production
+- [x] Merge both features (PR #9) and verify production
 - [ ] Review PR #3, GitHub Actions versions
-- [ ] Review PR #5, Python packages
-- [ ] Review PR #4, npm packages
+- [ ] PR #5, Python packages: hold until the next retraining
+- [ ] Review PR #8, npm packages
 - [ ] Owner items in [BLOCKERS.md](BLOCKERS.md)
