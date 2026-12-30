@@ -10,7 +10,7 @@ The runner needs Python on the path with the backend requirements installed. Run
 python -m ml.data.registry          # run from backend/: downloads UCI + all-scam-spam, builds data/processed/*.csv
 python experiments/run.py --config experiments/configs/syn2real.json
 python experiments/run.py --config experiments/configs/real_uci.json
-cd backend && python -m ml.train    # the "combined-buckets" config (v2.1.0) + saves the production artifact
+cd backend && python -m ml.train    # the "reported-plus-indic" config (v2.3.0) + saves the production artifact
 ```
 
 A run writes `experiments/results/<name>-<UTC timestamp>/`, which contains:
@@ -28,7 +28,7 @@ Dataset names, hashes and row counts are recorded under `metrics.json → data`.
 ## How to add an experiment
 
 1. Copy a config in `configs/` and change `name`, `train`, `val`, `test_sets`, `models` or `model_params`.
-   - Datasets are referenced by manifest name: `synthetic_in`, `uci_sms_spam`, `all_scam_spam_short`.
+   - Datasets are referenced by manifest name: see `backend/data/manifest.json`.
    - Splits are `train` / `val` / `test`.
 2. To add a new dataset, write a loader in `backend/ml/data/` that returns `Record`s (see `schema.py`) and register it in `registry.py`.
 3. Run the config. Commit the results folder only if the run finished and used committed code (`env.json → git_dirty: false`).
@@ -38,6 +38,23 @@ Dataset names, hashes and row counts are recorded under `metrics.json → data`.
 - Thresholds, the Safe/Suspicious/Scam operating points and the abstention band are chosen on **val** only.
 - **Test** is scored once.
 - Calibrated models use GroupKFold on template ids, so a synthetic template never sits on both sides of a calibration fold.
+
+## Runs (2026-12-30, model 2.3.0)
+
+| Run | What it shows |
+|---|---|
+| `system-test-v2.1.0-20261230-135356` | The version that was live: 35% of real reported scam SMS flagged |
+| `reported-sms-email-train-v2.2.0-20261230-134222` | Real reports added. Never released: too many false alarms on genuine-looking Indian messages |
+| `reported-plus-indic-train-v2.3.0-20261230-134748` | The shipped classifier, eight models compared |
+| `fusion-v2.3.0-20261230-135246` | Combiner and cut-offs |
+| `system-val-v2.3.0-20261230-135309`, `system-test-v2.3.0-20261230-135356` | The whole shipped system on validation and test data |
+| `report-v2.3.0-20261230-135505` | Cross-validation, classification reports, curves |
+| `regression-v2.3.0-final-20261230-135329` | Hand-written messages |
+| `data-audit-20261230-140133` | Data quality |
+
+**Two honest notes.** Folders ending in `-first-cutoffs` come from a mistake: new cut-off targets had been chosen on validation data, but an
+edit missed one line, so the test data was scored once with the old targets. The planned targets were then applied and nothing else
+changed. And the v2.2.0 result on `indic_ai_written`, a test set, is what led to v2.3.0, so that set is no longer blind.
 
 ## Runs (2026-09-16)
 
@@ -58,5 +75,5 @@ The write-ups are in [`reports/2026-09-16-three-tracks.md`](reports/2026-09-16-t
 The 2026-11-26 runs come from `cd backend && python -m ml.analysis` and `python -m ml.transformer --tfidf-run <analysis folder>` (needs `requirements-ml.txt`).
 
 Not run yet:
-- **Real Indian scam SMS:** dataset required before evaluation. The one candidate found, `gandharvbakshi/SMS-dataset-OTP-OTP_INTENT_Phishing`, is gated on Hugging Face.
-- **Repeated seeds / bootstrap confidence intervals:** experiment not run. Variance is only reported as CV fold spread.
+- **Genuine Indian messages:** no public set with a clear licence. `gandharvbakshi/SMS-dataset-OTP-OTP_INTENT_Phishing` is gated on Hugging Face.
+- **Repeated seeds:** not run. Spread comes from 5-fold cross-validation, and whole-system rates have 95% Wilson ranges.

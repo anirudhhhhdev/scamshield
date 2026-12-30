@@ -198,3 +198,22 @@ def test_cors_only_configured_origins(client):
     assert ok.headers.get("access-control-allow-origin") == "http://localhost:5173"
     bad = client.options("/api/health", headers={"Origin": "http://evil.example", "Access-Control-Request-Method": "GET"})
     assert "access-control-allow-origin" not in bad.headers
+
+
+def test_card_from_another_version_is_rejected(tmp_path, restore_model):
+    """A model must never run with the cut-offs of another version."""
+    import json
+    import shutil
+
+    real = classifier.get_model()
+    src, card = classifier.artifact_paths(real.version, classifier.Path(classifier.get_settings().model_dir))
+    shutil.copy(src, tmp_path / src.name)
+    (tmp_path / card.name).write_text(json.dumps({**real.card, "model_version": "9.9.9"}))
+    assert classifier.load_model(tmp_path / src.name) is None
+    assert "does not match" in classifier.model_status()["error"]
+
+
+@pytest.mark.parametrize("word", ["otp", "upi", "bank", "password", "urgent", "verify", "reward", "lottery", "kyc",
+                                  "account", "blocked", "not", "never"])
+def test_important_words_are_kept_as_features(word):
+    assert word in classifier.get_model().word_vocab

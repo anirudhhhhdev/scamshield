@@ -11,6 +11,17 @@ The frontend calls relative `/api/...` URLs. `frontend/vercel.json` rewrites the
 
 > Dashboard menus change over time. The click paths below were written on 20 Dec 2026 without access to your dashboards. If a label differs, look for the nearest match.
 
+## Free plans and their limits
+
+Checked on 30 December 2026 on the providers' own pages. No card or paid plan is needed.
+
+| Service | Limits that matter here |
+|---|---|
+| Render, free web service | Sleeps after 15 minutes without visits and takes about a minute to wake; 750 hours a month shared by all free services of the workspace ; 0.1 CPU and 512 MB memory ([Render](https://render.com/docs/free)) |
+| Vercel, Hobby | 100 GB of data transfer a month, then the site is paused; meant for personal projects ([limits](https://vercel.com/docs/limits), [fair use](https://vercel.com/docs/limits/fair-use-guidelines)) |
+| MongoDB Atlas, free cluster | 512 MB storage, 500 connections, about 100 operations a second, no backups ([limits](https://www.mongodb.com/docs/atlas/reference/atlas-limits/), [pricing](https://www.mongodb.com/pricing)) |
+| ScamShield's own limits | 20 guest checks a minute and 300 a day per address, 2,000 characters a message, 64 KB a request |
+
 ## 1. MongoDB Atlas: a least-privilege database user (A15)
 
 The app needs to read and write **one** database (`scamshield`). It does not need admin rights. Give it its own user with only that permission, and a long random password.
@@ -76,7 +87,7 @@ Created from `render.yaml` (service `scamshield-api`, Docker, root directory `ba
 | `CORS_ORIGINS` | yes | `https://scamshield-anirudh-ed2c.vercel.app` |
 | `ADMIN_EMAILS` | recommended | your own account's email; it can moderate reports and see `/api/admin/ip-debug` |
 | `TRUSTED_PROXY_HOPS` | yes | `4` (measured on the live site, see step 7) |
-| `MODEL_VERSION` | no | defaults to `2.1.0`. Set `2.0.0` to roll back to the previous model; its files are still in `backend/models/` |
+| `MODEL_VERSION` | no | defaults to `2.3.0`. Set `2.1.0` to go back to the previous model; its files are still in `backend/models/` |
 
 **Optional features.** Both are built and stay off until their variables are set:
 
@@ -91,8 +102,7 @@ Other limits have sensible defaults; see `backend/.env.example`.
 
 **Memory:**
 - Render free gives 512 MB.
-- Measured locally with `docker run --memory 512m` on 2026-09-16 (v2.0.0): about 130 MB after startup and a real request.
-- v2.1.0 uses the same kind of model (about 2 MB artifact), so it should be similar, but it was not re-measured.
+- Measured locally with `docker run --memory 512m` on 2026-12-30 (v2.3.0): 158 MB after 300 checks, 8 at a time.
 
 **Free-tier note:**
 - The free instance sleeps after 15 idle minutes and takes up to about a minute to wake. The website shows a "Waking up the free server…" banner and retries.
@@ -152,7 +162,7 @@ Calls made directly to the onrender.com URL (not through Vercel) can still choos
 
 ## Troubleshooting: the database
 
-Look in Render → service → **Logs**. If the database is unreachable the API still starts, `/api/health` says `degraded`, and guest checks work, but sign-in, history and reports return 503. `degraded` for the first 20–30 seconds after a deploy is normal.
+Look in Render → service → **Logs**. If the database is unreachable the API still starts, `/api/health` says `degraded`, and checks work without community reports, but sign-in, history and reports return 503. `degraded` for the first 20–30 seconds after a deploy is normal.
 
 | Log message | Cause | Fix |
 |---|---|---|

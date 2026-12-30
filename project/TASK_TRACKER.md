@@ -10,7 +10,8 @@
 - [x] Build password reset by e-mail (A10)
 - [x] Build Google Safe Browsing checks (B8)
 - [x] Merge both features (PR #9) and verify production
+- [x] Complete development brief: audit, model 2.3.0, tests, documents
 - [ ] Review PR #3, GitHub Actions versions
-- [ ] PR #5, Python packages: hold until the next retraining
+- [ ] Review PR #11
 - [ ] Review PR #8, npm packages
 - [ ] Owner items in [BLOCKERS.md](BLOCKERS.md)

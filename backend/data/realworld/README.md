@@ -3,17 +3,13 @@
 This folder is for a small set of **real** SMS / WhatsApp messages used only to *evaluate*
 ScamShield. `messages.jsonl` is git-ignored and must never be committed or uploaded.
 
-**Status (20 Dec 2026): empty.** No real messages have been collected yet.
+**Status (30 Dec 2026): empty.** No real messages have been collected yet.
 
-## Public datasets checked (20 Dec 2026)
+## Why it is still needed
 
-I searched Hugging Face for openly licensed, *real* Indian SMS scam data:
-
-- `Ridham115/indian-scam-sms-synthetic-audited` and `bhavya2910/indian-scam-sms-synthetic-audited` are CC-BY-4.0 but **synthetic**, so they are not used as "real".
-- `ucirvine/sms_spam` is the UCI SMS Spam Collection, which is already used (`real_uci` in `data/manifest.json`). It comes from the UK and Singapore, not India.
-- `dbarbedillo/SMS_Spam_Multilingual_Collection_Dataset` is GPL and is machine-translated UCI data.
-
-None of these is both real and Indian with a clear licence, so **none was added**. If you find one, record its URL, licence and download date in `data/manifest.json` before using it.
+Since December 2026 the model trains on real scam SMS reported by the public (see [../README.md](../README.md)). What no public dataset
+offers with a clear licence is **genuine** Indian messages: bank alerts, courier updates, shop offers. Without them, false alarms on such
+messages can only be measured on synthetic text. A few hundred collected with consent would fix that.
 
 ## Collecting messages: rules
 
@@ -28,7 +24,7 @@ None of these is both real and Indian with a clear licence, so **none was added*
 ```bash
 cd backend
 python -m ml.realworld add                       # paste, check the masked text, label it
-python -m ml.realworld eval --tag v2.1.0         # writes experiments/results/realworld-v2.1.0-<time>/
+python -m ml.realworld eval --tag v2.3.0         # writes experiments/results/realworld-v2.3.0-<time>/
 python -m ml.realworld export masked.jsonl
 ```
 

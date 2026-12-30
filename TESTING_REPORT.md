@@ -1,0 +1,84 @@
+# Testing report
+
+Run on 30 December 2026 for model 2.3.0. Only tests that were really run are listed. Live-site checks after the release are in
+[section 6](#6-live-site).
+
+## 1. Automated suites
+
+| Suite | Command | Result |
+|---|---|---|
+| Backend tests | `cd backend && python -m pytest -q` | PASS, 252 tests |
+| Backend style | `cd backend && ruff check .` | PASS |
+| Website tests | `cd frontend && npm test` | PASS, 42 tests |
+| Website types, style, build | `npx tsc -b`, `npx oxlint --deny-warnings`, `npm run build` | PASS |
+| Browser tests (real API, database and Chromium) | `bash e2e/run_e2e.sh` | PASS, 5 tests |
+| Accessibility (axe-core, WCAG 2.1 A and AA) | `node frontend/scripts/a11y-audit.cjs` | PASS, 28 page views at desktop and phone size, 0 problems |
+| Vulnerable packages | `npm audit`, `pip-audit` | PASS, none known |
+| Production image | `docker build backend` | PASS (in a sandbox copy with an extra certificate for the proxy) |
+| Secrets in the repository | pattern search over all files | PASS, only placeholders |
+
+## 2. Machine learning
+
+| Test | Expected | Actual | Result |
+|---|---|---|---|
+| Model loads | Card and file belong together | Version 2.3.0 loaded | PASS |
+| Card or file missing or mismatched | Clear refusal | Refused, API answers 503 | PASS |
+| Text cleaning | Same length, numbers become length tokens | As expected | PASS |
+| Important words (OTP, UPI, KYC, bank, "not") | Kept as features | Kept | PASS |
+| Training and test data | No test message copied from training | None exact; 18 UCI rows differ only in numbers or spacing | PASS, noted in [data README](backend/data/README.md) |
+| Cut-offs | Mistake limits hold on validation data | They hold | PASS |
+| Hand-written development messages | At least 33 of 35 | 33 of 35 | PASS, 2 known failures |
+| Hand-written held-out messages | At least the old 22 of 24 | 23 of 24 | PASS |
+| Real scam SMS flagged | More than the old 35.2% | 85.7% | PASS |
+| Real normal SMS flagged | No more than the old 3 of 92 | 8 of 92 | **FAIL**, accepted and documented |
+| UCI classifier F1 | No worse than 0.979 | 0.924 | **FAIL**, accepted and documented |
+| Genuine-looking Indian messages (synthetic) flagged | No more than 10.6% | 16.6% | **FAIL**, accepted and documented |
+| Calibration error | Low on every test set | 0.027 (UCI) to 0.217 (other domain) | PARTIAL, so the site shows a "risk score" |
+
+The three accepted failures are the price of catching far more real scams. Lowering them needs genuine Indian messages.
+
+## 3. API
+
+| Test | Expected | Actual | Result |
+|---|---|---|---|
+| Health check | `ok` | `ok` | PASS |
+| Empty text, spaces only, missing text, a number | 422 | 422 | PASS |
+| 2,000 characters / 2,001 characters | accepted / 422 | 200 / 422 | PASS |
+| Broken JSON | 422 without internal details | 422 | PASS |
+| 100 KB request | 413 | 413 | PASS |
+| HTML and emoji or null characters in the text | Treated as plain text | 200 | PASS |
+| Too many requests | 429 with waiting time | 429 | PASS |
+| Model cannot be loaded | Health `degraded`, checks 503 | As expected | PASS |
+| Database down, message with a link | Still checked | **503 at first**, 200 after the fix | PASS after fix |
+| Security headers | Present | Present | PASS |
+| Message text in the logs | Never | Not found | PASS |
+| Memory with a 512 MB limit | Below 512 MB | 158 MB after 300 checks, 8 at a time | PASS |
+
+## 4. Website and whole journey
+
+| Test | Expected | Actual | Result |
+|---|---|---|---|
+| Landing page | Checker, how it works, features, safety advice, footer | Shown | PASS |
+| Send a scam message | Loading state, then result, reasons, advice, disclaimer | Shown | PASS |
+| API error or slow start | Clear message, "waking up" banner | Shown | PASS |
+| Phone width (375 px) | No sideways scrolling | None on 11 pages | PASS |
+| Browser security rules | No blocked resources | None on the pages tested | PASS |
+| Sign up, save, history, report, sign out | Works from start to end | Works | PASS |
+
+## 5. Problems found and fixed
+
+| Problem | Fix |
+|---|---|
+| E-mail addresses were read as UPI IDs | New e-mail finder and checker, with tests |
+| Model 2.2.0 flagged a third of genuine-looking Indian messages | Not released; more varied training data in 2.3.0 |
+| First 2.3.0 cut-offs flagged too many normal SMS | Stricter targets, chosen on validation data |
+| A message with a link failed while the database was down | Community reports are skipped after 1.5 seconds |
+| The website kept its first request open forever | It now reads the answer to the end |
+| The model page crashed on the new model card | Page updated, test added |
+| A flagged message could be described as "similar to personal messages" | The type is only shown when it fits the result; test added |
+
+**Not tested:** real reset e-mails and real Google Safe Browsing answers (no keys), iPhones and Safari, heavy traffic, screen readers by hand.
+
+## 6. Live site
+
+To be filled in after the release.
