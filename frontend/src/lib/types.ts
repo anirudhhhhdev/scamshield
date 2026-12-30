@@ -89,7 +89,7 @@ export type LookupResult = {
   /** only present when the server has a Safe Browsing key */
   safe_browsing?: "listed" | "not_listed" | "not_checked";
   params?: { payee: string; name?: string; amount?: string; currency?: string; note?: string };
-  reports: { count: number; categories: { category: string; n: number }[]; last_reported?: string | null };
+  reports: { count: number; categories: { category: string; n: number }[]; last_reported?: string | null; unavailable?: boolean };
   /** the part after "@" (e-mail addresses only) */
   domain?: string;
   /** null for e-mail addresses: they can be checked but not reported */

@@ -12,13 +12,19 @@ reach real users' scores, lookups or the "most reported" list.
 """
 from __future__ import annotations
 
+import asyncio
+import logging
 import re
 from datetime import timedelta
 
 from cachetools import TTLCache
+from pymongo.errors import PyMongoError
 
 from ..db import get_db
 
+log = logging.getLogger("scamshield")
+
+LOOKUP_TIMEOUT_S = 1.5  # reports are an extra: a slow or missing database must not hold up a check
 MIN_ACCOUNT_AGE = timedelta(hours=24)
 MIN_REPORTERS = 3  # independent counted reporters before a report changes a message score
 _cache: TTLCache = TTLCache(maxsize=5000, ttl=60)  # (include_demo, kind, value) -> count  (B12)
@@ -74,6 +80,16 @@ async def report_counts(pairs: list[tuple[str, str]], include_demo: bool = False
     return out
 
 
+async def report_counts_or_none(pairs: list[tuple[str, str]], include_demo: bool = False) -> dict[tuple[str, str], int]:
+    """`report_counts`, but a database outage means "no known reports" instead of an error, so the
+    model and the rules still answer."""
+    try:
+        return await asyncio.wait_for(report_counts(pairs, include_demo), LOOKUP_TIMEOUT_S)
+    except (PyMongoError, TimeoutError) as e:
+        log.warning("community reports skipped: %s", type(e).__name__)
+        return {}
+
+
 def forget(kind: str, value: str) -> None:
     """Drop cached counts after a report is added, deleted or hidden."""
     for demo in (False, True):
@@ -82,6 +98,15 @@ def forget(kind: str, value: str) -> None:
 
 def clear_cache() -> None:
     _cache.clear()
+
+
+async def report_summary_or_none(kind: str, value: str, include_demo: bool = False) -> dict:
+    """`report_summary` that says "unavailable" during a database outage."""
+    try:
+        return await asyncio.wait_for(report_summary(kind, value, include_demo), LOOKUP_TIMEOUT_S)
+    except (PyMongoError, TimeoutError) as e:
+        log.warning("community reports skipped: %s", type(e).__name__)
+        return {"count": 0, "categories": [], "last_reported": None, "unavailable": True}
 
 
 async def report_summary(kind: str, value: str, include_demo: bool = False) -> dict:

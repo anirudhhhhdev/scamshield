@@ -4,7 +4,7 @@ from .. import ratelimit
 from ..schemas import LookupIn
 from ..security import optional_user
 from ..services import identifiers, safebrowsing
-from ..services.community import mask_phone, report_label, report_severity, report_summary
+from ..services.community import mask_phone, report_label, report_severity, report_summary_or_none
 from ..services.emails import analyze_email
 from ..services.upi import analyze_upi, analyze_upi_link
 from ..services.urls import analyze_url
@@ -56,7 +56,7 @@ async def lookup(body: LookupIn, request: Request, user: dict | None = Depends(o
     elif kind == "upi_link":
         report_kind, report_value = "upi", (result.get("params") or {}).get("payee", "").lower()
     demo = bool(user and user.get("is_demo"))
-    reports = (await report_summary(report_kind, report_value, demo) if report_value
+    reports = (await report_summary_or_none(report_kind, report_value, demo) if report_value
                else {"count": 0, "categories": []})
     result["reports"] = reports
     # reports cover phone numbers, UPI IDs and links; an e-mail address has nothing to link to

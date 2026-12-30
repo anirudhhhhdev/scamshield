@@ -68,6 +68,26 @@ def test_db_outage_gives_503_not_401(client, mongo_down):
     assert client.get("/api/auth/me", headers={"Authorization": "Bearer not-a-token"}).status_code == 401
 
 
+def test_checks_and_lookups_work_without_the_database(client, monkeypatch):
+    """Found with the container test: a message with a link got 503 because of the community reports."""
+    from app.services import community
+
+    async def down(*a, **k):
+        raise ServerSelectionTimeoutError("no servers")
+
+    async def slow(*a, **k):
+        await asyncio.sleep(5)
+
+    monkeypatch.setattr(community, "LOOKUP_TIMEOUT_S", 0.05)
+    for broken in (down, slow):
+        monkeypatch.setattr(community, "report_counts", broken)
+        monkeypatch.setattr(community, "report_summary", broken)
+        r = client.post("/api/check/analyze", json={"text": "Your SBI account is blocked, update KYC at http://sbi-kyc.xyz"})
+        assert r.status_code == 200 and r.json()["verdict"] == "Scam"
+        r = client.post("/api/lookup", json={"value": "http://sbi-kyc.xyz"})
+        assert r.status_code == 200 and r.json()["risk"] == "high" and r.json()["reports"]["unavailable"] is True
+
+
 def test_startup_survives_unreachable_mongo(monkeypatch):
     calls = {"n": 0}
 

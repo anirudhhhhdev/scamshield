@@ -131,7 +131,7 @@ export default function Links() {
                     {res.reports.count
                       ? <>{res.reports.count} report{res.reports.count > 1 ? "s" : ""} · {res.reports.categories.map((c) => CATEGORY_LABELS[c.category] ?? c.category).join(", ")}
                           {res.reports.last_reported && <span className="muted"> · last {fmtDateTime(res.reports.last_reported)}</span>}</>
-                      : "no reports yet"}
+                      : res.reports.unavailable ? "could not be checked right now" : "no reports yet"}
                   </dd></>}
                 </dl>
               </div>
