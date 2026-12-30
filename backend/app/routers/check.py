@@ -17,7 +17,7 @@ from ..security import current_user, optional_user
 from ..services import identifiers, safebrowsing
 from ..services.analyzer import analyze
 from ..services.classifier import get_model
-from ..services.community import report_counts
+from ..services.community import report_counts_or_none
 from ..services.privacy import mask_result, mask_secrets
 
 router = APIRouter(prefix="/api", tags=["check"])
@@ -28,7 +28,7 @@ async def run_analysis(body: CheckIn, include_demo: bool = False) -> dict:
     found = identifiers.extract(body.text)
     model = get_model()  # raises ModelUnavailable -> 503 before any work is queued
     counts, (listed, _) = await asyncio.gather(
-        report_counts([(i["kind"], i["value"]) for i in found], include_demo),
+        report_counts_or_none([(i["kind"], i["value"]) for i in found], include_demo),
         safebrowsing.check([i["raw"] for i in found if i["kind"] == "url"]))
     try:
         return await asyncio.wait_for(run_in_threadpool(analyze, body.text, body.sender, counts, model, listed),

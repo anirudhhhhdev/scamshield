@@ -89,6 +89,32 @@ def choose_threshold(y, score, strategy: str = "max_f1", target: float | None = 
     raise ValueError(strategy)
 
 
+def false_alarm_threshold(y, score, target: float, weight=None) -> float:
+    """Lowest threshold that flags at most `target` of the normal messages (VALIDATION data)."""
+    y, s = np.asarray(y).astype(int), np.asarray(score, dtype=float)
+    w = np.ones(len(y)) if weight is None else np.asarray(weight, dtype=float)
+    normal = y == 0
+    total = w[normal].sum()
+    for t in np.unique(np.concatenate([s, [0.0]])):
+        if w[normal & (s >= t)].sum() <= target * total:
+            return float(t)
+    return 1.0
+
+
+def missed_scam_threshold(y, score, target: float, weight=None) -> float:
+    """Highest threshold that leaves at most `target` of the scams below it (VALIDATION data)."""
+    y, s = np.asarray(y).astype(int), np.asarray(score, dtype=float)
+    w = np.ones(len(y)) if weight is None else np.asarray(weight, dtype=float)
+    scam = y == 1
+    total = w[scam].sum()
+    best = 0.0
+    for t in np.unique(s):
+        if w[scam & (s < t)].sum() > target * total:
+            break
+        best = float(t)
+    return best
+
+
 def selective_band(y, p, threshold: float, target_accuracy: float = 0.98,
                    widths=(0.0, 0.05, 0.1, 0.15, 0.2, 0.25, 0.3)) -> dict:
     """Smallest band [t-d, t+d] such that predictions OUTSIDE it reach target accuracy.

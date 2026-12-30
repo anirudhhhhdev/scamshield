@@ -1,12 +1,13 @@
 """Train the production model and write a versioned artifact + model card.
 
-    python -m ml.train                                   # combined recipe, version 2.0.0
-    python -m ml.train --config ../experiments/configs/combined-buckets.json --version 2.1.0
+    python -m ml.train                                       # version 2.3.0 (config reported-plus-indic)
+    python -m ml.fusion --model-version 2.3.0 --save         # then: combiner weights and cut-offs
+    python -m ml.system_eval --model-version 2.3.0 --split test --save   # then: whole-system results
 
 What it does (see ml/experiment.py for the details):
-  1. builds / loads the datasets listed in the config (synthetic + real UCI),
+  1. builds / loads the datasets listed in the config,
   2. fits TF-IDF features + calibrated logistic regression + the category head on TRAIN,
-  3. evaluates every baseline on VAL / TEST and picks operating points on VAL,
+  3. evaluates every baseline on VAL / TEST,
   4. records the run in experiments/results/<run_id>/ (metrics, config, env, errors),
   5. saves models/scamshield-<version>.joblib and models/scamshield-<version>.card.json.
 
@@ -26,19 +27,25 @@ from .experiment import REPO_ROOT, env_info, run_experiment, write_run
 from .templates import ALL_CATEGORIES, CATEGORY_LABELS
 
 BACKEND = Path(__file__).resolve().parents[1]
-DEFAULT_CONFIG = REPO_ROOT / "experiments" / "configs" / "combined-buckets.json"
-DEFAULT_VERSION = "2.1.0"
+DEFAULT_CONFIG = REPO_ROOT / "experiments" / "configs" / "reported-plus-indic.json"
+DEFAULT_VERSION = "2.3.0"
 
 LIMITATIONS = [
-    "The 14-way scam category head is trained ONLY on synthetic, template-generated Indian messages; its "
-    "labels have never been validated on real messages.",
-    "The only real labelled SMS data (UCI SMS Spam Collection, 2011) is English, UK/Singapore and "
-    "labels generic spam vs ham - not Indian UPI/KYC fraud, and it counts marketing as spam.",
-    "Trained on English and romanised Hindi only; Devanagari and other scripts trigger 'insufficient confidence'.",
-    "Out-of-domain email-style spam (all-scam-spam short subset) is detected poorly - see the model card metrics.",
-    "Scam scripts change quickly; a TF-IDF model only knows words it has seen.",
-    "Probabilities are calibrated on the validation mix of synthetic + UCI data; calibration on real Indian "
-    "traffic is not measured.",
+    "No automatic check is complete: some real scams are still called safe, and some genuine messages are flagged.",
+    "Real normal messages from Indian banks, couriers and shops are rare in public data, so false alarms on them "
+    "are measured mostly on synthetic messages.",
+    "On AI-written Indian messages by a different author the system is clearly weaker than on its own test data "
+    "(see indic_ai_written and ushaar_test in the results).",
+    "The 14-way scam type is learned ONLY from synthetic, template-generated Indian messages and was never "
+    "checked on real ones.",
+    "The reported scams come from public complaints. The data's publisher warns that some labels are wrong, and it "
+    "hid links and numbers, so link checks cannot help on that test set.",
+    "E-mail scores are optimistic: the phishing mails are from 2015-2025 and the normal ones from 2000-2002.",
+    "It reads English and Hindi written in English letters. Devanagari and other scripts get \"we can't tell\" "
+    "unless the rules find strong evidence.",
+    "The scam probability assumes that scams and normal messages are equally common. In daily life scams are rarer, so "
+    "it is a risk score for comparing messages, not the real chance of fraud.",
+    "Scam scripts change quickly; the model only knows wording it has seen.",
 ]
 
 
@@ -53,6 +60,8 @@ def headline(res: dict, main: str) -> dict:
 def build_card(cfg: dict, res: dict, version: str, run_id: str) -> dict:
     main = cfg["main_model"]
     env = env_info()
+    weighting = ("scam and normal rows weighted equally inside each dataset" if cfg.get("row_weighting") == "per_source"
+                 else "class_weight=balanced")
     baselines = {name: {k: {x: t["at_tuned"][x] for x in ("precision", "recall", "f1", "pr_auc")}
                         for k, t in m["test"].items()} for name, m in res["models"].items()}
     calib = {}
@@ -82,18 +91,18 @@ def build_card(cfg: dict, res: dict, version: str, run_id: str) -> dict:
         "git_commit": env["git_commit"],
         "intended_use": "Assist a person in judging whether an SMS / WhatsApp message is a scam. "
                         "Advisory only - not a guarantee, not for automated blocking.",
-        "pipeline": ["normalise text (lower-case, digits->0, length preserving)",
+        "pipeline": [f"normalise text (lower-case, numbers -> {'length buckets' if (cfg.get('features') or {}).get('number_mode') == 'buckets' else '0'}, length preserving)",
                      "TF-IDF word 1-2-grams + char_wb 3-5-grams",
-                     f"{main}: LogisticRegression(class_weight=balanced) + sigmoid calibration, GroupKFold(3)",
+                     f"{main}: LogisticRegression ({weighting}) + sigmoid calibration, GroupKFold(3)",
                      "multinomial LogisticRegression category head (synthetic labels)",
-                     "rule engine + community reports fused with noisy-OR",
-                     "operating points + uncertain band chosen on validation"],
+                     "learned combiner of model and red-flag rules, then community reports (ml.fusion)",
+                     "cut-offs and the \"we can't tell\" zone chosen on validation"],
         "training_data": {
             "datasets": datasets,
             "train_rows": res["sizes"]["train"],
             "val_rows": res["sizes"]["val"],
             "contains_synthetic": any(d["kind"] == "synthetic" for d in datasets),
-            "note": "synthetic_in is SYNTHETIC (templated). uci_sms_spam is REAL but generic English spam.",
+            "note": "synthetic_in (templates) and ushaar_ai_written (AI-written) are SYNTHETIC. uci_sms_spam, reported_sms and reported_email are REAL.",
         },
         "preprocessing_version": env["preprocess_version"],
         "hyperparameters": {"features": cfg.get("features"), "model": cfg.get("model_params"), "seed": cfg.get("seed")},
@@ -114,6 +123,11 @@ def build_card(cfg: dict, res: dict, version: str, run_id: str) -> dict:
         "test_set_notes": {
             "synthetic_test": "SYNTHETIC - held-out templates, never seen in training",
             "uci_test": "REAL - UCI SMS Spam Collection, stratified 15% test split",
+            "reported_sms_test": "REAL - scam SMS reported by the public, plus normal SMS",
+            "reported_email_test": "REAL - phishing e-mails and old office e-mails; easier than real life",
+            "indic_ai_written": "SYNTHETIC - Indian messages written by AI models, from another author; never used in training. Version 2.2.0's result on it "
+                                "led to adding ushaar_ai_written in 2.3.0, so it is no longer a blind test",
+            "ushaar_test": "SYNTHETIC - separate hard set of the AI-written Indian messages used in training",
             "all_scam_spam_short": "REAL - multilingual email/message spam, out-of-domain stress test",
         },
         "categories": {c: CATEGORY_LABELS[c] for c in ALL_CATEGORIES},

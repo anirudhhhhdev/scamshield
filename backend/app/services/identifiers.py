@@ -1,10 +1,14 @@
-"""Find and normalise phone numbers, UPI IDs and URLs inside free text."""
+"""Find and normalise phone numbers, UPI IDs, e-mail addresses and URLs inside free text."""
 from __future__ import annotations
 
 import re
 from urllib.parse import unquote
 
+from .urls import has_real_tld
+
 PHONE_RE = re.compile(r"(?<![\w@])(?:\+?91[\s-]?|0)?([6-9]\d{4})[\s-]?(\d{5})(?![\w@])")
+# An e-mail address has a dot after the "@" (name@site.com); a UPI ID does not (name@okaxis).
+EMAIL_RE = re.compile(r"(?<![\w.+\-])([a-zA-Z0-9][\w.+\-]{0,63}@(?:[a-zA-Z0-9](?:[a-zA-Z0-9\-]{0,61}[a-zA-Z0-9])?\.)+[a-zA-Z]{2,24})(?![\w\-])")
 UPI_ID_RE = re.compile(r"(?<![\w.\-])([a-zA-Z0-9][\w.\-]{1,63}@[a-zA-Z][a-zA-Z0-9]{1,31})(?![\w.@]*\.[a-zA-Z])")
 UPI_LINK_RE = re.compile(r"upi://pay\?[^\s]+", re.I)
 URL_RE = re.compile(
@@ -47,6 +51,8 @@ def detect_kind(value: str) -> str:
         return "phone"
     if re.fullmatch(r"[\w.\-]+@[a-zA-Z][a-zA-Z0-9]*", v):
         return "upi"
+    if EMAIL_RE.fullmatch(v) and has_real_tld(v.rsplit("@", 1)[1]):
+        return "email"
     return "url"
 
 
@@ -74,6 +80,9 @@ def extract(text: str) -> list[dict]:
 
     for m in UPI_LINK_RE.finditer(text):
         add("upi_link", m.group(), m.start(), m.end(), m.group())
+    for m in EMAIL_RE.finditer(text):  # before UPI IDs and links, so neither claims a part of the address
+        if has_real_tld(m.group(1).rsplit("@", 1)[1]):  # "pay ravi@ybl.Then call" is a UPI ID, not an address
+            add("email", m.group(1), m.start(1), m.end(1), m.group(1).lower())
     for m in UPI_ID_RE.finditer(text):
         add("upi", m.group(1), m.start(1), m.end(1), norm_upi(m.group(1)))
     for m in URL_RE.finditer(text):

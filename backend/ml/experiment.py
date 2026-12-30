@@ -13,12 +13,14 @@ import platform
 import subprocess
 import sys
 import time
+from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
 
 import numpy as np
 from sklearn.calibration import CalibratedClassifierCV
 from sklearn.model_selection import GroupKFold
+from sklearn.pipeline import Pipeline
 
 from .data import registry
 from .data.schema import Record
@@ -88,17 +90,31 @@ class RuleCache:
         return [self._c[t][1] for t in texts]
 
 
-def fit_model(model, X, y, groups=None):
+def row_weights(rows) -> np.ndarray:
+    """Weights that make scam and normal messages count equally INSIDE every dataset.
+
+    Without this, a dataset that is 92% scams teaches the model "this writing style = scam", and
+    genuine messages in the same style get flagged. The weights average 1.0 over the rows."""
+    src = [r["source"] for r in rows]
+    per_source, per_cell = Counter(src), Counter((r["source"], r["label_binary"]) for r in rows)
+    return np.array([per_source[r["source"]] / 2 / per_cell[(r["source"], r["label_binary"])] for r in rows])
+
+
+def fit_model(model, X, y, groups=None, weights=None):
     """Calibrated models use GROUP-aware folds (template id for synthetic rows): with random
     folds the same template sits on both sides, fold predictions look over-confident and the
     sigmoid is fit too steep."""
     if isinstance(model, CalibratedClassifierCV) and groups is not None:
         n = model.cv if isinstance(model.cv, int) else 3
         model.cv = list(GroupKFold(n_splits=n).split(X, y, groups))
-        model.fit(X, y)
+        model.fit(X, y, sample_weight=weights)
         model.cv = f"GroupKFold({n})"  # drop the index arrays before pickling
-    else:
+    elif weights is None:
         model.fit(X, y)
+    elif isinstance(model, Pipeline):
+        model.fit(X, y, **{f"{model.steps[-1][0]}__sample_weight": weights})
+    else:
+        model.fit(X, y, sample_weight=weights)
     return model
 
 
@@ -119,8 +135,12 @@ def run_experiment(cfg: dict, out_dir: Path | None = None, log=print) -> dict:
     Xva = feats.transform([r["text"] for r in val])
     Xte = {k: feats.transform([r["text"] for r in v]) for k, v in tests.items()}
     ytr, yva = _y(train), _y(val)
+    val_src = np.array([r["source"] for r in val])
+    val_ix = {d: np.where(val_src == d)[0] for d in sorted(set(val_src))}
     # calibration_folds: "group" (default) or "random" (ablation)
     groups = np.array([r["group"] for r in train]) if cfg.get("calibration_folds", "group") == "group" else None
+    # row_weighting: "per_source" (v2.2.0) or absent = plain class balancing (earlier versions)
+    weights = row_weights(train) if cfg.get("row_weighting") == "per_source" else None
     rules = RuleCache()
     strategy = cfg.get("threshold", {}).get("strategy", "max_f1")
 
@@ -135,7 +155,7 @@ def run_experiment(cfg: dict, out_dir: Path | None = None, log=print) -> dict:
             s_te = {k: rules([r["text"] for r in v]) for k, v in tests.items()}
         else:
             model = make_model(name, seed, cfg.get("model_params"))
-            fit_model(model, Xtr, ytr, groups)
+            fit_model(model, Xtr, ytr, groups, weights)
             s_va = model.predict_proba(Xva)[:, 1]
             s_te = {k: model.predict_proba(X)[:, 1] for k, X in Xte.items()}
         default_t = 0.5 if probabilistic else 0.25
@@ -143,6 +163,7 @@ def run_experiment(cfg: dict, out_dir: Path | None = None, log=print) -> dict:
         entry = {
             "threshold_strategy": "none" if name == "majority" else f"{strategy} on val",
             "val": binary_metrics(yva, s_va, tuned_t, probabilistic),
+            "val_by_dataset": {d: binary_metrics(yva[ix], s_va[ix], tuned_t, probabilistic) for d, ix in val_ix.items()},
             "test": {k: {"at_default": binary_metrics(_y(tests[k]), s, default_t, probabilistic),
                          "at_tuned": binary_metrics(_y(tests[k]), s, tuned_t, probabilistic)}
                      for k, s in s_te.items()},

@@ -49,9 +49,33 @@ def test_guest_check_on_landing_page(page: Page):
     expect(page.get_by_test_id("save-check")).to_have_count(0)  # guests cannot save
     page.get_by_test_id("message-input").fill(KYC_SCAM)
     page.get_by_test_id("check-now").click()
-    expect(page.get_by_test_id("verdict")).to_have_text("Scam")
+    expect(page.get_by_test_id("verdict")).to_have_text("Potential scam")
     expect(page.get_by_test_id("simple-verdict")).to_contain_text("1930")
     expect(page.get_by_test_id("share-warning")).to_be_visible()
+    expect(page.get_by_test_id("why")).to_contain_text("What we noticed")
+    expect(page.get_by_test_id("disclaimer")).to_contain_text("cannot guarantee")
+    expect(page.get_by_test_id("features")).to_be_visible()
+    expect(page.get_by_test_id("safety-info")).to_contain_text("1930")
+
+
+def test_phone_screen_has_no_sideways_scroll(page: Page):
+    page.set_viewport_size({"width": 375, "height": 800})
+    page.goto(BASE)
+    page.get_by_test_id("message-input").fill(KYC_SCAM)
+    page.get_by_test_id("check-now").click()
+    expect(page.get_by_test_id("verdict")).to_have_text("Potential scam")
+    assert page.evaluate("document.documentElement.scrollWidth") <= 375
+    page.set_viewport_size({"width": 1440, "height": 900})
+
+
+def test_security_headers_do_not_break_the_page(page: Page):
+    blocked = []
+    page.on("console", lambda m: blocked.append(m.text) if "Content Security Policy" in m.text else None)
+    r = page.goto(BASE)
+    assert "default-src 'self'" in r.headers["content-security-policy"]
+    page.goto(BASE + "/model")
+    expect(page.get_by_test_id("whole-system")).to_be_visible()
+    assert not blocked, blocked
 
 
 def test_full_journey(page: Page):
@@ -67,7 +91,7 @@ def test_full_journey(page: Page):
     # --- KYC scam: live verdict after a pause in typing
     page.get_by_test_id("message-input").fill(KYC_SCAM)
     page.get_by_test_id("sender-input").fill("+91 70112 23344")
-    expect(page.get_by_test_id("verdict")).to_have_text("Scam")
+    expect(page.get_by_test_id("verdict")).to_have_text("Potential scam")
     details(page)
     expect(page.get_by_test_id("category")).to_contain_text("KYC")
     marks = page.get_by_test_id("preview").locator("mark")
@@ -77,20 +101,20 @@ def test_full_journey(page: Page):
     expect(page.locator('[data-flag=risky_link][data-hit=true]')).to_be_visible()
     expect(page.get_by_test_id("confidence")).to_contain_text("high")
     page.get_by_test_id("save-check").click()
-    expect(page.get_by_test_id("toast").last).to_contain_text("Scam")
+    expect(page.get_by_test_id("toast").last).to_contain_text("Potential scam")
 
     # --- legit OTP -> Safe
     page.get_by_test_id("message-input").fill(LEGIT_OTP)
     page.get_by_test_id("sender-input").fill("VM-HDFCBK")
-    expect(page.get_by_test_id("verdict")).to_have_text("Safe")
+    expect(page.get_by_test_id("verdict")).to_have_text("Likely legitimate")
     page.get_by_test_id("save-check").click()
-    expect(page.get_by_test_id("toast").last).to_contain_text("Safe")
+    expect(page.get_by_test_id("toast").last).to_contain_text("Likely legitimate")
 
     # --- a fragment the model should not judge: too short for live analysis, so press Check
     page.get_by_test_id("message-input").fill("ok bhai")
     page.get_by_test_id("sender-input").fill("")
     page.get_by_test_id("check-now").click()
-    expect(page.get_by_test_id("verdict")).to_have_text("We can't tell. Treat it with caution")
+    expect(page.get_by_test_id("verdict")).to_have_text("Uncertain. Treat it with caution")
     details(page)
     expect(page.locator("[data-reason=too_short]")).to_be_visible()
 

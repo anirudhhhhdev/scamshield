@@ -1,0 +1,939 @@
+{
+  "model_version": "2.3.0",
+  "rule_hits_on_val": {
+    "urgency": 708,
+    "asks_secret": 62,
+    "upi_collect": 47,
+    "impersonation": 75,
+    "app_install": 58,
+    "threat": 113,
+    "extortion": 50,
+    "money_lure": 231,
+    "fee_first": 186,
+    "risky_link": 544,
+    "personal_upi": 196,
+    "risky_email": 0,
+    "non_official_sender": 0,
+    "format_anomaly": 146,
+    "prize_hype": 11
+  },
+  "learned_rules": [
+    "urgency",
+    "asks_secret",
+    "upi_collect",
+    "impersonation",
+    "app_install",
+    "threat",
+    "extortion",
+    "money_lure",
+    "fee_first",
+    "risky_link",
+    "personal_upi",
+    "format_anomaly"
+  ],
+  "val": {
+    "noisy_or": {
+      "log_loss": 0.1646,
+      "brier": 0.0405,
+      "pr_auc": 0.9898,
+      "roc_auc": 0.9892
+    },
+    "learned_oof": {
+      "log_loss": 0.1236,
+      "brier": 0.0337,
+      "pr_auc": 0.9903,
+      "roc_auc": 0.9899
+    }
+  },
+  "operating_points": {
+    "noisy_or": {
+      "suspicious_score": 42,
+      "scam_score": 87,
+      "uncertain_score": 42
+    },
+    "learned": {
+      "suspicious_score": 42,
+      "scam_score": 98,
+      "uncertain_score": 42
+    }
+  },
+  "choice": "learned",
+  "selection_rule": "learned only if val OOF log-loss <= and PR-AUC >= noisy-OR",
+  "test": {
+    "synthetic_test": {
+      "noisy_or": {
+        "log_loss": 0.1485,
+        "brier": 0.0342,
+        "pr_auc": 0.9973,
+        "roc_auc": 0.9961,
+        "flag_if_suspicious_or_scam": {
+          "n": 2346,
+          "positives": 1353,
+          "threshold": 0.5,
+          "precision": 0.9451,
+          "recall": 0.9675,
+          "f1": 0.9562,
+          "accuracy": 0.9488,
+          "false_positive_rate": 0.0765,
+          "roc_auc": 0.9455,
+          "pr_auc": 0.9331,
+          "confusion_matrix": [
+            [
+              917,
+              76
+            ],
+            [
+              44,
+              1309
+            ]
+          ],
+          "brier": null,
+          "ece": null
+        },
+        "flag_if_scam": {
+          "n": 2346,
+          "positives": 1353,
+          "threshold": 0.5,
+          "precision": 1.0,
+          "recall": 0.6637,
+          "f1": 0.7979,
+          "accuracy": 0.8061,
+          "false_positive_rate": 0.0,
+          "roc_auc": 0.8319,
+          "pr_auc": 0.8577,
+          "confusion_matrix": [
+            [
+              993,
+              0
+            ],
+            [
+              455,
+              898
+            ]
+          ],
+          "brier": null,
+          "ece": null
+        },
+        "verdict_counts": {
+          "Safe": 961,
+          "Suspicious": 487,
+          "Scam": 898
+        }
+      },
+      "learned": {
+        "log_loss": 0.0873,
+        "brier": 0.0254,
+        "pr_auc": 0.9975,
+        "roc_auc": 0.9964,
+        "flag_if_suspicious_or_scam": {
+          "n": 2346,
+          "positives": 1353,
+          "threshold": 0.5,
+          "precision": 0.9513,
+          "recall": 0.9667,
+          "f1": 0.9589,
+          "accuracy": 0.9523,
+          "false_positive_rate": 0.0675,
+          "roc_auc": 0.9496,
+          "pr_auc": 0.9388,
+          "confusion_matrix": [
+            [
+              926,
+              67
+            ],
+            [
+              45,
+              1308
+            ]
+          ],
+          "brier": null,
+          "ece": null
+        },
+        "flag_if_scam": {
+          "n": 2346,
+          "positives": 1353,
+          "threshold": 0.5,
+          "precision": 1.0,
+          "recall": 0.7236,
+          "f1": 0.8396,
+          "accuracy": 0.8406,
+          "false_positive_rate": 0.0,
+          "roc_auc": 0.8618,
+          "pr_auc": 0.883,
+          "confusion_matrix": [
+            [
+              993,
+              0
+            ],
+            [
+              374,
+              979
+            ]
+          ],
+          "brier": null,
+          "ece": null
+        },
+        "verdict_counts": {
+          "Safe": 971,
+          "Suspicious": 396,
+          "Scam": 979
+        }
+      }
+    },
+    "uci_test": {
+      "noisy_or": {
+        "log_loss": 0.0635,
+        "brier": 0.0134,
+        "pr_auc": 0.9849,
+        "roc_auc": 0.9968,
+        "flag_if_suspicious_or_scam": {
+          "n": 774,
+          "positives": 96,
+          "threshold": 0.5,
+          "precision": 0.9479,
+          "recall": 0.9479,
+          "f1": 0.9479,
+          "accuracy": 0.9871,
+          "false_positive_rate": 0.0074,
+          "roc_auc": 0.9703,
+          "pr_auc": 0.905,
+          "confusion_matrix": [
+            [
+              673,
+              5
+            ],
+            [
+              5,
+              91
+            ]
+          ],
+          "brier": null,
+          "ece": null
+        },
+        "flag_if_scam": {
+          "n": 774,
+          "positives": 96,
+          "threshold": 0.5,
+          "precision": 1.0,
+          "recall": 0.8021,
+          "f1": 0.8902,
+          "accuracy": 0.9755,
+          "false_positive_rate": 0.0,
+          "roc_auc": 0.901,
+          "pr_auc": 0.8266,
+          "confusion_matrix": [
+            [
+              678,
+              0
+            ],
+            [
+              19,
+              77
+            ]
+          ],
+          "brier": null,
+          "ece": null
+        },
+        "verdict_counts": {
+          "Safe": 678,
+          "Suspicious": 19,
+          "Scam": 77
+        }
+      },
+      "learned": {
+        "log_loss": 0.0442,
+        "brier": 0.011,
+        "pr_auc": 0.9858,
+        "roc_auc": 0.9971,
+        "flag_if_suspicious_or_scam": {
+          "n": 774,
+          "positives": 96,
+          "threshold": 0.5,
+          "precision": 0.9474,
+          "recall": 0.9375,
+          "f1": 0.9424,
+          "accuracy": 0.9858,
+          "false_positive_rate": 0.0074,
+          "roc_auc": 0.9651,
+          "pr_auc": 0.8959,
+          "confusion_matrix": [
+            [
+              673,
+              5
+            ],
+            [
+              6,
+              90
+            ]
+          ],
+          "brier": null,
+          "ece": null
+        },
+        "flag_if_scam": {
+          "n": 774,
+          "positives": 96,
+          "threshold": 0.5,
+          "precision": 1.0,
+          "recall": 0.7604,
+          "f1": 0.8639,
+          "accuracy": 0.9703,
+          "false_positive_rate": 0.0,
+          "roc_auc": 0.8802,
+          "pr_auc": 0.7901,
+          "confusion_matrix": [
+            [
+              678,
+              0
+            ],
+            [
+              23,
+              73
+            ]
+          ],
+          "brier": null,
+          "ece": null
+        },
+        "verdict_counts": {
+          "Safe": 679,
+          "Suspicious": 22,
+          "Scam": 73
+        }
+      }
+    },
+    "all_scam_spam_short": {
+      "noisy_or": {
+        "log_loss": 0.8612,
+        "brier": 0.2616,
+        "pr_auc": 0.6855,
+        "roc_auc": 0.7421,
+        "flag_if_suspicious_or_scam": {
+          "n": 8389,
+          "positives": 3591,
+          "threshold": 0.5,
+          "precision": 0.7721,
+          "recall": 0.3047,
+          "f1": 0.4369,
+          "accuracy": 0.6638,
+          "false_positive_rate": 0.0673,
+          "roc_auc": 0.6187,
+          "pr_auc": 0.5329,
+          "confusion_matrix": [
+            [
+              4475,
+              323
+            ],
+            [
+              2497,
+              1094
+            ]
+          ],
+          "brier": null,
+          "ece": null
+        },
+        "flag_if_scam": {
+          "n": 8389,
+          "positives": 3591,
+          "threshold": 0.5,
+          "precision": 0.9835,
+          "recall": 0.0331,
+          "f1": 0.0641,
+          "accuracy": 0.5859,
+          "false_positive_rate": 0.0004,
+          "roc_auc": 0.5164,
+          "pr_auc": 0.4465,
+          "confusion_matrix": [
+            [
+              4796,
+              2
+            ],
+            [
+              3472,
+              119
+            ]
+          ],
+          "brier": null,
+          "ece": null
+        },
+        "verdict_counts": {
+          "Safe": 6972,
+          "Suspicious": 1296,
+          "Scam": 121
+        }
+      },
+      "learned": {
+        "log_loss": 1.0004,
+        "brier": 0.285,
+        "pr_auc": 0.6582,
+        "roc_auc": 0.7309,
+        "flag_if_suspicious_or_scam": {
+          "n": 8389,
+          "positives": 3591,
+          "threshold": 0.5,
+          "precision": 0.7348,
+          "recall": 0.2754,
+          "f1": 0.4006,
+          "accuracy": 0.6473,
+          "false_positive_rate": 0.0744,
+          "roc_auc": 0.6005,
+          "pr_auc": 0.5125,
+          "confusion_matrix": [
+            [
+              4441,
+              357
+            ],
+            [
+              2602,
+              989
+            ]
+          ],
+          "brier": null,
+          "ece": null
+        },
+        "flag_if_scam": {
+          "n": 8389,
+          "positives": 3591,
+          "threshold": 0.5,
+          "precision": 0.9712,
+          "recall": 0.0281,
+          "f1": 0.0547,
+          "accuracy": 0.5836,
+          "false_positive_rate": 0.0006,
+          "roc_auc": 0.5138,
+          "pr_auc": 0.4433,
+          "confusion_matrix": [
+            [
+              4795,
+              3
+            ],
+            [
+              3490,
+              101
+            ]
+          ],
+          "brier": null,
+          "ece": null
+        },
+        "verdict_counts": {
+          "Safe": 7043,
+          "Suspicious": 1242,
+          "Scam": 104
+        }
+      }
+    },
+    "reported_sms_test": {
+      "noisy_or": {
+        "log_loss": 0.2918,
+        "brier": 0.079,
+        "pr_auc": 0.9962,
+        "roc_auc": 0.9655,
+        "flag_if_suspicious_or_scam": {
+          "n": 1033,
+          "positives": 941,
+          "threshold": 0.5,
+          "precision": 0.9863,
+          "recall": 0.9203,
+          "f1": 0.9522,
+          "accuracy": 0.9158,
+          "false_positive_rate": 0.1304,
+          "roc_auc": 0.8949,
+          "pr_auc": 0.9803,
+          "confusion_matrix": [
+            [
+              80,
+              12
+            ],
+            [
+              75,
+              866
+            ]
+          ],
+          "brier": null,
+          "ece": null
+        },
+        "flag_if_scam": {
+          "n": 1033,
+          "positives": 941,
+          "threshold": 0.5,
+          "precision": 0.9982,
+          "recall": 0.6026,
+          "f1": 0.7515,
+          "accuracy": 0.637,
+          "false_positive_rate": 0.0109,
+          "roc_auc": 0.7958,
+          "pr_auc": 0.9635,
+          "confusion_matrix": [
+            [
+              91,
+              1
+            ],
+            [
+              374,
+              567
+            ]
+          ],
+          "brier": null,
+          "ece": null
+        },
+        "verdict_counts": {
+          "Safe": 155,
+          "Suspicious": 310,
+          "Scam": 568
+        }
+      },
+      "learned": {
+        "log_loss": 0.239,
+        "brier": 0.0739,
+        "pr_auc": 0.9963,
+        "roc_auc": 0.9665,
+        "flag_if_suspicious_or_scam": {
+          "n": 1033,
+          "positives": 941,
+          "threshold": 0.5,
+          "precision": 0.9863,
+          "recall": 0.915,
+          "f1": 0.9493,
+          "accuracy": 0.9109,
+          "false_positive_rate": 0.1304,
+          "roc_auc": 0.8923,
+          "pr_auc": 0.9799,
+          "confusion_matrix": [
+            [
+              80,
+              12
+            ],
+            [
+              80,
+              861
+            ]
+          ],
+          "brier": null,
+          "ece": null
+        },
+        "flag_if_scam": {
+          "n": 1033,
+          "positives": 941,
+          "threshold": 0.5,
+          "precision": 0.9981,
+          "recall": 0.5717,
+          "f1": 0.727,
+          "accuracy": 0.6089,
+          "false_positive_rate": 0.0109,
+          "roc_auc": 0.7804,
+          "pr_auc": 0.9608,
+          "confusion_matrix": [
+            [
+              91,
+              1
+            ],
+            [
+              403,
+              538
+            ]
+          ],
+          "brier": null,
+          "ece": null
+        },
+        "verdict_counts": {
+          "Safe": 160,
+          "Suspicious": 334,
+          "Scam": 539
+        }
+      }
+    },
+    "reported_email_test": {
+      "noisy_or": {
+        "log_loss": 0.1002,
+        "brier": 0.0191,
+        "pr_auc": 0.9979,
+        "roc_auc": 0.9981,
+        "flag_if_suspicious_or_scam": {
+          "n": 449,
+          "positives": 198,
+          "threshold": 0.5,
+          "precision": 0.98,
+          "recall": 0.9899,
+          "f1": 0.9849,
+          "accuracy": 0.9866,
+          "false_positive_rate": 0.0159,
+          "roc_auc": 0.987,
+          "pr_auc": 0.9746,
+          "confusion_matrix": [
+            [
+              247,
+              4
+            ],
+            [
+              2,
+              196
+            ]
+          ],
+          "brier": null,
+          "ece": null
+        },
+        "flag_if_scam": {
+          "n": 449,
+          "positives": 198,
+          "threshold": 0.5,
+          "precision": 1.0,
+          "recall": 0.8535,
+          "f1": 0.921,
+          "accuracy": 0.9354,
+          "false_positive_rate": 0.0,
+          "roc_auc": 0.9268,
+          "pr_auc": 0.9181,
+          "confusion_matrix": [
+            [
+              251,
+              0
+            ],
+            [
+              29,
+              169
+            ]
+          ],
+          "brier": null,
+          "ece": null
+        },
+        "verdict_counts": {
+          "Safe": 249,
+          "Suspicious": 31,
+          "Scam": 169
+        }
+      },
+      "learned": {
+        "log_loss": 0.0504,
+        "brier": 0.0136,
+        "pr_auc": 0.9982,
+        "roc_auc": 0.9985,
+        "flag_if_suspicious_or_scam": {
+          "n": 449,
+          "positives": 198,
+          "threshold": 0.5,
+          "precision": 0.9751,
+          "recall": 0.9899,
+          "f1": 0.9825,
+          "accuracy": 0.9844,
+          "false_positive_rate": 0.0199,
+          "roc_auc": 0.985,
+          "pr_auc": 0.9697,
+          "confusion_matrix": [
+            [
+              246,
+              5
+            ],
+            [
+              2,
+              196
+            ]
+          ],
+          "brier": null,
+          "ece": null
+        },
+        "flag_if_scam": {
+          "n": 449,
+          "positives": 198,
+          "threshold": 0.5,
+          "precision": 1.0,
+          "recall": 0.8434,
+          "f1": 0.9151,
+          "accuracy": 0.931,
+          "false_positive_rate": 0.0,
+          "roc_auc": 0.9217,
+          "pr_auc": 0.9125,
+          "confusion_matrix": [
+            [
+              251,
+              0
+            ],
+            [
+              31,
+              167
+            ]
+          ],
+          "brier": null,
+          "ece": null
+        },
+        "verdict_counts": {
+          "Safe": 248,
+          "Suspicious": 34,
+          "Scam": 167
+        }
+      }
+    },
+    "indic_ai_written": {
+      "noisy_or": {
+        "log_loss": 0.3966,
+        "brier": 0.123,
+        "pr_auc": 0.9217,
+        "roc_auc": 0.9134,
+        "flag_if_suspicious_or_scam": {
+          "n": 1580,
+          "positives": 797,
+          "threshold": 0.5,
+          "precision": 0.7787,
+          "recall": 0.9097,
+          "f1": 0.8391,
+          "accuracy": 0.8241,
+          "false_positive_rate": 0.2631,
+          "roc_auc": 0.8233,
+          "pr_auc": 0.754,
+          "confusion_matrix": [
+            [
+              577,
+              206
+            ],
+            [
+              72,
+              725
+            ]
+          ],
+          "brier": null,
+          "ece": null
+        },
+        "flag_if_scam": {
+          "n": 1580,
+          "positives": 797,
+          "threshold": 0.5,
+          "precision": 0.9213,
+          "recall": 0.6023,
+          "f1": 0.7284,
+          "accuracy": 0.7734,
+          "false_positive_rate": 0.0524,
+          "roc_auc": 0.7749,
+          "pr_auc": 0.7555,
+          "confusion_matrix": [
+            [
+              742,
+              41
+            ],
+            [
+              317,
+              480
+            ]
+          ],
+          "brier": null,
+          "ece": null
+        },
+        "verdict_counts": {
+          "Safe": 649,
+          "Suspicious": 410,
+          "Scam": 521
+        }
+      },
+      "learned": {
+        "log_loss": 0.4604,
+        "brier": 0.1273,
+        "pr_auc": 0.9232,
+        "roc_auc": 0.9172,
+        "flag_if_suspicious_or_scam": {
+          "n": 1580,
+          "positives": 797,
+          "threshold": 0.5,
+          "precision": 0.7788,
+          "recall": 0.9147,
+          "f1": 0.8413,
+          "accuracy": 0.8259,
+          "false_positive_rate": 0.2644,
+          "roc_auc": 0.8252,
+          "pr_auc": 0.7554,
+          "confusion_matrix": [
+            [
+              576,
+              207
+            ],
+            [
+              68,
+              729
+            ]
+          ],
+          "brier": null,
+          "ece": null
+        },
+        "flag_if_scam": {
+          "n": 1580,
+          "positives": 797,
+          "threshold": 0.5,
+          "precision": 0.9352,
+          "recall": 0.6161,
+          "f1": 0.7428,
+          "accuracy": 0.7848,
+          "false_positive_rate": 0.0434,
+          "roc_auc": 0.7863,
+          "pr_auc": 0.7698,
+          "confusion_matrix": [
+            [
+              749,
+              34
+            ],
+            [
+              306,
+              491
+            ]
+          ],
+          "brier": null,
+          "ece": null
+        },
+        "verdict_counts": {
+          "Safe": 644,
+          "Suspicious": 411,
+          "Scam": 525
+        }
+      }
+    },
+    "ushaar_test": {
+      "noisy_or": {
+        "log_loss": 0.2724,
+        "brier": 0.0781,
+        "pr_auc": 0.9649,
+        "roc_auc": 0.9605,
+        "flag_if_suspicious_or_scam": {
+          "n": 144,
+          "positives": 67,
+          "threshold": 0.5,
+          "precision": 0.8077,
+          "recall": 0.9403,
+          "f1": 0.869,
+          "accuracy": 0.8681,
+          "false_positive_rate": 0.1948,
+          "roc_auc": 0.8727,
+          "pr_auc": 0.7872,
+          "confusion_matrix": [
+            [
+              62,
+              15
+            ],
+            [
+              4,
+              63
+            ]
+          ],
+          "brier": null,
+          "ece": null
+        },
+        "flag_if_scam": {
+          "n": 144,
+          "positives": 67,
+          "threshold": 0.5,
+          "precision": 0.9744,
+          "recall": 0.5672,
+          "f1": 0.717,
+          "accuracy": 0.7917,
+          "false_positive_rate": 0.013,
+          "roc_auc": 0.7771,
+          "pr_auc": 0.754,
+          "confusion_matrix": [
+            [
+              76,
+              1
+            ],
+            [
+              29,
+              38
+            ]
+          ],
+          "brier": null,
+          "ece": null
+        },
+        "verdict_counts": {
+          "Safe": 66,
+          "Suspicious": 39,
+          "Scam": 39
+        }
+      },
+      "learned": {
+        "log_loss": 0.2702,
+        "brier": 0.0845,
+        "pr_auc": 0.9629,
+        "roc_auc": 0.9597,
+        "flag_if_suspicious_or_scam": {
+          "n": 144,
+          "positives": 67,
+          "threshold": 0.5,
+          "precision": 0.775,
+          "recall": 0.9254,
+          "f1": 0.8435,
+          "accuracy": 0.8403,
+          "false_positive_rate": 0.2338,
+          "roc_auc": 0.8458,
+          "pr_auc": 0.7519,
+          "confusion_matrix": [
+            [
+              59,
+              18
+            ],
+            [
+              5,
+              62
+            ]
+          ],
+          "brier": null,
+          "ece": null
+        },
+        "flag_if_scam": {
+          "n": 144,
+          "positives": 67,
+          "threshold": 0.5,
+          "precision": 0.9744,
+          "recall": 0.5672,
+          "f1": 0.717,
+          "accuracy": 0.7917,
+          "false_positive_rate": 0.013,
+          "roc_auc": 0.7771,
+          "pr_auc": 0.754,
+          "confusion_matrix": [
+            [
+              76,
+              1
+            ],
+            [
+              29,
+              38
+            ]
+          ],
+          "brier": null,
+          "ece": null
+        },
+        "verdict_counts": {
+          "Safe": 64,
+          "Suspicious": 41,
+          "Scam": 39
+        }
+      }
+    }
+  },
+  "combiner": {
+    "type": "learned",
+    "intercept": -0.35416,
+    "model_logit_weight": 1.09591,
+    "rule_weights": {
+      "urgency": 1.88052,
+      "asks_secret": 1.73578,
+      "upi_collect": 0.09056,
+      "impersonation": 1.23105,
+      "app_install": 0.27352,
+      "threat": 0.0,
+      "extortion": 0.0462,
+      "money_lure": 1.42429,
+      "fee_first": 1.52773,
+      "risky_link": 1.26628,
+      "personal_upi": 2.13581,
+      "format_anomaly": 0.34837
+    },
+    "residual_rules": [
+      "risky_email",
+      "non_official_sender",
+      "prize_hype"
+    ],
+    "C": 1.0,
+    "fitted_on": "val",
+    "min_hits": 20
+  },
+  "regression_set": {
+    "noisy_or": {
+      "dev": "33/35"
+    },
+    "learned": {
+      "dev": "33/35"
+    }
+  }
+}

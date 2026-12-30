@@ -20,7 +20,7 @@ export type Flag = {
 };
 
 export type Identifier = {
-  kind: "phone" | "upi" | "url" | "upi_link";
+  kind: "phone" | "upi" | "url" | "upi_link" | "email";
   value: string;
   raw: string;
   start: number;
@@ -28,6 +28,9 @@ export type Identifier = {
   reports: number;
   risk: Risk;
 };
+
+/** What happened to n scam (or n normal) test messages */
+export type SystemCount = { n: number; flagged: number; cant_tell: number; called_safe: number };
 
 export type AnalysisStatus = "decided" | "insufficient_confidence";
 export type ConfidenceLevel = "high" | "medium" | "low";
@@ -39,7 +42,8 @@ export type Analysis = {
   abstain_reasons: { id: string; text: string }[];
   scam_probability: number;
   confidence_level: ConfidenceLevel;
-  thresholds: { suspicious: number; scam: number; uncertain_low: number; uncertain_high: number };
+  /** uncertain_from: from this score up to `suspicious` the answer is "uncertain" (null for old model versions) */
+  thresholds: { suspicious: number; scam: number; uncertain_from?: number | null; uncertain_low: number; uncertain_high: number };
   input_quality?: { n_chars: number; n_words: number; letters: number; non_latin_ratio: number; url_ratio: number };
   category: string;
   category_label: string;
@@ -71,7 +75,7 @@ export type CheckItem = {
 export type LookupFlag = { id: string; label: string; severity: "high" | "medium" | "low" | "info" };
 
 export type LookupResult = {
-  kind: "phone" | "upi" | "url" | "upi_link";
+  kind: "phone" | "upi" | "url" | "upi_link" | "email";
   value: string;
   risk: Risk;
   flags: LookupFlag[];
@@ -85,8 +89,11 @@ export type LookupResult = {
   /** only present when the server has a Safe Browsing key */
   safe_browsing?: "listed" | "not_listed" | "not_checked";
   params?: { payee: string; name?: string; amount?: string; currency?: string; note?: string };
-  reports: { count: number; categories: { category: string; n: number }[]; last_reported?: string | null };
-  report_target: { kind: string; value: string | null };
+  reports: { count: number; categories: { category: string; n: number }[]; last_reported?: string | null; unavailable?: boolean };
+  /** the part after "@" (e-mail addresses only) */
+  domain?: string;
+  /** null for e-mail addresses: they can be checked but not reported */
+  report_target: { kind: string; value: string | null } | null;
 };
 
 export type Report = {
@@ -127,18 +134,22 @@ export type ModelCard = {
   python: string;
   operating_points: {
     model_threshold: number; suspicious_score: number; scam_score: number;
+    uncertain_score?: number;
     uncertain_band: { low: number; high: number };
     rules: Record<string, string>;
-    val_selective: { coverage: number; selective_accuracy: number | null; target_accuracy: number; target_met?: boolean };
+    val_selective?: { coverage: number; selective_accuracy: number | null; target_accuracy: number; target_met?: boolean };
   };
   metrics: {
     main_model_test: Record<string, ModelMetrics>;
+    /** the whole system as the website runs it: model + rules + "uncertain" (from v2.2.0) */
+    whole_system_test?: { run: string; sets: Record<string, { kind: string; scam?: SystemCount; normal?: SystemCount }> };
     full_system_test: Record<string, { flag_if_suspicious_or_scam: Prf; flag_if_scam: Prf }>;
     category_head_test: Record<string, { accuracy: number; macro_f1: number; n: number }>;
     baselines_test_at_val_threshold: Record<string, Record<string, Prf & { pr_auc: number | null }>>;
     calibration: Record<string, Record<string, { brier: number | null; ece: number | null }>>;
   };
   test_set_notes: Record<string, string>;
+  categories: Record<string, string>;
   limitations: string[];
   artifact?: { file: string; size_kb: number };
 };

@@ -13,8 +13,8 @@ async function checkSample(page) {
   await page.getByRole("button", { name: KYC }).click();
   await page.getByTestId("check-now").click();
   await page.getByTestId("simple-verdict").waitFor();
-  // hide the landing page's own screenshot so the new screenshot does not contain the old one
-  await page.evaluate(() => document.querySelector(".land-shot")?.remove());
+  // show only the checker: the sections below it (with the old screenshot) are not part of the picture
+  await page.evaluate(() => document.querySelectorAll(".land-main > .section, .site-foot").forEach((e) => e.remove()));
   await page.waitForTimeout(300);
 }
 

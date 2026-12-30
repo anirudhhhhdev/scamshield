@@ -1,6 +1,90 @@
 # Results
 
-Every number here comes from a script run whose output is saved in `experiments/results/`; the folder is linked next to each table. **Synthetic** data (generated from templates) and **hand-written** test messages are labelled as such. Nothing here is measured on real Indian user messages: there is no such labelled set yet (see [data/realworld](../backend/data/realworld/README.md)).
+Every number here comes from a script run whose output is saved in `experiments/results/`; the folder is linked next to each table. **Synthetic** data (generated from templates) and **hand-written** test messages are labelled as such. Some of the reported scam SMS name Indian banks, but genuine Indian bank, courier and shop messages are missing from public data.
+
+## v2.1.0 → v2.3.0 (real reported scams, 30 Dec 2026)
+
+**Why:** scored on real scam SMS reported by the public, v2.1.0 flagged only 35% of them. It had been trained on templates and 2011 SMS.
+**What changed:** real reported SMS and e-mails and one AI-written Indian set in training; equal weight for scam and normal messages inside
+each dataset; new cut-offs; a rule for e-mail addresses.
+
+### Whole system on test data
+
+| Set | Data | Messages | Flagged, v2.1.0 | Flagged, v2.3.0 (95% range) | Uncertain | Called safe |
+|---|---|---|---|---|---|---|
+| Reported SMS | real scam | 941 | 35.2% | **85.7%** (83.3 to 87.8) | 27.8 → 6.6% | 37.0 → 7.8% |
+| Reported SMS | real normal | 92 | 3.3% | 8.7% (4.5 to 16.2) worse | 13.0 → 4.3% | 83.7 → 87.0% |
+| E-mails | real scam | 198 | 61.1% | **96.0%** (92.2 to 97.9) | 18.7 → 3.0% | 20.2 → 1.0% |
+| E-mails | real normal | 251 | 7.2% | 0.8% (0.2 to 2.9) | 29.5 → 1.6% | 63.3 → 97.6% |
+| UCI SMS | real spam | 96 | 90.6% | 90.6% (83.1 to 95.0) | 7.3 → 4.2% | 2.1 → 5.2% worse |
+| UCI SMS | real normal | 678 | 0.1% | 0.3% (0.1 to 1.1) | 2.4 → 2.5% | 97.5 → 97.2% |
+| Our templates | synthetic scam | 1,353 | 95.0% | 96.6% (95.5 to 97.4) | 3.4 → 0.1% | 1.6 → 3.2% worse |
+| Our templates | synthetic normal | 993 | 0.3% | 1.5% (0.9 to 2.5) worse | 25.0 → 6.5% | 74.7 → 92.0% |
+| AI-written, hard set | synthetic scam | 67 | 85.1% | 89.5% (80.0 to 94.8) | 10.4 → 4.5% | 4.5 → 6.0% worse |
+| AI-written, hard set | synthetic normal | 77 | 18.2% | 10.4% (5.4 to 19.2) | 26.0 → 13.0% | 55.8 → 76.6% |
+| AI-written, other author | synthetic scam | 797 | 76.5% | 82.3% (79.5 to 84.8) | 13.7 → 11.7% | 9.8 → 6.0% |
+| AI-written, other author | synthetic normal | 783 | 10.6% | 16.6% (14.2 to 19.4) worse | 38.1 → 17.5% | 51.3 → 65.9% |
+
+Runs: [v2.1.0](../experiments/results/system-test-v2.1.0-20261230-135356/summary.md), [v2.3.0](../experiments/results/system-test-v2.3.0-20261230-135356/summary.md).
+E-mail scores are optimistic: the scams are from 2015 to 2025 and the normal mails are office mails from 2000 to 2002.
+
+### Classifier alone on test data (v2.3.0)
+
+| Test set | Precision | Recall | F1 | F1 of v2.1.0 | PR-AUC | ECE |
+|---|---|---|---|---|---|---|
+| Reported SMS (real) | 0.985 | 0.948 | 0.966 | not measured | 0.996 | 0.099 |
+| E-mails (real) | 0.975 | 0.990 | 0.983 | not measured | 0.998 | 0.028 |
+| UCI SMS (real) | 0.901 | 0.948 | **0.924** | 0.979, **now worse** | 0.985 | 0.027 |
+| all-scam-spam short (real, other domain) | 0.778 | 0.384 | 0.514 | 0.241 | 0.694 | 0.217 |
+| Our templates (synthetic) | 0.934 | 0.980 | 0.956 | 0.971 | 0.995 | 0.051 |
+| AI-written, other author (synthetic) | 0.747 | 0.918 | 0.824 | not measured | 0.902 | 0.086 |
+| AI-written, hard set (synthetic) | 0.808 | 0.940 | 0.869 | not measured | 0.964 | 0.083 |
+
+Run: [training run](../experiments/results/reported-plus-indic-train-v2.3.0-20261230-134748/summary.md). Scam type (14 types, synthetic): accuracy 0.764,
+macro-F1 0.673 (v2.1.0: 0.782 and 0.685). The [report](../experiments/results/report-v2.3.0-20261230-135505/summary.md) uses the threshold rounded to four
+digits, so one UCI message falls on the other side there (F1 0.919).
+
+### Which model? (validation data)
+
+| Model | F1 | PR-AUC |
+|---|---|---|
+| Logistic regression, not calibrated | 0.974 | 0.9952 |
+| Linear SVM, calibrated | 0.974 | 0.9951 |
+| **Logistic regression, calibrated (used)** | 0.972 | 0.9945 |
+| Naive Bayes | 0.958 | 0.9915 |
+| Random Forest | 0.945 | 0.9882 |
+| Gradient Boosting | 0.945 | 0.9870 |
+| Rules only | 0.736 | 0.8080 |
+| Always "scam" | 0.709 | |
+
+### 5-fold cross-validation of the classifier (cut-off 0.5)
+
+| Dataset | Recall | F1 | False alarms | ROC-AUC |
+|---|---|---|---|---|
+| Reported SMS | 0.896 ± 0.006 | 0.940 ± 0.004 | 0.127 ± 0.020 | 0.957 |
+| E-mails | 0.980 ± 0.009 | 0.984 ± 0.005 | 0.010 ± 0.002 | 0.998 |
+| UCI SMS | 0.902 ± 0.021 | 0.911 ± 0.013 | 0.011 ± 0.002 | 0.989 |
+| Our templates (synthetic) | 0.971 ± 0.029 | 0.953 ± 0.024 | 0.084 ± 0.044 | 0.990 |
+| AI-written (synthetic) | 0.977 ± 0.006 | 0.973 ± 0.004 | 0.018 ± 0.004 | 0.998 |
+
+Classification reports, confusion matrices and curves are in the [report folder](../experiments/results/report-v2.3.0-20261230-135505/).
+
+### Combiner and hand-written messages
+
+- The learned combiner beat the hand-weighted formula on validation: log-loss 0.124 against 0.165, PR-AUC 0.9903 against 0.9898
+  ([run](../experiments/results/fusion-v2.3.0-20261230-135246/summary.md)). On the AI-written test sets it gives more false alarms than the formula.
+- Hand-written messages: development 30/35 → 33/35, held-out 22/24 → 23/24
+  ([run](../experiments/results/regression-v2.3.0-final-20261230-135329/summary.md)).
+
+### What went wrong on the way
+
+- **v2.2.0 was never released.** Without the AI-written Indian set, it flagged 34.9% of the genuine-looking messages by the other author,
+  because it had learned "bank words mean scam". That test result led to the extra training set, so this test set is **no longer blind**.
+- **Test data was scored twice for v2.3.0.** The new cut-off targets (1.5%, 3%, 3%) were chosen on validation, but an edit missed one line and
+  the first run used the old ones. The planned targets were then applied and nothing else changed. Both runs are kept; the first ends in
+  `-first-cutoffs`.
+- **Overlap:** 18 UCI test rows have the same letters as a training row. Without them the system flags 89.0% instead of 90.6% of UCI spam
+  ([audit](../experiments/results/data-audit-20261230-140133/summary.md)). The other sets change by at most one percentage point.
 
 ## v2.0.0 → v2.1.0 (cleanup, 20 Dec 2026)
 

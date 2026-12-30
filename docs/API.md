@@ -3,7 +3,7 @@
 Interactive docs: `http://127.0.0.1:8001/docs` (OpenAPI).
 
 Errors come back as `{"detail": ..., "status": code}`. Routes marked *guest* work without signing in; everything else needs `Authorization: Bearer <token>`.
-Rate-limited routes return **429** with a `Retry-After` header. A database outage returns **503** (`Retry-After: 30`); **401** means only a missing/invalid/revoked token.
+Rate-limited routes return **429** with a `Retry-After` header. A database outage returns **503** (`Retry-After: 30`), except for message checks and lookups, which go on without community reports; **401** means only a missing/invalid/revoked token.
 
 | Method | Path | Purpose |
 |---|---|---|
@@ -23,7 +23,7 @@ Rate-limited routes return **429** with a `Retry-After` header. A database outag
 | DELETE | `/api/checks` | Delete all my saved checks |
 | GET | `/api/checks?limit&cursor&verdict&category&q` | Paginated history |
 | GET / DELETE | `/api/checks/{id}` | Owner-only detail / delete |
-| POST | `/api/lookup` | *guest* Phone / UPI ID / URL / `upi://` link check with a community report summary |
+| POST | `/api/lookup` | *guest* Phone / UPI ID / e-mail address / URL / `upi://` link check with a community report summary |
 | POST / GET | `/api/reports` | Create a report (409 on duplicate; 10/day per user) / list my reports |
 | DELETE | `/api/reports/{id}` | Withdraw a report |
 | GET | `/api/reports/top` | Most-reported links and UPI IDs (only reports that count: 3+ reporters, accounts older than 24 h, not demo) |
@@ -32,3 +32,22 @@ Rate-limited routes return **429** with a `Retry-After` header. A database outag
 | GET | `/api/health` | *guest* `{"status": "ok" \| "degraded"}`; details only in development or for an admin |
 | POST | `/api/admin/moderation` | Admin only (`ADMIN_EMAILS`): hide / unhide a reported identifier |
 | GET | `/api/admin/ip-debug` | Admin only: shows the forwarded-for chain and the IP the app picked (for setting `TRUSTED_PROXY_HOPS`) |
+
+## Example: `POST /api/check/analyze`
+
+Request: `{"text": "Dear customer, your account will be blocked today. Update KYC at http://sbi-kyc.xyz", "sender": "optional"}`.
+`text` is required, 1 to 2,000 characters. Main fields of the answer:
+
+| Field | Meaning | On the website |
+|---|---|---|
+| `verdict` | `Scam`, `Suspicious` or `Safe` | Potential scam, Needs verification, Likely legitimate |
+| `status` | `decided` or `insufficient_confidence` | the second shows as Uncertain |
+| `abstain_reasons` | why it is uncertain | shown under the result |
+| `score` | 0 to 100 | Risk score |
+| `scam_probability` | calibrated model output, before the rules | Technical details |
+| `flags`, `spans` | red flags, highlighted parts of the text | What we noticed |
+| `category`, `category_label` | guessed type | Technical details |
+| `advice` | what to do | shown under the result |
+
+Errors: 413 for a body above 64 KB, 422 for missing, empty, too long or non-text input, 429 with `Retry-After` above the limit, 503 when the
+model is not loaded. Error answers never contain internal details.

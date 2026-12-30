@@ -1,4 +1,15 @@
-import type { Analysis } from "./types";
+import { SAFE_CATEGORIES, type Analysis, type Verdict } from "./types";
+
+/** Words shown to people. The API keeps Safe / Suspicious / Scam; no result is ever a promise. */
+export const VERDICT_LABEL: Record<Verdict, string> = {
+  Scam: "Potential scam",
+  Suspicious: "Needs verification",
+  Safe: "Likely legitimate",
+};
+export const UNSURE_LABEL = "Uncertain. Treat it with caution";
+
+export const DISCLAIMER =
+  "This is an automated risk assessment. ScamShield can be wrong and cannot guarantee that a message is safe.";
 
 /** One-line reason for the simple view: the strongest red flag, or what the model saw. */
 export function reasonLine(a: Analysis): string {
@@ -8,14 +19,17 @@ export function reasonLine(a: Analysis): string {
       : a.abstain_reasons[0]?.text ?? "There isn't enough in this message to decide.";
   }
   if (hit) return hit.label + (a.verdict === "Safe" ? " (a weak sign on its own)." : ".");
-  if (a.verdict === "Safe") return `No red flags found. It reads like: ${a.category_label.toLowerCase()}.`;
-  return `The wording is very similar to known ${a.category_label.toLowerCase()} messages.`;
+  // the type guess is a separate model, so it can disagree with the verdict: only show it when it fits
+  const normalType = SAFE_CATEGORIES.includes(a.category);
+  if (a.verdict === "Safe") return normalType ? `No red flags found. It reads like: ${a.category_label.toLowerCase()}.` : "No red flags found.";
+  return normalType ? "The wording is similar to known scam messages."
+    : `The wording is very similar to known ${a.category_label.toLowerCase()} messages.`;
 }
 
 export function shareText(a: Analysis, message?: string) {
   const what = a.status === "insufficient_confidence" ? "could be a scam" : `looks like a ${a.verdict === "Scam" ? "scam" : "suspicious message"}`;
   const excerpt = message ? `\n\nMessage: "${message.trim().slice(0, 160)}${message.trim().length > 160 ? "…" : ""}"` : "";
-  return `Warning: a message going around ${what} (${a.category_label}).` +
+  return `Warning: a message going around ${what}${SAFE_CATEGORIES.includes(a.category) ? "" : ` (${a.category_label})`}.` +
     "\n- Don't click any link in it\n- Don't share any OTP, PIN or password\n- Lost money? Call 1930 or report at cybercrime.gov.in" +
     excerpt + "\n\nChecked with ScamShield";
 }

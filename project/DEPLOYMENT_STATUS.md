@@ -1,6 +1,6 @@
 # Deployment status
 
-Last checked: 2026-12-26
+Last checked: 2026-12-26 (model 2.1.0)
 
 | Part | Details | State |
 |---|---|---|

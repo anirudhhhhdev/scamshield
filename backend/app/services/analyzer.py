@@ -1,17 +1,20 @@
 """Combines the ML model, the rule engine and community reports into one verdict.
 
-Risk formula (noisy-OR: each source independently "explains" the risk)
+Risk score (learned combiner, `fuse_learned`; weights live in the model card, see ml/fusion.py)
 
-    p = calibrated scam probability from the model            (0..1)
-    R = min(0.6, sum of weights of the red-flag rules that fired)
-    C = 0 if fewer than 3 counted reporters, else min(0.6, 0.1 * n)
-        where n = most counted reporters of any phone / UPI ID / URL in the message
-        (counted = account >= 24 h old, not the demo account, identifier not hidden; B10)
-    risk  = 100 * (1 - (1 - 0.9 * p) * (1 - R) * (1 - C))
+    p     = scam probability from the model                                    (0..1)
+    pc    = sigmoid(b + a * logit(p) + sum of the learned weights of the rules that fired)
+    R_res = hand weights of the rules too rare to learn, capped at 0.6
+    C     = 0 if fewer than 3 counted reporters, else min(0.6, 0.1 * n)
+            where n = most counted reporters of any phone / UPI ID / URL in the message
+            (counted = account >= 24 h old, not the demo account, identifier not hidden; B10)
+    score = 100 * (1 - (1 - pc) * (1 - R_res) * (1 - C))
+
+Model cards without a learned combiner (v2.0.0) use the older noisy-OR formula, `fuse`.
 
 The Safe / Suspicious / Scam cut-offs are NOT constants in this file: they are operating
-points chosen on the validation split by `python -m ml.train` and stored in the model
-card (`operating_points.suspicious_score` / `scam_score`). One policy override: if a
+points chosen on the validation split by `python -m ml.fusion` and stored in the model
+card (`operating_points`). One policy override: if a
 SAFETY_FLOOR rule fires (asks for OTP/PIN, collect request, remote-access app) the verdict is
 at least Suspicious. A second one: if Google Safe Browsing (optional, see safebrowsing.py) lists a
 link in the message, the verdict is Scam.
@@ -22,8 +25,9 @@ Abstention ("insufficient confidence") - the verdict band is still computed, but
     non_latin_script >30% of letters are non-Latin (training data is English + romanised Hindi),
                      unless rules or reports give strong evidence
     mostly_url       >70% of the text is a link and the link checks found nothing risky
-    uncertain_model  model probability inside the validation-chosen uncertain band and
-                     no rule or report evidence
+    uncertain_model  the score lies between "safe enough" and "suspicious" (from v2.2.0: from
+                     `uncertain_score` up to `suspicious_score`). Older cards: the model probability is
+                     inside `uncertain_band` and there is no rule or report evidence
 """
 from __future__ import annotations
 
@@ -45,7 +49,7 @@ REASON_TEXT = {
     "too_short": "The message is too short to judge from its wording.",
     "non_latin_script": "Most of the text is in a script the model was not trained on (it knows English and romanised Hindi).",
     "mostly_url": "The message is mostly a link. Check the link itself on the UPI & Links page.",
-    "uncertain_model": "The model's probability is in its uncertain range and no rule or report backs either way.",
+    "uncertain_model": "The signs are mixed: too many for a normal message, too few to call it a scam.",
 }
 
 GENERIC_ADVICE = [
@@ -135,7 +139,16 @@ def verdict_for(score: float, ops: dict, hits: set[str] | frozenset[str] = froze
     return "Safe"
 
 
-def abstain_reasons(q: dict, p: float, R: float, C: float, risky_ident: bool, ops: dict) -> list[str]:
+def in_doubt(p: float, score: float, verdict: str, evidence: bool, ops: dict) -> bool:
+    """Is this message in the zone where we should not pretend to know?"""
+    if "uncertain_score" in ops:  # v2.2.0: a zone of the final score, just below Suspicious
+        return verdict == "Safe" and score >= ops["uncertain_score"]
+    band = ops["uncertain_band"]
+    return band["low"] <= p <= band["high"] and not evidence
+
+
+def abstain_reasons(q: dict, p: float, R: float, C: float, risky_ident: bool, ops: dict,
+                    score: float = 0, verdict: str = "Safe") -> list[str]:
     evidence = R > 0 or C > 0 or risky_ident
     reasons = []
     if (q["n_words"] < MIN_WORDS or q["letters"] < MIN_LETTERS) and not evidence:
@@ -144,8 +157,7 @@ def abstain_reasons(q: dict, p: float, R: float, C: float, risky_ident: bool, op
         reasons.append("non_latin_script")
     if q["url_ratio"] > MAX_URL_RATIO and not (risky_ident or C > 0):
         reasons.append("mostly_url")
-    band = ops["uncertain_band"]
-    if band["low"] <= p <= band["high"] and not evidence:
+    if in_doubt(p, score, verdict, evidence, ops):
         reasons.append("uncertain_model")
     return reasons
 
@@ -189,7 +201,7 @@ def analyze(text: str, sender: str | None, report_counts: dict[tuple[str, str], 
         score = max(score, ops["scam_score"])
     verdict = verdict_for(score, ops, {f["id"] for f in flags if f["hit"]})
     risky_ident = any(it["analysis"]["risk"] in ("high", "medium") for it in idents)
-    reasons = abstain_reasons(q, p, R, C, risky_ident, ops)
+    reasons = abstain_reasons(q, p, R, C, risky_ident, ops, score, verdict)
     status = "insufficient_confidence" if reasons else "decided"
 
     flags.append({"id": "community_report",
@@ -213,7 +225,7 @@ def analyze(text: str, sender: str | None, report_counts: dict[tuple[str, str], 
 
     band = ops["uncertain_band"]
     model_says_scam = p >= ops["model_threshold"]
-    in_band = band["low"] <= p <= band["high"]
+    in_band = band["low"] <= p <= band["high"] and "uncertain_score" not in ops
     if reasons or in_band:
         level = "low"
     elif model_says_scam == (verdict != "Safe"):
@@ -246,6 +258,7 @@ def analyze(text: str, sender: str | None, report_counts: dict[tuple[str, str], 
         "top_categories": [{"category": c, "label": CATEGORY_LABELS[c], "p": round(v, 3)} for c, v in top],
         "components": {"model": round(p, 3), "rules": round(R, 3), "community": round(C, 3)},
         "thresholds": {"suspicious": ops["suspicious_score"], "scam": ops["scam_score"],
+                       "uncertain_from": ops.get("uncertain_score"),
                        "uncertain_low": band["low"], "uncertain_high": band["high"]},
         "input_quality": q,
         "spans": spans,

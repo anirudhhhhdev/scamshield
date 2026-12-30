@@ -1,6 +1,6 @@
 """B7: hand-tuned noisy-OR fusion vs a learned combiner of model + rules.
 
-    python -m ml.fusion --model-version 2.1.0 [--save]
+    python -m ml.fusion --model-version 2.3.0 [--save]
 
 Noisy-OR (v2.0.0):  risk = 1 - (1 - 0.9 p) * (1 - R) * (1 - C)
     with hand-picked rule weights (R capped at 0.6). It assumes model and rules are independent,
@@ -14,6 +14,21 @@ Learned combiner:   p_comb = sigmoid(b + a * logit(p) + sum_j w_j * flag_j)
       rule: the datasets have no sender). They keep their hand weight in a residual noisy-OR term.
     - Community reports never occur in the offline data either, so C stays a noisy-OR term:
       risk = 1 - (1 - p_comb) * (1 - R_residual) * (1 - C)
+
+    - A learned weight below zero is set to 0 and the rest are refitted: "a red flag makes a message
+      safer" would be impossible to explain to a user.
+
+Rows are weighted so that scam and normal messages count equally inside every dataset (see
+ml.experiment.row_weights) when the config asks for it.
+
+Cut-offs (from v2.2.0), all chosen on validation:
+    scam_score        at most 1.5% of normal messages reach it
+    suspicious_score  at most 3% of normal messages reach it
+    uncertain_score   at most 3% of scams stay below it. From here up to suspicious_score the app
+                      says "we can't tell" instead of "safe"
+
+    (Version 2.2.0 used 1% / 5% / 5%. With the better 2.3.0 model those targets left no uncertain zone and
+    flagged 15% of the real normal SMS in validation, so they were tightened, again on validation only.)
 
 Selection (declared before running): validation scores for the combiner are 5-fold
 out-of-fold predictions. The combiner is kept only if its validation log-loss AND PR-AUC are both
@@ -32,13 +47,14 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import average_precision_score, brier_score_loss, log_loss, roc_auc_score
 from sklearn.model_selection import StratifiedKFold
 
-from .evaluate import binary_metrics, choose_threshold
-from .experiment import select
+from .evaluate import binary_metrics, false_alarm_threshold, missed_scam_threshold
+from .experiment import row_weights, select
 
 BACKEND = Path(__file__).resolve().parents[1]
 RESULTS = BACKEND.parent / "experiments" / "results"
 MIN_HITS = 20
 EPS = 1e-4
+FALSE_ALARM_SCAM, FALSE_ALARM_SUSPICIOUS, MISSED_SCAMS = 0.015, 0.03, 0.03
 
 
 def rule_matrix(texts: list[str]) -> tuple[list[str], np.ndarray, list[set]]:
@@ -74,37 +90,52 @@ class Combiner:
     def X(self, p, F):
         return np.column_stack([logit(p), F[:, self.cols]])
 
-    def fit(self, p, F, y):
-        self.lr.fit(self.X(p, F), y)
-        return self
+    def fit(self, p, F, y, w=None):
+        X = self.X(p, F)
+        self.active = list(range(X.shape[1]))
+        while True:
+            self.lr.fit(X[:, self.active], y, sample_weight=w)
+            bad = [c for c, k in zip(self.active, self.lr.coef_[0], strict=True) if c > 0 and k < 0]
+            if not bad:
+                return self
+            self.active = [c for c in self.active if c not in bad]
+
+    def weights(self) -> np.ndarray:
+        full = np.zeros(1 + len(self.learn))
+        full[self.active] = self.lr.coef_[0]
+        return full
 
     def residual(self, texts_hits: list[dict]) -> np.ndarray:
         from app.services.analyzer import residual_rules
         return np.array([residual_rules(hs, self.learn) for hs in texts_hits])
 
     def predict(self, p, F, hits) -> np.ndarray:
-        pc = self.lr.predict_proba(self.X(p, F))[:, 1]
+        pc = self.lr.predict_proba(self.X(p, F)[:, self.active])[:, 1]
         return 1 - (1 - pc) * (1 - self.residual(hits))
 
     def to_card(self) -> dict:
+        w = self.weights()
         return {"type": "learned", "intercept": round(float(self.lr.intercept_[0]), 5),
-                "model_logit_weight": round(float(self.lr.coef_[0][0]), 5),
-                "rule_weights": {r: round(float(w), 5) for r, w in zip(self.learn, self.lr.coef_[0][1:], strict=False)},
+                "model_logit_weight": round(float(w[0]), 5),
+                "rule_weights": {r: round(float(x), 5) for r, x in zip(self.learn, w[1:], strict=True)},
                 "residual_rules": [r for r in self.rule_ids if r not in self.learn], "C": self.C,
                 "fitted_on": "val", "min_hits": MIN_HITS}
 
 
-def ops_from(y, s) -> dict:
-    susp = choose_threshold(y, s, "min_recall", 0.95)
-    scam = choose_threshold(y, s, "min_precision", 0.97)
-    su = int(np.floor(100 * susp))
-    return {"suspicious_score": su, "scam_score": max(su + 1, int(np.ceil(100 * scam)))}
+def ops_from(y, s, w=None) -> dict:
+    score = np.round(100 * np.asarray(s))  # the API compares the rounded score
+    susp = int(false_alarm_threshold(y, score, FALSE_ALARM_SUSPICIOUS, w))
+    scam = max(susp + 1, int(false_alarm_threshold(y, score, FALSE_ALARM_SCAM, w)))
+    return {"suspicious_score": susp, "scam_score": scam,
+            "uncertain_score": min(susp, int(missed_scam_threshold(y, score, MISSED_SCAMS, w)))}
 
 
-def val_scores(y, s) -> dict:
+def val_scores(y, s, w=None) -> dict:
     s = np.clip(s, EPS, 1 - EPS)
-    return {"log_loss": round(float(log_loss(y, s)), 4), "brier": round(float(brier_score_loss(y, s)), 4),
-            "pr_auc": round(float(average_precision_score(y, s)), 4), "roc_auc": round(float(roc_auc_score(y, s)), 4)}
+    return {"log_loss": round(float(log_loss(y, s, sample_weight=w)), 4),
+            "brier": round(float(brier_score_loss(y, s, sample_weight=w)), 4),
+            "pr_auc": round(float(average_precision_score(y, s, sample_weight=w)), 4),
+            "roc_auc": round(float(roc_auc_score(y, s, sample_weight=w)), 4)}
 
 
 def system_metrics(y, s, ops, hits) -> dict:
@@ -119,13 +150,15 @@ def system_metrics(y, s, ops, hits) -> dict:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--model-version", default="2.1.0")
-    ap.add_argument("--config", type=Path, default=BACKEND.parent / "experiments" / "configs" / "combined-buckets.json")
+    ap.add_argument("--model-version", default="2.3.0")
+    ap.add_argument("--config", type=Path, default=BACKEND.parent / "experiments" / "configs" / "reported-plus-indic.json")
+    ap.add_argument("--model-dir", type=Path, default=BACKEND / "models")
+    ap.add_argument("--results-dir", type=Path, default=RESULTS)
     ap.add_argument("--save", action="store_true", help="write the chosen fusion into the model card")
     args = ap.parse_args()
 
     from app.services.classifier import ScamModel, artifact_paths
-    art, card_path = artifact_paths(args.model_version, BACKEND / "models")
+    art, card_path = artifact_paths(args.model_version, args.model_dir)
     model = ScamModel(art, card_path)
     cfg = json.loads(args.config.read_text())
 
@@ -136,6 +169,7 @@ def main() -> None:
     yv = np.array([r["label_binary"] for r in val])
     tv = [r["text"] for r in val]
     pv = probs(val)
+    w = row_weights(val) if cfg.get("row_weighting") == "per_source" else None
     rule_ids, Fv, hv = rule_matrix(tv)
     counts = dict(zip(rule_ids, Fv.sum(0).astype(int).tolist(), strict=False))
     learn = [r for r in rule_ids if counts[r] >= MIN_HITS]
@@ -144,12 +178,12 @@ def main() -> None:
     s_no = noisy_or(pv, tv)
     oof = np.zeros(len(yv))
     for tr, te in StratifiedKFold(5, shuffle=True, random_state=42).split(Fv, yv):
-        c = Combiner(rule_ids, learn).fit(pv[tr], Fv[tr], yv[tr])
+        c = Combiner(rule_ids, learn).fit(pv[tr], Fv[tr], yv[tr], None if w is None else w[tr])
         oof[te] = c.predict(pv[te], Fv[te], [hv[i] for i in te])
-    val_no, val_lc = val_scores(yv, s_no), val_scores(yv, oof)
+    val_no, val_lc = val_scores(yv, s_no, w), val_scores(yv, oof, w)
     keep_learned = val_lc["log_loss"] <= val_no["log_loss"] and val_lc["pr_auc"] >= val_no["pr_auc"]
-    final = Combiner(rule_ids, learn).fit(pv, Fv, yv)
-    ops = {"noisy_or": ops_from(yv, s_no), "learned": ops_from(yv, oof)}
+    final = Combiner(rule_ids, learn).fit(pv, Fv, yv, w)
+    ops = {"noisy_or": ops_from(yv, s_no, w), "learned": ops_from(yv, oof, w)}
 
     report = {"model_version": args.model_version, "rule_hits_on_val": counts, "learned_rules": learn,
               "val": {"noisy_or": val_no, "learned_oof": val_lc}, "operating_points": ops,
@@ -171,7 +205,8 @@ def main() -> None:
     from ml.regression import load, passes
     reg = {}
     for fusion in ("noisy_or", "learned"):
-        model.card["fusion"] = (final.to_card() | ops["learned"]) if fusion == "learned" else None
+        model.card["fusion"] = final.to_card() if fusion == "learned" else None
+        model.ops.update(ops[fusion])
         res = {"dev": []}
         for case in load("dev"):
             ok, _ = passes(case, analyze(case["text"], case.get("sender"), {}, model))
@@ -179,7 +214,7 @@ def main() -> None:
         reg[fusion] = {k: f"{sum(v)}/{len(v)}" for k, v in res.items()}
     report["regression_set"] = reg
 
-    out = RESULTS / f"fusion-v{args.model_version}-{datetime.now().strftime('%Y%m%d-%H%M%S')}"
+    out = args.results_dir / f"fusion-v{args.model_version}-{datetime.now().strftime('%Y%m%d-%H%M%S')}"
     out.mkdir(parents=True, exist_ok=True)
     (out / "fusion.json").write_text(json.dumps(report, indent=2) + "\n")
     lines = [f"# Fusion comparison, model {args.model_version}", "", f"Choice: **{report['choice']}** "
@@ -206,9 +241,20 @@ def main() -> None:
         card = json.loads(card_path.read_text())
         if report["choice"] == "learned":
             card["fusion"] = final.to_card() | ops["learned"] | {"comparison_run": out.name}
-            card["operating_points"].update(ops["learned"])
         else:
             card["fusion"] = {"type": "noisy_or", "comparison_run": out.name}
+        card["operating_points"].update(ops[report["choice"]])
+        card["operating_points"]["rules"] = {
+            "scam": f"lowest score that at most {FALSE_ALARM_SCAM:.1%} of normal validation messages reach",
+            "suspicious": f"lowest score that at most {FALSE_ALARM_SUSPICIOUS:.0%} of normal validation messages reach",
+            "uncertain_score": f"highest score that at most {MISSED_SCAMS:.0%} of validation scams stay below; "
+                               "from here to the suspicious cut-off the app says it cannot tell"}
+        card["operating_points"].pop("val_selective", None)
+        for name, d in report["test"].items():  # the training run scored noisy-OR; these are the shipped numbers
+            m = d[report["choice"]]
+            card["metrics"]["full_system_test"][name] = {
+                k: {x: m[k][x] for x in ("precision", "recall", "f1", "false_positive_rate")}
+                for k in ("flag_if_suspicious_or_scam", "flag_if_scam")} | {"verdict_counts": m["verdict_counts"]}
         card_path.write_text(json.dumps(card, indent=2) + "\n")
         print(f"saved fusion '{report['choice']}' into {card_path.name}")
 

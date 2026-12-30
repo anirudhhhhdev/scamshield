@@ -79,6 +79,116 @@
         }
       },
       "built_at": "2026-09-16T12:59:03+00:00"
+    },
+    "indic_ai_written": {
+      "name": "indic_ai_written",
+      "version": "HF revision 45e92c38ba20",
+      "kind": "synthetic",
+      "source_url": "https://huggingface.co/datasets/Ridham115/indian-scam-sms-synthetic-audited",
+      "licence": "CC BY 4.0",
+      "description": "AI-written Indian scam messages and genuine look-alikes from another author. Evaluation only.",
+      "labels": "label_binary only (scam=1, safe=0); category is null",
+      "split": "all rows test (evaluation only)",
+      "raw_sha256": "45bde5f156a1a42698bab209e32bcd41b3639013d772f644cc3208ed39fb61e2",
+      "processed_file": "data/processed/indic_ai_written.csv",
+      "processed_sha256": "d018b773881845e9493bcb2ca87809d185507a645ec485904463ce05e6a09d4e",
+      "counts": {
+        "total": 1580,
+        "test": {
+          "rows": 1580,
+          "positive": 797
+        }
+      },
+      "built_at": "2026-12-30T13:35:27+00:00"
+    },
+    "reported_sms": {
+      "name": "reported_sms",
+      "version": "HF revision 596ea9aab799",
+      "kind": "real",
+      "source_url": "https://huggingface.co/datasets/rasheq/scam-shield-sms",
+      "licence": "CC BY 4.0 (as declared by the publisher; it credits several upstream sources)",
+      "citation": "rasheq/scam-shield-sms; Agarwal et al. (2025) IMC; Mishra & Soni (2022) Mendeley Data; Nahapetyan et al. (2024) IEEE S&P; Nazario phishing corpus; Metsis et al. (2006) Enron-Spam",
+      "description": "Real SMS: scams reported by the public worldwide (many naming Indian banks) and normal messages. Links and numbers were hidden by the source and are removed here. Some labels are noisy.",
+      "labels": "label_binary only (scam=1, safe=0); adverts dropped; category is null",
+      "split": "the source's own template-grouped split, minus anything already in uci_sms_spam",
+      "raw_sha256": null,
+      "processed_file": "data/processed/reported_sms.csv",
+      "processed_sha256": "b2dd907a450d6641809576a601200fdc3cdce880e4ea5b37bde85663179a0a0b",
+      "counts": {
+        "total": 10302,
+        "train": {
+          "rows": 8232,
+          "positive": 7528
+        },
+        "val": {
+          "rows": 1037,
+          "positive": 942
+        },
+        "test": {
+          "rows": 1033,
+          "positive": 941
+        }
+      },
+      "built_at": "2026-12-30T13:35:29+00:00"
+    },
+    "reported_email": {
+      "name": "reported_email",
+      "version": "HF revision 596ea9aab799",
+      "kind": "real",
+      "source_url": "https://huggingface.co/datasets/rasheq/scam-shield-sms",
+      "licence": "CC BY 4.0 (as declared by the publisher; it credits several upstream sources)",
+      "citation": "rasheq/scam-shield-sms; Agarwal et al. (2025) IMC; Mishra & Soni (2022) Mendeley Data; Nahapetyan et al. (2024) IEEE S&P; Nazario phishing corpus; Metsis et al. (2006) Enron-Spam",
+      "description": "Real e-mails: phishing (2015-2025) and Enron office mail (2000-2002). The two classes come from different decades and sources, so scores on it are optimistic.",
+      "labels": "label_binary only (scam=1, safe=0); adverts dropped; category is null",
+      "split": "the source's own template-grouped split, minus anything already in uci_sms_spam",
+      "raw_sha256": null,
+      "processed_file": "data/processed/reported_email.csv",
+      "processed_sha256": "cd51b53cbcf28ff2b9f7785302a55237dccaf7b8f6b6640562b0949f74f4bc4c",
+      "counts": {
+        "total": 4486,
+        "train": {
+          "rows": 3588,
+          "positive": 1584
+        },
+        "val": {
+          "rows": 449,
+          "positive": 198
+        },
+        "test": {
+          "rows": 449,
+          "positive": 198
+        }
+      },
+      "built_at": "2026-12-30T13:35:30+00:00"
+    },
+    "ushaar_ai_written": {
+      "name": "ushaar_ai_written",
+      "version": "HF revision 69cffd3057e2",
+      "kind": "synthetic",
+      "source_url": "https://huggingface.co/datasets/Kalv/ushaar-sms-scam",
+      "licence": "CC BY 4.0",
+      "description": "AI-written Indian scam messages and genuine look-alikes (English, Hinglish, Tanglish) by another author.",
+      "labels": "label_binary only (scam=1, safe=0); category is null",
+      "split": "the source's own scenario-grouped split; test = its separate hard set",
+      "raw_sha256": null,
+      "processed_file": "data/processed/ushaar_ai_written.csv",
+      "processed_sha256": "8129d327c732e0b606722e8d72800856f15d0650de534ea26f25e85c387ec06e",
+      "counts": {
+        "total": 5788,
+        "train": {
+          "rows": 5081,
+          "positive": 1897
+        },
+        "val": {
+          "rows": 563,
+          "positive": 203
+        },
+        "test": {
+          "rows": 144,
+          "positive": 67
+        }
+      },
+      "built_at": "2026-12-30T13:46:44+00:00"
     }
   }
 }

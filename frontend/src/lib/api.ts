@@ -72,7 +72,8 @@ async function fetchTracked(path: string, init: RequestInit): Promise<Response> 
 
 /** Fire-and-forget health ping on app load, so the server starts waking while the page renders. */
 export function wakeServer() {
-  fetchTracked("/api/health", { method: "GET" }).catch(() => { /* the banner already explains */ });
+  // read the answer to the end: an unread body keeps the connection open
+  fetchTracked("/api/health", { method: "GET" }).then((r) => r.text()).catch(() => { /* the banner already explains */ });
 }
 
 export function friendlyRateLimit(retryAfter: number | null, fallback: string) {

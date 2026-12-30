@@ -74,6 +74,6 @@ def test_known_scams_still_caught(model, text, minimum):
 
 
 def test_dev_pass_rate_does_not_drop(model):
-    # 30/35 measured in experiments/results/regression-v2.1.0-learned-dev2-*; keep at least that.
+    # 33/35 measured in experiments/results/regression-v2.3.0-final-*; keep at least that.
     passed = sum(passes(c, run(model, c["text"]))[0] for c in DEV)
-    assert passed >= 30, f"dev pass rate dropped to {passed}/{len(DEV)}"
+    assert passed >= 33, f"dev pass rate dropped to {passed}/{len(DEV)}"

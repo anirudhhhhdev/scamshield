@@ -64,26 +64,37 @@ def test_risky_short_link_is_not_abstained(client, user):
     assert r["status"] == "decided" and r["verdict"] != "Safe"
 
 
-def test_uncertain_model_band_abstains():
+def test_mixed_signs_give_uncertain():
+    """A final score just below Suspicious is answered with "uncertain", unless a safety rule fired."""
     model = classifier.get_model()
-    band = model.ops["uncertain_band"]
-    mid = (band["low"] + band["high"]) / 2
+    ops = model.ops
 
     class Fake:
-        ops = model.ops
         version = model.version
         card = model.card
+        p = 0.5
+
+        def __init__(self):
+            self.ops = ops
 
         def predict(self, text):
-            p = model.predict(text)
-            p.scam_probability = mid
-            return p
+            out = model.predict(text)
+            out.scam_probability = self.p
+            return out
 
-    r = analyze("Are we still meeting for lunch at the usual place tomorrow", None, {}, model=Fake())
+    fake = Fake()
+    text = "Are we still meeting for lunch at the usual place tomorrow"
+    for i in range(1, 100):  # find a model probability whose final score lies in the zone
+        fake.p = i / 100
+        r = analyze(text, None, {}, model=fake)
+        if ops["uncertain_score"] <= r["score"] < ops["suspicious_score"]:
+            break
+    else:
+        raise AssertionError("no probability gives a score in the uncertain zone")
     assert r["status"] == "insufficient_confidence"
     assert [x["id"] for x in r["abstain_reasons"]] == ["uncertain_model"]
-    r = analyze("Please tell me the OTP you received right now", None, {}, model=Fake())
-    assert r["status"] == "decided"  # rule evidence overrides the uncertain model
+    r = analyze("Please tell me the OTP you received right now", None, {}, model=fake)
+    assert r["status"] == "decided" and r["verdict"] != "Safe"  # the safety floor decides
 
 
 def test_saved_check_keeps_status(client, user):
@@ -187,3 +198,22 @@ def test_cors_only_configured_origins(client):
     assert ok.headers.get("access-control-allow-origin") == "http://localhost:5173"
     bad = client.options("/api/health", headers={"Origin": "http://evil.example", "Access-Control-Request-Method": "GET"})
     assert "access-control-allow-origin" not in bad.headers
+
+
+def test_card_from_another_version_is_rejected(tmp_path, restore_model):
+    """A model must never run with the cut-offs of another version."""
+    import json
+    import shutil
+
+    real = classifier.get_model()
+    src, card = classifier.artifact_paths(real.version, classifier.Path(classifier.get_settings().model_dir))
+    shutil.copy(src, tmp_path / src.name)
+    (tmp_path / card.name).write_text(json.dumps({**real.card, "model_version": "9.9.9"}))
+    assert classifier.load_model(tmp_path / src.name) is None
+    assert "does not match" in classifier.model_status()["error"]
+
+
+@pytest.mark.parametrize("word", ["otp", "upi", "bank", "password", "urgent", "verify", "reward", "lottery", "kyc",
+                                  "account", "blocked", "not", "never"])
+def test_important_words_are_kept_as_features(word):
+    assert word in classifier.get_model().word_vocab

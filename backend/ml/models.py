@@ -7,22 +7,30 @@
     logreg_uncal      LogisticRegression(balanced)   - class weighting, raw probabilities
     logreg_cal        logreg_uncal + sigmoid calibration (3-fold)   <- production model
     linsvc_cal        LinearSVC(balanced) + sigmoid calibration (3-fold)
+    random_forest     200 trees on the TF-IDF features
+    grad_boost        TF-IDF -> 150 SVD components -> histogram gradient boosting
 """
 from __future__ import annotations
 
 import numpy as np
 from sklearn.calibration import CalibratedClassifierCV
+from sklearn.decomposition import TruncatedSVD
 from sklearn.dummy import DummyClassifier
+from sklearn.ensemble import HistGradientBoostingClassifier, RandomForestClassifier
 from sklearn.linear_model import LogisticRegression
 from sklearn.naive_bayes import MultinomialNB
+from sklearn.pipeline import make_pipeline
 from sklearn.svm import LinearSVC
 
-MODEL_NAMES = ["majority", "rules_only", "nb", "logreg_noweight", "logreg_uncal", "logreg_cal", "linsvc_cal"]
+MODEL_NAMES = ["majority", "rules_only", "nb", "logreg_noweight", "logreg_uncal", "logreg_cal", "linsvc_cal",
+               "random_forest", "grad_boost"]
 
 
 def make_model(name: str, seed: int = 42, params: dict | None = None):
     p = params or {}
     C = p.get("C", 4.0)
+    # "balanced" unless the experiment weights the rows itself (ml.experiment.row_weights)
+    cw = p.get("class_weight", "balanced")
     if name == "majority":
         return DummyClassifier(strategy="prior")
     if name == "nb":
@@ -30,13 +38,18 @@ def make_model(name: str, seed: int = 42, params: dict | None = None):
     if name == "logreg_noweight":
         return LogisticRegression(C=C, max_iter=3000, random_state=seed)
     if name == "logreg_uncal":
-        return LogisticRegression(C=C, max_iter=3000, class_weight="balanced", random_state=seed)
+        return LogisticRegression(C=C, max_iter=3000, class_weight=cw, random_state=seed)
     if name == "logreg_cal":
-        base = LogisticRegression(C=C, max_iter=3000, class_weight="balanced", random_state=seed)
+        base = LogisticRegression(C=C, max_iter=3000, class_weight=cw, random_state=seed)
         return CalibratedClassifierCV(base, method="sigmoid", cv=3)
     if name == "linsvc_cal":
-        base = LinearSVC(C=p.get("svc_C", 0.5), class_weight="balanced", random_state=seed)
+        base = LinearSVC(C=p.get("svc_C", 0.5), class_weight=cw, random_state=seed)
         return CalibratedClassifierCV(base, method="sigmoid", cv=3)
+    if name == "random_forest":
+        return RandomForestClassifier(n_estimators=200, class_weight=cw and "balanced_subsample", n_jobs=-1, random_state=seed)
+    if name == "grad_boost":  # boosting needs dense input, so the sparse features are compressed first
+        return make_pipeline(TruncatedSVD(n_components=150, random_state=seed),
+                             HistGradientBoostingClassifier(class_weight=cw, random_state=seed))
     raise ValueError(f"unknown model {name}")
 
 

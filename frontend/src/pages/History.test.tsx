@@ -21,7 +21,7 @@ describe("History", () => {
                 category: "personal", category_label: "Personal", flags_hit: [], created_at: "2026-09-16T10:00:00Z" }],
     }));
     wrap();
-    expect(await screen.findByText("Unsure")).toBeInTheDocument();
+    expect(await screen.findByText("Uncertain")).toBeInTheDocument();
     expect(screen.getByText("demo")).toBeInTheDocument();
     expect(screen.getByTestId("history-total")).toHaveTextContent("1 check");
   });

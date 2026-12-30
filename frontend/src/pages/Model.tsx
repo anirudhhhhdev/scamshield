@@ -3,6 +3,8 @@ import { api } from "../lib/api";
 import type { ModelInfo } from "../lib/types";
 import { SkeletonBlock } from "../components/Skeleton";
 import { KindTag } from "../components/KindTag";
+import { VERDICT_LABEL } from "../lib/verdict";
+import { pct } from "../lib/format";
 
 const f3 = (x: number | null | undefined) => (x === null || x === undefined ? "–" : x.toFixed(3));
 const BASELINE_LABEL: Record<string, string> = {
@@ -10,9 +12,16 @@ const BASELINE_LABEL: Record<string, string> = {
   rules_only: "Rules only",
   nb: "TF-IDF + Naive Bayes",
   logreg_noweight: "LogReg (no class weight)",
-  logreg_uncal: "LogReg (balanced, uncalibrated)",
-  logreg_cal: "LogReg (balanced, calibrated) — shipped",
+  logreg_uncal: "LogReg (uncalibrated)",
+  logreg_cal: "LogReg (calibrated) — shipped",
   linsvc_cal: "LinearSVC + calibration",
+  random_forest: "Random Forest",
+  grad_boost: "Gradient boosting",
+};
+
+const SET_LABEL: Record<string, string> = {
+  reported_sms: "Reported SMS", reported_email: "E-mails", uci_sms_spam: "Old UK / Singapore SMS",
+  synthetic_in: "Our Indian templates", ushaar_ai_written: "AI-written Indian messages, hard set", indic_ai_written: "AI-written Indian messages, other author",
 };
 
 function testKind(note: string | undefined) {
@@ -42,6 +51,7 @@ export default function Model() {
   }
   const c = info.card;
   const ops = c.operating_points;
+  const whole = c.metrics.whole_system_test;
   const testSets = Object.keys(c.metrics.main_model_test);
   const baselineSets = testSets.filter((k) => k !== "all_scam_spam_short");
 
@@ -57,10 +67,10 @@ export default function Model() {
 
       {c.training_data.contains_synthetic && (
         <p className="abstain" style={{ border: "1px solid var(--rule)", marginBottom: 24 }} data-testid="synthetic-warning">
-          <strong>Part of the training data is synthetic.</strong> The Indian scam examples and all 13 pattern labels
-          come from templates written for this project, not from real messages. The only real labelled SMS data
-          (UCI SMS Spam, 2011) is English spam from the UK and Singapore. Scores on synthetic test data overstate
-          real-world accuracy.
+          <strong>Part of the training data is synthetic.</strong> The Indian examples were written with
+          templates or by AI models, and all {Object.keys(c.categories).length} pattern labels come from the templates. The rest is real:
+          scam messages reported by the public, everyday SMS and e-mails. Look at the scores on real data first; scores on
+          synthetic data overstate real-world accuracy.
         </p>
       )}
 
@@ -105,8 +115,34 @@ export default function Model() {
         </section>
       </div>
 
+      {whole && (
+        <section className="panel section">
+          <div className="panel-h"><h2>What happens to 100 messages?</h2><span className="right small muted">whole system, test data</span></div>
+          <div className="table-wrap" tabIndex={0} role="region" aria-label="Table (scroll sideways on small screens)">
+            <table className="t" data-testid="whole-system">
+              <thead><tr><th>Messages</th><th className="n">Tested</th><th className="n">Flagged</th><th className="n">Uncertain</th><th className="n">Called likely legitimate</th></tr></thead>
+              <tbody>
+                {Object.entries(whole.sets).flatMap(([name, d]) => (["scam", "normal"] as const).map((k) => {
+                  const x = d[k];
+                  return x && (
+                    <tr key={name + k}>
+                      <td>{SET_LABEL[name] ?? name}: {k === "scam" ? "scams" : "normal messages"} <KindTag kind={d.kind} /></td>
+                      <td className="n">{x.n}</td><td className="n">{pct(x.flagged / x.n)}</td>
+                      <td className="n">{pct(x.cant_tell / x.n)}</td><td className="n">{pct(x.called_safe / x.n)}</td>
+                    </tr>
+                  );
+                }))}
+              </tbody>
+            </table>
+          </div>
+          <p className="note panel-b" style={{ paddingTop: 8 }}>
+            For scams, “flagged” should be high. For normal messages it should be low.
+          </p>
+        </section>
+      )}
+
       <section className="panel section">
-        <div className="panel-h"><h2>Test results</h2><span className="right small muted">threshold chosen on validation, test scored once</span></div>
+        <div className="panel-h"><h2>Test results</h2><span className="right small muted">threshold chosen on validation data</span></div>
         <div className="table-wrap" tabIndex={0} role="region" aria-label="Table (scroll sideways on small screens)">
           <table className="t" data-testid="test-metrics">
             <thead>
@@ -135,7 +171,7 @@ export default function Model() {
           </table>
         </div>
         <p className="note panel-b" style={{ paddingTop: 8 }}>
-          System F1 counts a message as flagged when the app says Suspicious or Scam (model + rules, no community reports).
+          System F1 counts a message as flagged when the app says “{VERDICT_LABEL.Suspicious}” or “{VERDICT_LABEL.Scam}” (model + rules, no community reports).
           Pattern head on synthetic test: accuracy {f3(c.metrics.category_head_test.synthetic_test?.accuracy)},
           macro-F1 {f3(c.metrics.category_head_test.synthetic_test?.macro_f1)}.
         </p>
@@ -163,17 +199,16 @@ export default function Model() {
           <div className="panel-h"><h2>Decision rules</h2></div>
           <div className="panel-b" style={{ fontSize: 13, display: "grid", gap: 10 }}>
             <dl className="kv" data-testid="operating-points">
-              <dt>Suspicious</dt><dd>score ≥ {ops.suspicious_score}</dd>
-              <dt>Scam</dt><dd>score ≥ {ops.scam_score}</dd>
+              <dt>{VERDICT_LABEL.Suspicious}</dt><dd>score ≥ {ops.suspicious_score}</dd>
+              <dt>{VERDICT_LABEL.Scam}</dt><dd>score ≥ {ops.scam_score}</dd>
               <dt>Model threshold</dt><dd>{ops.model_threshold.toFixed(3)}</dd>
-              <dt>Uncertain band</dt><dd>{ops.uncertain_band.low.toFixed(3)} – {ops.uncertain_band.high.toFixed(3)}</dd>
+              <dt>Uncertain</dt><dd>{ops.uncertain_score !== undefined
+                ? `score ${ops.uncertain_score} to ${ops.suspicious_score - 1}`
+                : `model score ${ops.uncertain_band.low.toFixed(3)} – ${ops.uncertain_band.high.toFixed(3)}`}</dd>
             </dl>
             <ul className="plain small">{Object.entries(ops.rules).map(([k, v]) => <li key={k}><b>{k}</b>: {v}</li>)}</ul>
             <p className="small">
-              On validation, answering only outside the uncertain band covers {(ops.val_selective.coverage * 100).toFixed(0)}% of
-              messages with {ops.val_selective.selective_accuracy !== null ? `${(ops.val_selective.selective_accuracy * 100).toFixed(1)}%` : "–"} accuracy
-              {ops.val_selective.target_met === false && <> — <b>below the {ops.val_selective.target_accuracy * 100}% target</b></>}.
-              Messages asking for an OTP/PIN, a collect-request PIN or a remote-access app are always at least Suspicious.
+              Messages asking for an OTP/PIN, a collect-request PIN or a remote-access app are always at least “{VERDICT_LABEL.Suspicious}”.
             </p>
             <p className="small muted">Calibration (ECE on UCI test): uncalibrated {f3(c.metrics.calibration.logreg_uncal?.uci_test?.ece)} → calibrated {f3(c.metrics.calibration.logreg_cal?.uci_test?.ece)}.</p>
           </div>

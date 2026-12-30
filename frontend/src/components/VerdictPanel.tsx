@@ -2,13 +2,14 @@ import { Link } from "react-router-dom";
 import { Ban, Check, KeyRound, Phone, Send, X } from "lucide-react";
 import type { Analysis, ConfidenceLevel, Flag, Verdict } from "../lib/types";
 import { KIND_LABEL, pct } from "../lib/format";
-import { reasonLine, shareText } from "../lib/verdict";
+import { DISCLAIMER, UNSURE_LABEL, VERDICT_LABEL, reasonLine, shareText } from "../lib/verdict";
 
 type Band = Verdict | "Unsure";
 
-export function ScoreMeter({ score, verdict, cutoffs }: { score: number; verdict: Band; cutoffs: [number, number] }) {
+export function ScoreMeter({ score, verdict, cutoffs, unsureFrom }: { score: number; verdict: Band; cutoffs: [number, number]; unsureFrom?: number | null }) {
   const [s, c] = cutoffs;
-  const track = `linear-gradient(to right, var(--safe-tint) 0 ${s}%, var(--sus-tint) ${s}% ${c}%, var(--scam-tint) ${c}% 100%)`;
+  const u = unsureFrom ?? s;
+  const track = `linear-gradient(to right, var(--safe-tint) 0 ${u}%, var(--rule) ${u}% ${s}%, var(--sus-tint) ${s}% ${c}%, var(--scam-tint) ${c}% 100%)`;
   return (
     <div className="meter" role="meter" aria-valuemin={0} aria-valuemax={100} aria-valuenow={score} aria-label="Risk score">
       <div className="meter-track" style={{ background: track }} />
@@ -60,8 +61,6 @@ export function Confidence({ level }: { level: ConfidenceLevel }) {
   );
 }
 
-const NOT_SURE = "We can't tell. Treat it with caution";
-
 export function ShareWarning({ a, message }: { a: Analysis; message?: string }) {
   async function share() {
     const text = shareText(a, message);
@@ -77,15 +76,36 @@ export function ShareWarning({ a, message }: { a: Analysis; message?: string }) 
   );
 }
 
-/** Simple view (B13): big verdict, one-line reason, three actions. */
+/** Why the message was judged this way: the red flags found and the words the model reacted to. */
+export function Why({ a }: { a: Analysis }) {
+  const hits = a.flags.filter((f) => f.hit).sort((x, y) => y.weight - x.weight).slice(0, 5);
+  const words = a.spans.filter((s) => s.source === "model").sort((x, y) => (y.weight ?? 0) - (x.weight ?? 0)).slice(0, 5);
+  if (!hits.length && !words.length) return null;
+  return (
+    <div className="why" data-testid="why">
+      <h2>What we noticed</h2>
+      {hits.length > 0 && <ul>{hits.map((f) => <li key={f.id}>{f.label}</li>)}</ul>}
+      {words.length > 0 && (
+        <p className="small">
+          Words that raised the score: {words.map((w, i) => <span key={w.start}>{i > 0 && ", "}<q>{w.text}</q></span>)}
+        </p>
+      )}
+      <p className="small muted">These are warning signs, not proof of fraud.</p>
+    </div>
+  );
+}
+
+/** Simple view (B13): big verdict, one-line reason, what we noticed, three actions. */
 export function SimpleVerdict({ a, message }: { a: Analysis; message?: string }) {
   const unsure = a.status === "insufficient_confidence";
   const band: Band = unsure ? "Unsure" : a.verdict;
   const safe = band === "Safe";
   return (
     <div className={`simple ${band}`} data-testid="simple-verdict">
-      <div className={`verdict-word big ${band}`} data-testid="verdict">{unsure ? NOT_SURE : a.verdict}</div>
+      <div className={`verdict-word big ${band}`} data-testid="verdict">{unsure ? UNSURE_LABEL : VERDICT_LABEL[a.verdict]}</div>
       <p className="reason" data-testid="reason">{reasonLine(a)}</p>
+      <p className="small muted">Risk score <b className="mono">{a.score}</b> out of 100</p>
+      <Why a={a} />
       {safe ? (
         <p className="small tip">{a.advice[0] ?? "Looks normal."} Still, never share an OTP or PIN with anyone.</p>
       ) : (
@@ -96,6 +116,7 @@ export function SimpleVerdict({ a, message }: { a: Analysis; message?: string })
         </ul>
       )}
       {!safe && <ShareWarning a={a} message={message} />}
+      <p className="small muted" data-testid="disclaimer">{DISCLAIMER}</p>
     </div>
   );
 }
@@ -114,10 +135,10 @@ export default function VerdictPanel({ a, pending, message }: { a: Analysis; pen
       <div className="verdict-top">
         <div>
           <div className="muted small">Risk score</div>
-          <div className="small muted">{unsure ? "Not decided" : a.verdict}</div>
+          <div className="small muted">{unsure ? "Not decided" : VERDICT_LABEL[a.verdict]}</div>
         </div>
         <div className="score" data-testid="score">{a.score}<small>/100</small></div>
-        <ScoreMeter score={a.score} verdict={band} cutoffs={cutoffs} />
+        <ScoreMeter score={a.score} verdict={band} cutoffs={cutoffs} unsureFrom={a.thresholds.uncertain_from} />
       </div>
       {unsure && (
         <div className="abstain" data-testid="abstain">
@@ -130,8 +151,8 @@ export default function VerdictPanel({ a, pending, message }: { a: Analysis; pen
         <dd><Confidence level={a.confidence_level} /></dd>
         <dt>Model</dt>
         <dd className="small">
-          <span className="mono">{pct(a.scam_probability, 1)}</span> calibrated scam probability
-          <span className="muted"> · uncertain between {pct(a.thresholds.uncertain_low)}–{pct(a.thresholds.uncertain_high)}</span>
+          <span className="mono">{pct(a.scam_probability, 1)}</span> from the wording alone
+          <span className="muted"> · calibrated as if scams and normal messages were equally common, so it is not the real chance of fraud</span>
         </dd>
         <dt>Pattern</dt>
         <dd data-testid="category"><strong>{a.category_label}</strong> <span className="muted mono small">{pct(a.category_confidence)}</span>
@@ -166,7 +187,7 @@ export default function VerdictPanel({ a, pending, message }: { a: Analysis; pen
                         : <span className={`tag ${i.risk}`}>{i.risk}</span>}
                     </td>
                     <td className="n">
-                      {i.kind !== "upi_link" && (
+                      {i.kind !== "upi_link" && i.kind !== "email" && (
                         <Link to={`/app/reports?kind=${i.kind}&value=${encodeURIComponent(i.value)}`} className="small">Report</Link>
                       )}
                     </td>

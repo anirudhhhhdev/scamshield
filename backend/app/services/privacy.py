@@ -24,7 +24,7 @@ LONG_DIGITS = re.compile(r"(?<!\d)\d{9,}(?!\d)")  # UPI refs, account numbers, A
 
 def mask_secrets(text: str) -> str:
     chars = list(text)
-    keep = [(i["start"], i["end"]) for i in extract(text) if i["kind"] in ("phone", "upi", "url", "upi_link")]
+    keep = [(i["start"], i["end"]) for i in extract(text) if i["kind"] in ("phone", "upi", "email", "url", "upi_link")]
 
     def kept(s: int, e: int) -> bool:
         return any(s < ke and e > ks for ks, ke in keep)
