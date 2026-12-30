@@ -3,7 +3,7 @@
 Read this file and [PROJECT_AUDIT.md](PROJECT_AUDIT.md) at the start of each session, then check `git status`, open pull requests and the
 live site before going on.
 
-- **Current stage:** 5 of 5, release of model 2.3.0
+- **Current stage:** finished; model 2.3.0 is live
 - **Last update:** 30 December 2026
 
 ## Completed
@@ -32,10 +32,22 @@ train), `backend/models/scamshield-2.3.0.*`, `backend/tests`, `frontend/src` (La
 
 ## Deployment status
 
-Pull request in progress; the live site still runs model 2.1.0 until it is merged.
+Live since 30 December 2026 (pull request 12, commit `b136aad`): site on Vercel, API with model 2.3.0 on Render, database on MongoDB Atlas.
+Live checks: section 6 of [TESTING_REPORT.md](TESTING_REPORT.md).
 
 ## Next actions
 
-1. Merge the pull request when all checks are green.
-2. Check the live API (model 2.3.0, headers) and the live site; fill in section 6 of the testing report.
-3. Owner items: [project/BLOCKERS.md](project/BLOCKERS.md).
+1. Owner items: [project/BLOCKERS.md](project/BLOCKERS.md).
+2. Collect genuine Indian messages with consent and lower the false alarms.
+3. Dependabot updates: [project/NEXT_ACTIONS.md](project/NEXT_ACTIONS.md).
+
+## Final checklist
+
+- [x] Existing project preserved, all parts audited, missing parts identified
+- [x] ML pipeline, text processing, training, evaluation, prediction and explanations work
+- [x] Website and API work together, also on a phone-size screen
+- [x] Security reviewed, no secrets committed
+- [x] Automated tests run, bugs fixed
+- [x] README, technical documents and deployment settings complete
+- [x] Only free services used
+- [x] Final project tested live, except the Model page in an automated browser (blocked by Vercel's bot check)
