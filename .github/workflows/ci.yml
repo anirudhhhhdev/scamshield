@@ -28,7 +28,9 @@ jobs:
       # requirements-dev.txt is a pip-compile lock (generated from requirements-dev.in for Python 3.11)
       - run: pip install -r requirements-dev.txt ruff
       - run: ruff check .
-      # tests use the committed model artifact (models/scamshield-2.1.0.*) and need no dataset download
+      # known security problems in the Python packages the live API installs
+      - run: pip install pip-audit && pip-audit -r requirements.txt --no-deps --disable-pip
+      # tests use the committed model artifact (models/scamshield-2.3.0.*) and need no dataset download
       - run: python -m pytest -q
 
   backend-docker:

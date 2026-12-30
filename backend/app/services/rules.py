@@ -4,6 +4,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, field
 
+from .emails import analyze_email
 from .identifiers import extract, norm_phone
 from .upi import analyze_upi, analyze_upi_link
 from .urls import analyze_url
@@ -174,7 +175,8 @@ def check(text: str, sender: str | None = None) -> tuple[list[dict], list[dict],
 
     # identifiers -> link / UPI rules
     idents = extract(text)
-    link_hit, upi_hit = [], []
+    link_hit, upi_hit, email_hit = [], [], []
+    named = BRAND_RE.search(text)
     for it in idents:
         if it["kind"] == "url":
             a = analyze_url(it["raw"])
@@ -182,6 +184,10 @@ def check(text: str, sender: str | None = None) -> tuple[list[dict], list[dict],
             a = analyze_upi(it["raw"])
         elif it["kind"] == "upi_link":
             a = analyze_upi_link(it["raw"])
+        elif it["kind"] == "email":
+            a = analyze_email(it["raw"], named.group() if named else None)
+            if a["risk"] in ("high", "medium"):
+                email_hit.append(it)
         else:
             a = {"risk": "low", "flags": []}
         it["analysis"] = {"risk": a["risk"], "flags": a["flags"]}
@@ -192,7 +198,7 @@ def check(text: str, sender: str | None = None) -> tuple[list[dict], list[dict],
             upi_hit.append(it)
         if a["risk"] in ("high", "medium") or asks_payment:
             spans.append({"start": it["start"], "end": it["end"], "text": it["raw"], "source": "rule",
-                          "rule": "risky_link" if it["kind"] == "url" else "personal_upi"})
+                          "rule": {"url": "risky_link", "email": "risky_email"}.get(it["kind"], "personal_upi")})
 
     link_w = 0.0
     if link_hit:
@@ -207,6 +213,14 @@ def check(text: str, sender: str | None = None) -> tuple[list[dict], list[dict],
                   "hit": bool(upi_hit), "weight": upi_w,
                   "details": [f"{i['raw']} — " + ("; ".join(f["label"] for f in i["analysis"]["flags"]) or "payment requested to this UPI ID")
                               for i in upi_hit][:3]})
+
+    email_w = 0.0
+    if email_hit:
+        email_w = 0.25 if any(i["analysis"]["risk"] == "high" for i in email_hit) else 0.15
+    flags.append({"id": "risky_email", "label": "E-mail address does not fit who it claims to be", "hit": bool(email_hit),
+                  "weight": email_w,
+                  "details": [f"{i['raw']} — " + "; ".join(f["label"] for f in i["analysis"]["flags"] if f["severity"] != "info")
+                              for i in email_hit][:3]})
 
     # sender
     sender_hit, sender_detail = False, None

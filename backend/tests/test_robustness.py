@@ -64,26 +64,37 @@ def test_risky_short_link_is_not_abstained(client, user):
     assert r["status"] == "decided" and r["verdict"] != "Safe"
 
 
-def test_uncertain_model_band_abstains():
+def test_mixed_signs_give_uncertain():
+    """A final score just below Suspicious is answered with "uncertain", unless a safety rule fired."""
     model = classifier.get_model()
-    band = model.ops["uncertain_band"]
-    mid = (band["low"] + band["high"]) / 2
+    ops = model.ops
 
     class Fake:
-        ops = model.ops
         version = model.version
         card = model.card
+        p = 0.5
+
+        def __init__(self):
+            self.ops = ops
 
         def predict(self, text):
-            p = model.predict(text)
-            p.scam_probability = mid
-            return p
+            out = model.predict(text)
+            out.scam_probability = self.p
+            return out
 
-    r = analyze("Are we still meeting for lunch at the usual place tomorrow", None, {}, model=Fake())
+    fake = Fake()
+    text = "Are we still meeting for lunch at the usual place tomorrow"
+    for i in range(1, 100):  # find a model probability whose final score lies in the zone
+        fake.p = i / 100
+        r = analyze(text, None, {}, model=fake)
+        if ops["uncertain_score"] <= r["score"] < ops["suspicious_score"]:
+            break
+    else:
+        raise AssertionError("no probability gives a score in the uncertain zone")
     assert r["status"] == "insufficient_confidence"
     assert [x["id"] for x in r["abstain_reasons"]] == ["uncertain_model"]
-    r = analyze("Please tell me the OTP you received right now", None, {}, model=Fake())
-    assert r["status"] == "decided"  # rule evidence overrides the uncertain model
+    r = analyze("Please tell me the OTP you received right now", None, {}, model=fake)
+    assert r["status"] == "decided" and r["verdict"] != "Safe"  # the safety floor decides
 
 
 def test_saved_check_keeps_status(client, user):

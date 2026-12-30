@@ -1,0 +1,131 @@
+{
+  "model_version": "2.3.0",
+  "split": "val",
+  "sets": {
+    "reported_sms": {
+      "kind": "real",
+      "scam": {
+        "n": 942,
+        "flagged": 858,
+        "cant_tell": 0,
+        "called_safe": 84,
+        "suspicious": 323,
+        "scam": 535,
+        "flagged_rate": 0.9108,
+        "cant_tell_rate": 0.0,
+        "called_safe_rate": 0.0892
+      },
+      "normal": {
+        "n": 95,
+        "flagged": 14,
+        "cant_tell": 0,
+        "called_safe": 81,
+        "suspicious": 13,
+        "scam": 1,
+        "flagged_rate": 0.1474,
+        "cant_tell_rate": 0.0,
+        "called_safe_rate": 0.8526
+      }
+    },
+    "reported_email": {
+      "kind": "real",
+      "scam": {
+        "n": 198,
+        "flagged": 195,
+        "cant_tell": 0,
+        "called_safe": 3,
+        "suspicious": 32,
+        "scam": 163,
+        "flagged_rate": 0.9848,
+        "cant_tell_rate": 0.0,
+        "called_safe_rate": 0.0152
+      },
+      "normal": {
+        "n": 251,
+        "flagged": 6,
+        "cant_tell": 0,
+        "called_safe": 245,
+        "suspicious": 6,
+        "scam": 0,
+        "flagged_rate": 0.0239,
+        "cant_tell_rate": 0.0,
+        "called_safe_rate": 0.9761
+      }
+    },
+    "uci_sms_spam": {
+      "kind": "real",
+      "scam": {
+        "n": 97,
+        "flagged": 91,
+        "cant_tell": 0,
+        "called_safe": 6,
+        "suspicious": 29,
+        "scam": 62,
+        "flagged_rate": 0.9381,
+        "cant_tell_rate": 0.0,
+        "called_safe_rate": 0.0619
+      },
+      "normal": {
+        "n": 677,
+        "flagged": 7,
+        "cant_tell": 7,
+        "called_safe": 663,
+        "suspicious": 7,
+        "scam": 0,
+        "flagged_rate": 0.0103,
+        "cant_tell_rate": 0.0103,
+        "called_safe_rate": 0.9793
+      }
+    },
+    "synthetic_in": {
+      "kind": "synthetic",
+      "scam": {
+        "n": 932,
+        "flagged": 932,
+        "cant_tell": 0,
+        "called_safe": 0,
+        "suspicious": 160,
+        "scam": 772,
+        "flagged_rate": 1.0,
+        "cant_tell_rate": 0.0,
+        "called_safe_rate": 0.0
+      },
+      "normal": {
+        "n": 562,
+        "flagged": 5,
+        "cant_tell": 0,
+        "called_safe": 557,
+        "suspicious": 5,
+        "scam": 0,
+        "flagged_rate": 0.0089,
+        "cant_tell_rate": 0.0,
+        "called_safe_rate": 0.9911
+      }
+    },
+    "ushaar_ai_written": {
+      "kind": "synthetic",
+      "scam": {
+        "n": 203,
+        "flagged": 202,
+        "cant_tell": 0,
+        "called_safe": 1,
+        "suspicious": 39,
+        "scam": 163,
+        "flagged_rate": 0.9951,
+        "cant_tell_rate": 0.0,
+        "called_safe_rate": 0.0049
+      },
+      "normal": {
+        "n": 360,
+        "flagged": 14,
+        "cant_tell": 0,
+        "called_safe": 346,
+        "suspicious": 13,
+        "scam": 1,
+        "flagged_rate": 0.0389,
+        "cant_tell_rate": 0.0,
+        "called_safe_rate": 0.9611
+      }
+    }
+  }
+}

@@ -69,6 +69,10 @@ def _registrable(host: str) -> tuple[str, str]:
     return reg, r.suffix or host.rsplit(".", 1)[-1]
 
 
+def has_real_tld(host: str) -> bool:
+    return bool(_EXTRACT(host.lower()).suffix)
+
+
 def analyze_url(value: str) -> dict:
     raw = value.strip()
     url = raw if re.match(r"^[a-z][a-z0-9+.\-]*://", raw, re.I) else "http://" + raw

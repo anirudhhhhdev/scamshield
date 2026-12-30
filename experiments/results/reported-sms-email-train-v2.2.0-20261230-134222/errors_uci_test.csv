@@ -1,0 +1,20 @@
+error_type,p_scam,threshold,source,category,text,top_tokens
+false_positive,0.8808,0.2747,uci_sms_spam,,"Sir, I need AXIS BANK account no and bank address.",'bank':+0.71 'account':+0.45 'address':+0.24 'ban':+0.23 'bank':+0.20 'axis bank':+0.19
+false_positive,0.6267,0.2747,uci_sms_spam,,Send me your id and password,'your':+0.31 'password':+0.24 ' pa':+0.13 'send me':+0.13 'rd ':+0.11 'ord':+0.11
+false_positive,0.5472,0.2747,uci_sms_spam,,"Please protect yourself from e-threats. SIB never asks for sensitive information like Passwords,ATM/SMS PIN thru email. Never share your password with anybody.",'pin':+0.32 'your':+0.21 'atm':+0.17 'password':+0.16 'from':+0.15 'email':+0.13
+false_positive,0.534,0.2747,uci_sms_spam,,Hi Harish's rent has been transfred to ur Acnt.,'hi':+0.70 'to':+0.37 'has':+0.19 'hari':+0.14 'been':+0.13 'nsf':+0.13
+false_positive,0.5192,0.2747,uci_sms_spam,,You didnt complete your gist oh.,'your':+0.45 'complete':+0.43 'complete your':+0.34 'you':+0.22 'you':+0.17 ' you':+0.16
+false_positive,0.5138,0.2747,uci_sms_spam,,If I was I wasn't paying attention,'attention':+0.40 'paying':+0.38 'wasn':+0.26 'pay':+0.12 ' pay':+0.11 ' pa':+0.09
+false_positive,0.5016,0.2747,uci_sms_spam,,WHORE YOU ARE UNBELIEVABLE.,'you are':+1.28 'you':+0.51 'you':+0.09 ' you':+0.09 ' yo':+0.09 'ore':+0.08
+false_positive,0.4335,0.2747,uci_sms_spam,,Thats cool. i liked your photos. You are very sexy!,'sexy':+0.37 'you are':+0.36 'your':+0.30 'photos':+0.22 'sex':+0.16 'you':+0.15
+false_positive,0.428,0.2747,uci_sms_spam,,That's cause your old. I live to be high.,'your':+0.41 'live':+0.36 'to':+0.35 'old':+0.22 'high':+0.20 ' liv':+0.10
+false_positive,0.3392,0.2747,uci_sms_spam,,"Hey chief, can you give me a bell when you get this. Need to talk to you about this royal visit on the 1st june. ",'to':+0.27 'hey':+0.22 '0st':+0.20 'you':+0.19 'visit':+0.16 'get':+0.11
+false_positive,0.3347,0.2747,uci_sms_spam,,Have you been practising your curtsey?,'your':+0.69 'you':+0.33 'been':+0.21 'you':+0.14 ' you':+0.14 ' yo':+0.13
+false_positive,0.3111,0.2747,uci_sms_spam,,Cheers for the message Zogtorius. Ive been staring at my phone for an age deciding whether to text or not.,'text':+0.41 'age':+0.27 'to':+0.20 'an':+0.18 'age ':+0.16 'ge ':+0.13
+false_positive,0.2976,0.2747,uci_sms_spam,,Dear i am not denying your words please,'your':+0.48 'dear':+0.21 'please':+0.15 'ord':+0.11 'your':+0.10 'your ':+0.09
+false_positive,0.2972,0.2747,uci_sms_spam,,"Hey babe, my friend had to cancel, still up for a visit ?",'hey':+0.32 'visit':+0.24 'to':+0.23 'friend':+0.18 'up for':+0.14 'cancel':+0.11
+false_positive,0.2936,0.2747,uci_sms_spam,,"Tyler (getting an 8th) has to leave not long after 9, can you get here in like an hour?",'here':+0.33 'an':+0.29 'to':+0.18 'get':+0.13 'you':+0.10 'ong':+0.10
+false_positive,0.2884,0.2747,uci_sms_spam,,"Hello, hello, hi lou sorry it took so long 2 reply- I left mobile at friends in Lancaster, just got it bak Neway im sorry I couldnt make ur bday 2 hun!",'hello':+0.64 'hi':+0.33 'reply':+0.28 'hello':+0.13 ' hell':+0.12 'ello':+0.11
+false_positive,0.2755,0.2747,uci_sms_spam,,Oh did you charge camera,'camera':+0.51 'charge':+0.27 'you':+0.20 'ge ':+0.14 'ame':+0.13 'came':+0.10
+false_negative,0.0502,0.2747,uci_sms_spam,,"Do you realize that in about 40 years, we'll have thousands of old ladies running around with tattoos?",'that':-0.27 'll':-0.15 'do':-0.12 'in':-0.12 'around':-0.11 'at ':-0.07
+false_negative,0.1718,0.2747,uci_sms_spam,,"Hi babe its Chloe, how r u? I was smashed on saturday night, it was great! How was your weekend? U been missing me? SP visionsms.com Text stop to stop 150p/text",'how':-0.28 'its':-0.25 'great':-0.21 'stop to':-0.20 ' i ':-0.15 'weekend':-0.14

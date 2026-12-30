@@ -27,7 +27,7 @@ class CheckIn(BaseModel):
 
 class LookupIn(BaseModel):
     value: str = Field(min_length=3, max_length=500)
-    kind: Literal["phone", "upi", "url", "upi_link"] | None = None
+    kind: Literal["phone", "upi", "url", "upi_link", "email"] | None = None
 
 
 class ReportIn(BaseModel):

@@ -12,10 +12,12 @@ import argparse
 import json
 from datetime import datetime, timezone
 
-from . import scamspam, synthetic, uci
+from . import indic_ai, scamspam, synthetic, uci, ushaar
+from .reported import ReportedEmail, ReportedSMS, letters_key
 from .schema import MANIFEST, PROCESSED_DIR, Record, counts, dedup_key, read_csv, sha256_file, write_csv
 
-DATASETS = {synthetic.NAME: synthetic, uci.NAME: uci, scamspam.NAME: scamspam}
+DATASETS = {synthetic.NAME: synthetic, uci.NAME: uci, ReportedSMS.NAME: ReportedSMS, ReportedEmail.NAME: ReportedEmail,
+            ushaar.NAME: ushaar, scamspam.NAME: scamspam, indic_ai.NAME: indic_ai}
 
 
 def _manifest() -> dict:
@@ -26,6 +28,8 @@ def build(name: str) -> list[Record]:
     mod = DATASETS[name]
     if name == scamspam.NAME:
         rows = mod.build(exclude={dedup_key(r["text"]) for r in load(uci.NAME)})
+    elif name in (ReportedSMS.NAME, ReportedEmail.NAME):
+        rows = mod.build(exclude={letters_key(r["text"]) for r in load(uci.NAME)})
     else:
         rows = mod.build()
     path = PROCESSED_DIR / f"{name}.csv"
