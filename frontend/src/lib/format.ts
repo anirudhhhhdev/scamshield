@@ -13,4 +13,4 @@ export function ago(iso: string): string {
   return `${Math.floor(s / 86400)} d ago`;
 }
 
-export const KIND_LABEL: Record<string, string> = { phone: "Phone", upi: "UPI ID", url: "Link", upi_link: "UPI link" };
+export const KIND_LABEL: Record<string, string> = { phone: "Phone", upi: "UPI ID", url: "Link", upi_link: "UPI link", email: "E-mail" };

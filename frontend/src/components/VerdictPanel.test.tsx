@@ -9,7 +9,7 @@ const renderPanel = (a = analysis()) => render(<MemoryRouter><VerdictPanel a={a}
 describe("VerdictPanel", () => {
   it("shows a decided verdict with score, calibrated probability and confidence", () => {
     renderPanel();
-    expect(screen.getByTestId("verdict")).toHaveTextContent("Scam");
+    expect(screen.getByTestId("verdict")).toHaveTextContent("Potential scam");
     expect(screen.getByTestId("score")).toHaveTextContent("88");
     expect(screen.getByTestId("confidence")).toHaveTextContent("high");
     expect(screen.getByText(/91\.0%/)).toBeInTheDocument();
@@ -32,7 +32,7 @@ describe("VerdictPanel", () => {
       confidence_level: "low",
       abstain_reasons: [{ id: "too_short", text: "The message is too short to judge from its wording." }],
     }));
-    expect(screen.getByTestId("verdict")).toHaveTextContent("We can't tell. Treat it with caution");
+    expect(screen.getByTestId("verdict")).toHaveTextContent("Uncertain. Treat it with caution");
     // B13: never hint that an undecided message "would be Safe"
     expect(screen.queryByText(/would be/i)).not.toBeInTheDocument();
     expect(screen.queryByTestId("leaning")).not.toBeInTheDocument();
@@ -56,6 +56,8 @@ describe("VerdictPanel", () => {
   it("shows the simple view first: reason, three actions and a share button; details are collapsed", () => {
     renderPanel();
     expect(screen.getByTestId("reason")).toHaveTextContent("Creates urgency.");
+    expect(screen.getByTestId("why")).toHaveTextContent(/warning signs, not proof/i);
+    expect(screen.getByTestId("disclaimer")).toHaveTextContent(/cannot guarantee that a message is safe/i);
     const actions = screen.getByRole("list", { name: /what to do now/i });
     expect(within(actions).getAllByRole("listitem")).toHaveLength(3);
     expect(within(actions).getByText("1930")).toHaveAttribute("href", "tel:1930");
@@ -65,6 +67,8 @@ describe("VerdictPanel", () => {
 
   it("a Safe verdict shows a tip, not the scam actions or the share button", () => {
     renderPanel(analysis({ verdict: "Safe", score: 3, flags: [], advice: ["Looks like a routine alert."] }));
+    expect(screen.getByTestId("verdict")).toHaveTextContent("Likely legitimate"); // never a flat "Safe"
+    expect(screen.getByTestId("disclaimer")).toBeInTheDocument();
     expect(screen.queryByRole("list", { name: /what to do now/i })).not.toBeInTheDocument();
     expect(screen.queryByTestId("share-warning")).not.toBeInTheDocument();
     expect(screen.getByText(/routine alert/, { selector: "p.tip" })).toBeInTheDocument();

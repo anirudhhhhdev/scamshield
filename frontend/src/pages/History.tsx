@@ -10,6 +10,7 @@ import { Confidence, FlagList } from "../components/VerdictPanel";
 import ConfirmButton from "../components/ConfirmButton";
 import { SkeletonRows } from "../components/Skeleton";
 import { useToast } from "../lib/toast";
+import { VERDICT_LABEL } from "../lib/verdict";
 
 type Page = { items: CheckItem[]; next_cursor: string | null; total: number };
 
@@ -97,7 +98,7 @@ export default function History() {
           <span>Verdict</span>
           <div className="seg" role="group" aria-label="Filter by verdict">
             {(["", "Scam", "Suspicious", "Safe"] as const).map((v) => (
-              <button key={v || "all"} aria-pressed={verdict === v} onClick={() => setVerdict(v)}>{v || "All"}</button>
+              <button key={v || "all"} aria-pressed={verdict === v} onClick={() => setVerdict(v)}>{v ? VERDICT_LABEL[v] : "All"}</button>
             ))}
           </div>
         </div>
@@ -137,8 +138,8 @@ export default function History() {
                       </td>
                       <td>
                         {c.status === "insufficient_confidence"
-                          ? <span className="tag Unsure" title={`Score band: ${c.verdict}`}>Unsure</span>
-                          : <span className={`tag ${c.verdict}`}>{c.verdict}</span>}
+                          ? <span className="tag Unsure" title="Not decided">Uncertain</span>
+                          : <span className={`tag ${c.verdict}`}>{VERDICT_LABEL[c.verdict]}</span>}
                         {c.demo && <div className="muted small">demo</div>}
                       </td>
                       <td className="n">{c.score}</td>

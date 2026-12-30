@@ -6,6 +6,7 @@ import { useToast } from "../lib/toast";
 import type { Analysis, CheckItem, ModelInfo } from "../lib/types";
 import Highlight, { HighlightLegend } from "./Highlight";
 import VerdictPanel from "./VerdictPanel";
+import { VERDICT_LABEL } from "../lib/verdict";
 import { DEBOUNCE_MS, MIN_LIVE_CHARS, SAMPLES } from "../lib/samples";
 
 type Props = { guest?: boolean; initialText?: string; autoFocus?: boolean };
@@ -68,7 +69,7 @@ export default function Analyzer({ guest = false, initialText = "", autoFocus = 
     setSaving(true);
     try {
       const item = await api<CheckItem>("/api/checks", { method: "POST", json: { text, sender: sender || null } });
-      const label = item.status === "insufficient_confidence" ? "Not decided" : item.verdict;
+      const label = item.status === "insufficient_confidence" ? "Not decided" : VERDICT_LABEL[item.verdict];
       toast(`Saved (${label}, score ${item.score}). Numbers like OTPs were masked.`, { action: <Link to="/app/history">View history</Link> });
       if (item.result) setResult({ key, text, a: item.result });
     } catch (err) {
@@ -99,7 +100,7 @@ export default function Analyzer({ guest = false, initialText = "", autoFocus = 
                 data-testid="message-input"
                 value={text}
                 maxLength={2000}
-                placeholder="Paste the SMS or WhatsApp message here"
+                placeholder="Paste the SMS, WhatsApp message or e-mail here"
                 onChange={(e) => setText(e.target.value)}
                 autoFocus={autoFocus}
               />
@@ -160,24 +161,26 @@ export default function Analyzer({ guest = false, initialText = "", autoFocus = 
             </p>
             {ops ? (
               <p className="small" style={{ marginTop: 12 }} data-testid="cutoffs">
-                Each message gets a 0–100 risk score. Under {ops.suspicious_score} is <b style={{ color: "var(--safe)" }}>Safe</b>
-                {ops.scam_score > ops.suspicious_score + 1
-                  ? <>, {ops.suspicious_score}–{ops.scam_score - 1} <b style={{ color: "var(--sus)" }}>Suspicious</b>, </>
-                  : <>, {ops.suspicious_score} <b style={{ color: "var(--sus)" }}>Suspicious</b>, </>}
-                {ops.scam_score} and above <b style={{ color: "var(--scam)" }}>Scam</b>. These cut-offs were chosen on validation
+                Each message gets a 0–100 risk score. Under {ops.uncertain_score ?? ops.suspicious_score} is{" "}
+                <b style={{ color: "var(--safe)" }}>{VERDICT_LABEL.Safe.toLowerCase()}</b>
+                {ops.uncertain_score !== undefined && ops.uncertain_score < ops.suspicious_score &&
+                  <>, {ops.uncertain_score}–{ops.suspicious_score - 1} <b>uncertain</b></>}
+                , {ops.suspicious_score}{ops.scam_score > ops.suspicious_score + 1 && <>–{ops.scam_score - 1}</>}{" "}
+                <b style={{ color: "var(--sus)" }}>{VERDICT_LABEL.Suspicious.toLowerCase()}</b>, {ops.scam_score} and
+                above <b style={{ color: "var(--scam)" }}>{VERDICT_LABEL.Scam.toLowerCase()}</b>. These cut-offs were chosen on validation
                 data (model v{model?.card?.model_version}, <Link to={guest ? "/model" : "/app/model"}>details</Link>).
               </p>
             ) : model && !model.available ? (
               <p className="error" style={{ marginTop: 12 }}>The model is not available right now, so messages cannot be checked. UPI and link checks still work.</p>
             ) : null}
             <p className="small" style={{ marginTop: 12 }} data-testid="safety-floor">
-              <b>Safety floor:</b> a message is never shown as Safe if it asks for an OTP, PIN or password, asks you
+              <b>Safety floor:</b> a message is never shown as likely legitimate if it asks for an OTP, PIN or password, asks you
               to approve a UPI collect request or install an app, threatens to leak photos, or announces a prize,
-              even when its score is low. It is shown as at least Suspicious.
+              even when its score is low. It is shown as at least “{VERDICT_LABEL.Suspicious}”.
             </p>
             {ops?.uncertain_band && (
               <p className="small muted" style={{ marginTop: 12 }}>
-                If the model is unsure and no rule backs either way, you'll see "We can't tell", not a guess.
+                When the signs are mixed you'll see “Uncertain”, not a guess.
               </p>
             )}
             <p className="small muted" style={{ marginTop: 12 }}>

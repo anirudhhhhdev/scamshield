@@ -42,6 +42,6 @@ describe("Analyzer (B12, B1)", () => {
   it("guests get no Save button; the placeholder explains the safety floor", () => {
     setup(true);
     expect(screen.queryByTestId("save-check")).not.toBeInTheDocument();
-    expect(screen.getByTestId("safety-floor")).toHaveTextContent(/never shown as Safe/);
+    expect(screen.getByTestId("safety-floor")).toHaveTextContent(/never shown as likely legitimate/);
   });
 });

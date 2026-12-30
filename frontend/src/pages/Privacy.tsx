@@ -18,7 +18,7 @@ export default function Privacy() {
           <li><b>Account:</b> your name, e-mail, a bcrypt hash of your password (never the password itself) and the date you signed up.</li>
           <li><b>Saved checks</b>, only when you press “Save to history”. Before saving, OTPs and codes near words like
             “OTP/PIN/password”, card and account fragments (like XX1234) and long numbers are replaced with •.
-            Phone numbers, UPI IDs and links are kept, because you may want to look them up or report them.
+            Phone numbers, e-mail addresses, UPI IDs and links are kept, because you may want to look them up or report them.
             <b> Saved checks are deleted automatically after 90 days.</b></li>
           <li><b>Reports</b> you file: the number, UPI ID or link, a category and an optional note. Other users only see
             links and UPI IDs, with a count (“reported by N users, unverified”). Notes are never shown to others, and phone numbers are shown masked.</li>

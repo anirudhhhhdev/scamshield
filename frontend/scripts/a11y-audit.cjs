@@ -28,7 +28,8 @@ async function audit(page, url, prep) {
 const SCAM = "Dear customer your SBI account will be blocked today. Update KYC at http://sbi-kyc.xyz and share OTP";
 
 async function run(browser, name, viewport) {
-  const p = await browser.newPage({ viewport });
+  // bypassCSP: the audit injects axe-core, which the site's own Content-Security-Policy would block
+  const p = await browser.newPage({ viewport, bypassCSP: true });
   const lines = [];
   let total = 0;
   const report = async (url, label = url, prep) => {

@@ -6,6 +6,7 @@ import { CATEGORY_LABELS, SAFE_CATEGORIES } from "../lib/types";
 import type { ModelInfo } from "../lib/types";
 import { SkeletonBlock } from "../components/Skeleton";
 import { KIND_LABEL, fmtDay, pct } from "../lib/format";
+import { VERDICT_LABEL } from "../lib/verdict";
 
 type Day = { date: string; Safe: number; Suspicious: number; Scam: number };
 type InsightsData = {
@@ -66,7 +67,7 @@ export default function Insights() {
       <div className="stats" data-testid="stats">
         <div className="stat"><div className="label">Checks</div><div className="value">{t.checks}</div><div className="sub">last {data.days} days</div></div>
         <div className="stat"><div className="label">Flagged</div><div className="value">{pct(t.flagged_share)}</div><div className="sub">{t.flagged} suspicious or scam</div></div>
-        <div className="stat"><div className="label">Scams caught</div><div className="value" style={{ color: "var(--scam)" }}>{t.scam}</div><div className="sub">verdict Scam</div></div>
+        <div className="stat"><div className="label">Scams caught</div><div className="value" style={{ color: "var(--scam)" }}>{t.scam}</div><div className="sub">potential scams</div></div>
         <div className="stat"><div className="label">Unsure</div><div className="value">{t.abstained ?? 0}</div><div className="sub">insufficient confidence · avg score {t.avg_score ?? "—"}</div></div>
         <div className="stat"><div className="label">Your reports</div><div className="value">{t.my_reports}</div><div className="sub">identifiers flagged</div></div>
       </div>
@@ -75,7 +76,7 @@ export default function Insights() {
         <div className="panel-h">
           <h2>Checks per day</h2>
           <div className="right chart-legend" aria-label="Legend">
-            {(["Scam", "Suspicious", "Safe"] as const).map((k) => <span key={k}><i style={{ background: COLORS[k] }} />{k}</span>)}
+            {(["Scam", "Suspicious", "Safe"] as const).map((k) => <span key={k}><i style={{ background: COLORS[k] }} />{VERDICT_LABEL[k]}</span>)}
           </div>
         </div>
         <div className="panel-b" style={{ height: 250 }}>
@@ -87,9 +88,9 @@ export default function Insights() {
                        tickLine={false} axisLine={{ stroke: "#b9b5a8" }} interval="preserveStartEnd" minTickGap={24} />
                 <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: "#66686e", fontFamily: "IBM Plex Mono" }} tickLine={false} axisLine={false} />
                 <Tooltip content={<DayTip />} cursor={{ fill: "rgba(23,24,27,.05)" }} />
-                <Bar dataKey="Safe" stackId="v" fill={COLORS.Safe} stroke="#fbfaf7" strokeWidth={1} isAnimationActive={false} />
-                <Bar dataKey="Suspicious" stackId="v" fill={COLORS.Suspicious} stroke="#fbfaf7" strokeWidth={1} isAnimationActive={false} />
-                <Bar dataKey="Scam" stackId="v" fill={COLORS.Scam} stroke="#fbfaf7" strokeWidth={1} radius={[2, 2, 0, 0]} isAnimationActive={false} />
+                <Bar dataKey="Safe" name={VERDICT_LABEL.Safe} stackId="v" fill={COLORS.Safe} stroke="#fbfaf7" strokeWidth={1} isAnimationActive={false} />
+                <Bar dataKey="Suspicious" name={VERDICT_LABEL.Suspicious} stackId="v" fill={COLORS.Suspicious} stroke="#fbfaf7" strokeWidth={1} isAnimationActive={false} />
+                <Bar dataKey="Scam" name={VERDICT_LABEL.Scam} stackId="v" fill={COLORS.Scam} stroke="#fbfaf7" strokeWidth={1} radius={[2, 2, 0, 0]} isAnimationActive={false} />
               </BarChart>
             </ResponsiveContainer>
           )}

@@ -14,6 +14,7 @@ const EXAMPLES = [
   "http://hdfcbamk.com/login",
   "bit.ly/3kycupd",
   "https://www.onlinesbi.sbi",
+  "sbi.support@gmail.com",
 ];
 const HANDLES = ["okaxis", "oksbi", "okhdfcbank", "okicici", "ybl", "ibl", "axl", "paytm", "upi", "apl"];
 const RISK_WORD = { high: "High risk", medium: "Be careful", low: "No issues found" } as const;
@@ -43,7 +44,7 @@ export default function Links() {
     <>
       <div className="page-head">
         <h1>UPI IDs &amp; links</h1>
-        <p>Check a UPI ID, a <span className="mono">upi://</span> payment link, a web link or a phone number.</p>
+        <p>Check a UPI ID, a <span className="mono">upi://</span> payment link, a web link, an e-mail address or a phone number.</p>
       </div>
       <div className="lookup-grid">
         <div>
@@ -51,7 +52,7 @@ export default function Links() {
             <div className="panel-b">
               <div className="row">
                 <label className="field grow">
-                  <span>UPI ID, link or number</span>
+                  <span>UPI ID, link, e-mail or number</span>
                   <input className="input mono" data-testid="lookup-input" value={value} maxLength={500}
                          placeholder="name@okaxis · https://… · upi://pay?pa=… · 98xxxxxxxx"
                          onChange={(e) => setValue(e.target.value)} />
@@ -108,6 +109,7 @@ export default function Links() {
                     <dt>Handle</dt><dd>@{res.handle}</dd>
                     <dt>Provider</dt><dd>{res.psp ?? "unknown"}</dd>
                   </>}
+                  {res.kind === "email" && <><dt>Domain</dt><dd>{res.domain ?? "—"}</dd></>}
                   {res.kind === "url" && <>
                     <dt>Host</dt><dd>{res.host ?? "—"}</dd>
                     <dt>Domain</dt><dd>{res.registrable_domain ?? "—"}</dd>
@@ -124,13 +126,13 @@ export default function Links() {
                     <dt>Amount</dt><dd>{res.params.amount ? `${res.params.amount} ${res.params.currency ?? ""}` : "not fixed"}</dd>
                     <dt>Note</dt><dd>{res.params.note ?? "—"}</dd>
                   </>}
-                  <dt>Community</dt>
+                  {target && <><dt>Community</dt>
                   <dd data-testid="lookup-reports">
                     {res.reports.count
                       ? <>{res.reports.count} report{res.reports.count > 1 ? "s" : ""} · {res.reports.categories.map((c) => CATEGORY_LABELS[c.category] ?? c.category).join(", ")}
                           {res.reports.last_reported && <span className="muted"> · last {fmtDateTime(res.reports.last_reported)}</span>}</>
                       : "no reports yet"}
-                  </dd>
+                  </dd></>}
                 </dl>
               </div>
             </div>
