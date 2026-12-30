@@ -16,7 +16,7 @@ An older audit of the first version is in [docs/AUDIT.md](docs/AUDIT.md).
 | Prediction API | COMPLETED | None blocking. Limits, validation and errors existed | Keep | Kept, plus thresholds for the "uncertain" zone |
 | Explainability | PARTIALLY COMPLETED | Correct, but hard to find on the page | Show the reasons and words next to the verdict, and say they are not proof | Done |
 | Testing | PARTIALLY COMPLETED | No whole-system score on real scams, no cross-validation or error ranges for the shipped model | Add both, plus phone-size and header tests | Done, see [TESTING_REPORT.md](TESTING_REPORT.md) |
-| Deployment | COMPLETED | None blocking. Free hosting sleeps when idle | Verify again after the new model | See [SCAMSHIELD_PROGRESS.md](SCAMSHIELD_PROGRESS.md) |
+| Deployment | COMPLETED | None blocking. Free hosting sleeps when idle | Verify again after the new model | Done, checked live |
 | Documentation | PARTIALLY COMPLETED | No architecture diagrams, technical reference, testing report or audit table; some numbers were out of date | Write them | Done |
 
 ## Questions the audit had to answer

@@ -81,4 +81,18 @@ The three accepted failures are the price of catching far more real scams. Lower
 
 ## 6. Live site
 
-To be filled in after the release.
+Checked on 30 December 2026 after the release (commit `b136aad`), on https://scamshield-anirudh-ed2c.vercel.app and its API.
+
+| Test | Expected | Actual | Result |
+|---|---|---|---|
+| Deployments | Site and API run the merged commit | Both do | PASS |
+| Model version | 2.3.0 | 2.3.0 | PASS |
+| Five made-up scams: KYC SMS, WhatsApp job, UPI collect, phishing e-mail, digital arrest | Flagged | All "Potential scam" | PASS |
+| Bank OTP alert, personal message, shop offer | Not flagged | All "Likely legitimate" | PASS |
+| Empty, too long, 100 KB | 422, 422, 413 | Same | PASS |
+| Look-alike e-mail, UPI ID and link; official bank site | Medium or high risk; low | medium, high, high; low | PASS |
+| Demo login, account, history, insights, reports | 200 | 200 | PASS |
+| Security headers on site and API | Present | Present | PASS |
+| Landing page check in a real browser, also at 375 px | Result, reasons, disclaimer, no sideways scrolling | Same | PASS |
+| Browser tests on `main` in GitHub Actions | Pass | Pass | PASS |
+| Model page in an automated browser | Opens | Blocked by Vercel's bot check (`challenge`) | **NOT VERIFIED LIVE**; the page and its data answer 200, and the page passes the browser tests on `main` |
