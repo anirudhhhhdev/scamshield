@@ -95,4 +95,5 @@ Checked on 30 December 2026 after the release (commit `b136aad`), on https://sca
 | Security headers on site and API | Present | Present | PASS |
 | Landing page check in a real browser, also at 375 px | Result, reasons, disclaimer, no sideways scrolling | Same | PASS |
 | Browser tests on `main` in GitHub Actions | Pass | Pass | PASS |
-| Model page in an automated browser | Opens | Blocked by Vercel's bot check (`challenge`) | **NOT VERIFIED LIVE**; the page and its data answer 200, and the page passes the browser tests on `main` |
+| Model page | Opens | Opens in a normal browser (checked by the owner on 31 December 2026). Automated browsers are stopped by Vercel's bot check | PASS (manual) |
+| Sign in, save a check, find it in history, delete it, insights, reports (31 December 2026, through the website address) | All work | All work | PASS |
