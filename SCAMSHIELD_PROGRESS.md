@@ -24,7 +24,7 @@ train), `backend/models/scamshield-2.3.0.*`, `backend/tests`, `frontend/src` (La
 
 ## Tests
 
-280 backend, 55 website and 8 browser tests pass. Details, including four accepted failures: [TESTING_REPORT.md](TESTING_REPORT.md).
+281 backend, 55 website and 8 browser tests pass. Details, including four accepted failures: [TESTING_REPORT.md](TESTING_REPORT.md).
 
 ## Known problems
 

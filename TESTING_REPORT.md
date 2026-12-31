@@ -7,7 +7,7 @@ Run on 30 December 2026 for model 2.3.0; suites repeated on 31 December with the
 
 | Suite | Command | Result |
 |---|---|---|
-| Backend tests | `cd backend && python -m pytest -q` | PASS, 280 tests |
+| Backend tests | `cd backend && python -m pytest -q` | PASS, 281 tests |
 | Backend style | `cd backend && ruff check .` | PASS |
 | Website tests | `cd frontend && npm test` | PASS, 55 tests |
 | Website types, style, build | `npx tsc -b`, `npx oxlint --deny-warnings`, `npm run build` | PASS |
@@ -85,6 +85,7 @@ The four accepted failures are the price of catching far more real scams. Loweri
 | A flagged message could be described as "similar to personal messages" | The type is only shown when it fits the result; test added |
 
 | A genuine Hindi "do not share your OTP" was called a scam | "Do not" is now understood in all eleven languages; test added |
+| A message of 2,000 digits with one Indian letter took 6 seconds to check | Slow pattern rewritten, well under a second now; test added |
 | The text reader lost digits in Hindi pictures | English letters and digits are read together with the chosen language |
 
 **Not tested:** real phone screenshots, word lists by native speakers, real reset e-mails and real Google Safe Browsing answers (no keys), iPhones and Safari, heavy traffic, screen readers by hand.

@@ -317,7 +317,7 @@ DETAILS = _rx(  # what identity thieves collect
 DAILY = (r"(?:«daily»|per day|«रोज»|रोजाना|प्रतिदिन|दररोज|প্রতিদিন|দৈনিক|రోజుకు|ప్రతిరోజూ|ప్రతి రోజు|தினமும்|தினசரி|நாளொன்றுக்கு|"
          r"ಪ್ರತಿದಿನ|ದಿನಕ್ಕೆ|ദിവസവും|പ്രതിദിനം|ദിവസേന|દરરોજ|રોજના|પ્રતિ દિવસ|ਰੋਜ਼ਾਨਾ|ਪ੍ਰਤੀ ਦਿਨ|ਹਰ ਰੋਜ਼|ପ୍ରତିଦିନ|ଦୈନିକ|روزانہ)")
 _D = fold(DAILY)[0].replace("«", f"(?<!{_LETTER})").replace("»", f"(?!{_LETTER})")
-DAILY_MONEY = re.compile(rf"{_D}[^.!?\n]{{0,25}}\d[\d,]{{2,}}|\d[\d,]{{2,}}[^.!?\n]{{0,25}}{_D}", re.I)
+DAILY_MONEY = re.compile(rf"{_D}[^.!?\n]{{0,25}}\d[\d,]{{2,}}|(?<!\d)\d[\d,]{{2,14}}[^.!?\n]{{0,25}}{_D}", re.I)
 AMOUNT = re.compile(r"\d[\d,]{3,}")
 
 SENTENCE = re.compile(r"(?:[^!?\n।॥۔.]|\.(?!\s|$))+")
@@ -349,8 +349,10 @@ def language_of(text: str) -> str | None:
 def _asks_for(what: re.Pattern, sentence: str) -> list[tuple[int, int]]:
     """`what` and "tell / send" in one sentence, unless that part of the sentence says "do not"."""
     out = []
-    for s in what.finditer(sentence):
-        asks = [a for a in ASK.finditer(sentence) if -90 <= a.start() - s.end() <= 90]
+    found = list(what.finditer(sentence))
+    all_asks = list(ASK.finditer(sentence)) if found else []
+    for s in found[:20]:  # nobody writes more; without the limit a message of 400 such words is slow
+        asks = [a for a in all_asks if -90 <= a.start() - s.end() <= 90]
         if not asks:
             continue
         a = min(asks, key=lambda m: abs(m.start() - s.end()))

@@ -107,3 +107,12 @@ def test_points_shown_add_up_to_the_score():
     for f in r["flags"]:
         rest *= 1 - (f["weight"] if f["hit"] else 0)
     assert round(100 * (1 - rest)) == r["score"]
+
+
+def test_very_long_messages_are_quick():
+    """2,000 digits once took 6 seconds, which would let one visitor slow the server down for everybody."""
+    import time
+    for text in ("1" * 1999 + "అ", "1," * 900 + "అ" * 200, "రోజు 1" * 330, "रु " * 660, "లక్షల " * 330, "ਵੇਰਵੇ" * 400):
+        start = time.perf_counter()
+        check(text[:2000])
+        assert time.perf_counter() - start < 1
