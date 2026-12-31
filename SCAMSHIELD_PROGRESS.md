@@ -50,4 +50,4 @@ Live checks: section 6 of [TESTING_REPORT.md](TESTING_REPORT.md).
 - [x] Automated tests run, bugs fixed
 - [x] README, technical documents and deployment settings complete
 - [x] Only free services used
-- [x] Final project tested live, except the Model page in an automated browser (blocked by Vercel's bot check)
+- [x] Final project tested live (the Model page by hand, because Vercel's bot check stops automated browsers)
