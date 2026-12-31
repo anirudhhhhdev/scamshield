@@ -3,8 +3,8 @@
 Read this file and [PROJECT_AUDIT.md](PROJECT_AUDIT.md) at the start of each session, then check `git status`, open pull requests and the
 live site before going on.
 
-- **Current stage:** finished; model 2.3.0 is live
-- **Last update:** 30 December 2026
+- **Current stage:** finished; model 2.3.0 is live, with screenshot check, Indian languages and help page
+- **Last update:** 31 December 2026
 
 ## Completed
 
@@ -14,6 +14,7 @@ live site before going on.
 4. Clearer results with reasons and a disclaimer; key features and safety advice on the landing page; model page with whole-system results
 5. Tests, cross-validation, data audit, accessibility audit, container test
 6. README and all documents
+7. Screenshot check, word lists for eleven Indian languages, help page with a complaint text (31 December)
 
 ## Files changed
 
@@ -23,11 +24,13 @@ train), `backend/models/scamshield-2.3.0.*`, `backend/tests`, `frontend/src` (La
 
 ## Tests
 
-252 backend, 42 website and 5 browser tests pass. Details, including three accepted failures: [TESTING_REPORT.md](TESTING_REPORT.md).
+280 backend, 55 website and 8 browser tests pass. Details, including four accepted failures: [TESTING_REPORT.md](TESTING_REPORT.md).
 
 ## Known problems
 
 - More false alarms on some normal messages than before; genuine Indian messages are needed to fix this.
+- The word lists for Indian languages miss scams that use other words, and no native speaker has checked them.
+- The screenshot reader misreads small or blurred pictures, mostly links.
 - The API sleeps when idle, because the hosting is free.
 
 ## Deployment status

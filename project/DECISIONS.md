@@ -11,4 +11,8 @@
 | These files link to `docs/` instead of copying it | One source for each fact |
 | Train on public scam reports although some original licences could not be confirmed | The publisher declares CC BY 4.0; sources are credited, the data is not in the repository, and it can be removed |
 | Accept more false alarms for far fewer missed scams (2.3.0) | A missed scam costs money; limits were set on validation data |
+| Screenshots are read in the browser with Tesseract | Free, private, and no load on the 512 MB server |
+| Word lists, not a model, for Indian scripts | No labelled real messages with a clear licence in most of these languages; a multilingual model does not fit in 512 MB |
+| A message in an Indian script is never "likely legitimate" | The word lists miss too much to promise that |
+| The complaint text on the help page is neither sent nor stored | It contains bank details |
 | Logistic regression stays | Random Forest and Gradient Boosting were worse on validation data |

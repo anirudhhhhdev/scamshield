@@ -107,10 +107,23 @@ messages, low. "Flagged" means potential scam or needs verification.
 | Real normal e-mails (251) | 7.2% | 0.8% (0.2 to 2.9) | 63.3% → 97.6% |
 | Real UK/Singapore spam SMS (96) | 90.6% | 90.6% (83.1 to 95.0) | 2.1% → 5.2%, **worse** |
 | Real UK/Singapore normal SMS (678) | 0.1% | 0.3% (0.1 to 1.1) | 97.5% → 97.2% |
-| Synthetic Indian scams, other author (797) | 76.5% | 82.3% (79.5 to 84.8) | 9.8% → 6.0% |
-| Synthetic Indian normal, other author (783) | 10.6% | 16.6% (14.2 to 19.4), **worse** | 51.3% → 65.9% |
+| Synthetic Indian scams, other author (797) | 76.5% | 86.8% (84.3 to 89.0) | 9.8% → 5.9% |
+| Synthetic Indian normal, other author (783) | 10.6% | 16.9% (14.4 to 19.6), **worse** | 51.3% → 65.9% |
 
-Sources: [old](experiments/results/system-test-v2.1.0-20261230-135356/summary.md) · [new](experiments/results/system-test-v2.3.0-20261230-135356/summary.md).
+Sources: [old](experiments/results/system-test-v2.1.0-20261230-135356/summary.md) · [new](experiments/results/system-test-v2.3.0-20261231-214857/summary.md).
+
+**Messages in Indian scripts** use word lists instead of the model. Test messages, none of them a real Indian message:
+
+| Test messages | Scams flagged, before → now | Normal messages flagged, before → now |
+|---|---|---|
+| Hindi, written by AI (86 / 72) | 31.4% → **73.3%** | 1.4% → 4.2%, **worse** |
+| Bengali SMS from Bangladesh, real and written (179 / 206) | 11.7% → **53.6%** | 0% → 2.4%, **worse** |
+| Nine other languages, machine-translated (450 / 450) | 22.7% → **64.4%** | 0% → 5.1%, **worse** |
+
+The rest get "Uncertain"; none is called likely legitimate. Runs: [before](experiments/results/indic-test-before-20261231-215641/summary.md) · [now](experiments/results/indic-test-after-20261231-215645/summary.md).
+
+**Screenshot reader:** about 98% of the characters were right on 144 made-up screenshots in 12 languages, and 141 of them got the same answer as the
+typed text ([run](experiments/results/ocr-synthetic-20261231-214107/summary.md)). Real screenshots will read worse.
 
 ![ROC and precision-recall curves on real reported SMS](docs/screenshots/roc-pr-reported-sms.png)
 

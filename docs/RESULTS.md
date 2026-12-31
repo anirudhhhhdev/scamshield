@@ -2,6 +2,37 @@
 
 Every number here comes from a script run whose output is saved in `experiments/results/`; the folder is linked next to each table. **Synthetic** data (generated from templates) and **hand-written** test messages are labelled as such. Some of the reported scam SMS name Indian banks, but genuine Indian bank, courier and shop messages are missing from public data.
 
+## Indian scripts and screenshots (31 Dec 2026)
+
+**Why:** a Telugu scam got "Uncertain", because the model only knows English and Hinglish. **What changed:** hand-made word lists
+(`app/services/indic.py`) look for scam signs in eleven languages; the model is not used for these messages.
+
+| Messages | Kind | Flagged before | Flagged now (95% range) | Called likely legitimate, before → now |
+|---|---|---|---|---|
+| Hindi scam (86) | synthetic | 31.4% | **73.3%** (63.0 to 81.5) | 1 → 0 |
+| Hindi normal (72) | synthetic | 1.4% | 4.2% (1.4 to 11.6), worse | 0 → 0 |
+| Bengali scam (179) | real and written, Bangladesh | 11.7% | **53.6%** (46.3 to 60.8) | 6 → 0 |
+| Bengali normal (206) | same | 0% | 2.4% (1.0 to 5.6), worse | 0 → 0 |
+| Bengali adverts (96) | same | 20.8% | 0% (0 to 3.9) | 2 → 0 |
+| Nine languages, scam (450) | synthetic, machine-translated | 22.7% | **64.4%** (59.9 to 68.7) | 11 → 0 |
+| Nine languages, normal (450) | same | 0% | 5.1% (3.4 to 7.5), worse | 1 → 0 |
+
+Runs: [before](../experiments/results/indic-test-before-20261231-215641/summary.md), [now](../experiments/results/indic-test-after-20261231-215645/summary.md), with each language on its own. How to read this:
+
+- **The practice numbers were much better**, as expected: 88.2% of the translated scams and 60.3% of the Bengali scams that the lists were written with
+  ([practice, before](../experiments/results/indic-practice-before-20261231-213045/summary.md), [now](../experiments/results/indic-practice-after-20261231-215044/summary.md)).
+- The word lists were finished before the translated test messages were made, and were not changed afterwards.
+- **Hindi is not a fully blind test.** Its result was seen once while the lists were being written, and one of its messages, a genuine "do not share your OTP",
+  showed a bug that was then fixed.
+- The 450 + 450 translated messages are the same 100 English messages in nine languages, so the real uncertainty is larger than the range shows.
+- No native speaker has checked the lists or the translations.
+
+The larger set that contains the Hindi messages (`indic_ai_written`, 1,580 messages) went from 82.3% to 86.8% of scams flagged and from 16.6% to 16.9% of
+normal messages flagged. The other test sets gave exactly the same results as before ([run](../experiments/results/system-test-v2.3.0-20261231-214857/summary.md)).
+
+**Screenshot reader**, on 144 made-up screenshots in 12 languages: 97.3% (light), 97.7% (dark) and 98.1% (small, compressed) of the characters were right; the
+worst were Urdu (89 to 93%) and Odia (93 to 96%). 141 of 144 got the same answer as the typed text ([run](../experiments/results/ocr-synthetic-20261231-214107/summary.md)).
+
 ## v2.1.0 → v2.3.0 (real reported scams, 30 Dec 2026)
 
 **Why:** scored on real scam SMS reported by the public, v2.1.0 flagged only 35% of them. It had been trained on templates and 2011 SMS.

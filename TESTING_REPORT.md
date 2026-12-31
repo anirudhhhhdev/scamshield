@@ -1,18 +1,18 @@
 # Testing report
 
-Run on 30 December 2026 for model 2.3.0. Only tests that were really run are listed. Live-site checks after the release are in
+Run on 30 December 2026 for model 2.3.0; suites repeated on 31 December with the three new features. Only tests that were really run are listed. Live-site checks after the release are in
 [section 6](#6-live-site).
 
 ## 1. Automated suites
 
 | Suite | Command | Result |
 |---|---|---|
-| Backend tests | `cd backend && python -m pytest -q` | PASS, 252 tests |
+| Backend tests | `cd backend && python -m pytest -q` | PASS, 280 tests |
 | Backend style | `cd backend && ruff check .` | PASS |
-| Website tests | `cd frontend && npm test` | PASS, 42 tests |
+| Website tests | `cd frontend && npm test` | PASS, 55 tests |
 | Website types, style, build | `npx tsc -b`, `npx oxlint --deny-warnings`, `npm run build` | PASS |
-| Browser tests (real API, database and Chromium) | `bash e2e/run_e2e.sh` | PASS, 5 tests |
-| Accessibility (axe-core, WCAG 2.1 A and AA) | `node frontend/scripts/a11y-audit.cjs` | PASS, 28 page views at desktop and phone size, 0 problems |
+| Browser tests (real API, database and Chromium) | `bash e2e/run_e2e.sh` | PASS, 8 tests |
+| Accessibility (axe-core, WCAG 2.1 A and AA) | `node frontend/scripts/a11y-audit.cjs` | PASS, 30 page views at desktop and phone size, 0 problems |
 | Vulnerable packages | `npm audit`, `pip-audit` | PASS, none known |
 | Production image | `docker build backend` | PASS (in a sandbox copy with an extra certificate for the proxy) |
 | Secrets in the repository | pattern search over all files | PASS, only placeholders |
@@ -32,10 +32,13 @@ Run on 30 December 2026 for model 2.3.0. Only tests that were really run are lis
 | Real scam SMS flagged | More than the old 35.2% | 85.7% | PASS |
 | Real normal SMS flagged | No more than the old 3 of 92 | 8 of 92 | **FAIL**, accepted and documented |
 | UCI classifier F1 | No worse than 0.979 | 0.924 | **FAIL**, accepted and documented |
-| Genuine-looking Indian messages (synthetic) flagged | No more than 10.6% | 16.6% | **FAIL**, accepted and documented |
+| Genuine-looking Indian messages (synthetic) flagged | No more than 10.6% | 16.9% | **FAIL**, accepted and documented |
+| Scams in Indian scripts flagged (blind translated test, synthetic) | More than the old 22.7% | 64.4% | PASS |
+| Normal messages in Indian scripts flagged (same test) | No more than the old 0% | 5.1% | **FAIL**, accepted and documented |
+| Results on the English test sets | Unchanged | Unchanged | PASS |
 | Calibration error | Low on every test set | 0.027 (UCI) to 0.217 (other domain) | PARTIAL, so the site shows a "risk score" |
 
-The three accepted failures are the price of catching far more real scams. Lowering them needs genuine Indian messages.
+The four accepted failures are the price of catching far more real scams. Lowering them needs genuine Indian messages.
 
 ## 3. API
 
@@ -61,7 +64,11 @@ The three accepted failures are the price of catching far more real scams. Lower
 | Landing page | Checker, how it works, features, safety advice, footer | Shown | PASS |
 | Send a scam message | Loading state, then result, reasons, advice, disclaimer | Shown | PASS |
 | API error or slow start | Clear message, "waking up" banner | Shown | PASS |
-| Phone width (375 px) | No sideways scrolling | None on 11 pages | PASS |
+| Telugu lottery scam, then a personal Telugu message | "Potential scam", then "Uncertain" | Same | PASS |
+| Screenshot of a scam | Read in the browser, checked, no picture sent | Same | PASS |
+| Screenshot reader, 144 made-up pictures in 12 languages | Same answer as the typed text | 141 of 144 | PARTIAL |
+| Help page | Steps, 1930 link, complaint text copied, nothing sent | Same | PASS |
+| Phone width (375 px) | No sideways scrolling | None on 12 pages | PASS |
 | Browser security rules | No blocked resources | None on the pages tested | PASS |
 | Sign up, save, history, report, sign out | Works from start to end | Works | PASS |
 
@@ -77,7 +84,10 @@ The three accepted failures are the price of catching far more real scams. Lower
 | The model page crashed on the new model card | Page updated, test added |
 | A flagged message could be described as "similar to personal messages" | The type is only shown when it fits the result; test added |
 
-**Not tested:** real reset e-mails and real Google Safe Browsing answers (no keys), iPhones and Safari, heavy traffic, screen readers by hand.
+| A genuine Hindi "do not share your OTP" was called a scam | "Do not" is now understood in all eleven languages; test added |
+| The text reader lost digits in Hindi pictures | English letters and digits are read together with the chosen language |
+
+**Not tested:** real phone screenshots, word lists by native speakers, real reset e-mails and real Google Safe Browsing answers (no keys), iPhones and Safari, heavy traffic, screen readers by hand.
 
 ## 6. Live site
 
