@@ -45,7 +45,7 @@ async function run(browser, name, viewport) {
     await pg.getByTestId("message-input").fill(SCAM);
     await pg.getByTestId("simple-verdict").waitFor({ timeout: 30000 });
   });
-  for (const u of ["/login", "/privacy", "/model"]) await report(u);
+  for (const u of ["/login", "/privacy", "/model", "/help"]) await report(u);
   await p.goto(BASE + "/");
   await p.getByTestId("try-demo").click();
   await p.waitForURL("**/app", { timeout: 60000 });

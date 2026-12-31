@@ -69,7 +69,7 @@ Research-only: 5-fold CV grid search and a corrected resampled t-test (`ml/tunin
 | `asks_secret`: OTP / PIN / CVV / password | 0.40 | not fired when negated ("never share your OTP") or for a harmless recipient (driver, delivery partner) — those become a short caution note instead |
 | `upi_collect`: collect request / "PIN to receive money" | 0.35 | a plain "you have a collect request" is a caution note, not a red flag |
 | `extortion`: pay or I leak your video (English, Hinglish) | 0.30 | |
-| `threat`: arrest, police, CBI, legal action (incl. Devanagari) | 0.25 | |
+| `threat`: arrest, police, CBI, legal action | 0.25 | |
 | `app_install`: APK, AnyDesk, screen sharing | 0.25 | |
 | `risky_link` | 0.25 / 0.15 | from the link checker (high / medium) |
 | `personal_upi` | 0.20 / 0.10 | from the UPI checker |
@@ -79,6 +79,7 @@ Research-only: 5-fold CV grid search and a corrected resampled t-test (`ml/tunin
 | `format_anomaly` | 0.08 | |
 | `risky_email` | see `emails.py` | brand name or look-alike in an unofficial e-mail domain, or a "bank" writing from a free mail address |
 
+- **Indian scripts** (`indic.py`): more than 30% Hindi, Telugu, Tamil ... letters means that the model is left out, because it never saw such words. Word lists look for the same signs (secret code, KYC, prize, fee, threat, blocked account, "click", "pay", "call") and each sign has a hand-chosen weight, joined with noisy-OR. No signs means "Uncertain", never "Likely legitimate".
 - **Negation** (`rules.negated`) looks for "not / never / don't / mat / nahi / kabhi nahi / मत / नहीं" in the same sentence, before the match or inside it ("OTP kisi ko mat batayein"). A "but / only / sirf / lekin" in between cancels it ("don't worry, just share the OTP" still fires).
 - **Safety floor** (`analyzer.SAFETY_FLOOR_RULES`): if `asks_secret`, `upi_collect`, `app_install`, `prize_hype` or `extortion` fires, the verdict is at least Suspicious, whatever the score. These are things a legitimate sender never does.
 - **Link checker** (`urls.py`):
@@ -204,7 +205,8 @@ No external pinger is used: Render's 750 free instance hours per month are share
 - **Other domains:** on short multilingual e-mail fragments recall is low (0.38).
 - **Hand-written set:** written by the same person who wrote the rules, so it is optimistic.
 - **Hand-made lists:** the official domain and PSP handle lists are hand-maintained and incomplete. NPCI's list could not be downloaded from the build sandbox.
-- **Rules:** they are regexes. A scammer who avoids the exact words, or writes in another language or script, gets past them.
+- **Rules:** they are regexes. A scammer who avoids the exact words, gets past them. The word lists for Indian scripts were made without native speakers.
+- **Screenshots:** small or blurred pictures are read with mistakes, mostly in links, so the page asks the user to check the text.
 - **Community reports:** they can still be gamed by three accounts that are a day old.
 - **Client IP:** depends on `TRUSTED_PROXY_HOPS` matching the host's proxies (4 today), and callers who skip the website and call Render directly can forge it, which gets them past the per-IP limits (§5).
 - **Small sets:** only 92 real normal SMS are in the reported test set, so its false-alarm rate has a wide range (4.5 to 16.2%).
@@ -240,8 +242,11 @@ No external pinger is used: Render's 750 free instance hours per month are share
 27. **What do you store about users?** Name, email and bcrypt hash. Saved checks have OTPs and account numbers masked and are deleted after 90 days. Users can export or delete everything.
 28. **How is the free-tier cold start handled?** A health ping on load, a "waking up" banner after 3 s, and retrying a proxy timeout. No keep-alive pinger, because free hours are shared.
 29. **How is the link checker built?** The Public Suffix List gives the real domain, which is compared with official domains (edit distance for look-alikes). It also checks punycode, IPs, shorteners, cheap TLDs and free hosting. A brand name alone is only medium.
-30. **How would you improve the model next?** Collect consented genuine messages, measure false alarms on them, retrain, then try a multilingual model (MuRIL or IndicBERT) as a second stage for the "can't tell" cases.
+30. **How would you improve the model next?** Collect consented genuine messages, measure false alarms on them, retrain, then try a multilingual model (MuRIL or IndicBERT) for the Indian scripts, if hosting with more memory is available.
 31. **How do you make results reproducible?** Locked dependencies (pip-compile), a dataset manifest with hashes, run folders with config, environment and metrics, and a model card saved next to each artifact.
-32. **How is it tested?** 252 backend tests, 42 frontend tests, 5 browser tests, an accessibility audit, and CI with ruff, oxlint, npm audit, pip-audit and a Docker build. See ../TESTING_REPORT.md.
+32. **How is it tested?** 281 backend tests, 55 frontend tests, 8 browser tests, an accessibility audit, and CI with ruff, oxlint, npm audit, pip-audit and a Docker build. See ../TESTING_REPORT.md.
 33. **What was your biggest mistake?** I trusted good scores on my own synthetic messages. On real reported scams the live version caught only 35%. Real data and new cut-offs raised that to 86%, at the price of some more false alarms.
 34. **What would change for scale?** Redis for rate limits, more API replicas (the model is stateless), drift monitoring on score distributions and abstention rate, and a feedback loop from users.
+35. **How do you handle Telugu or Tamil?** The model only knows English and Hinglish, and there is hardly any free labelled data for the other languages. So I use word lists for scam signs, measured on real Bengali SMS and on machine-translated messages. They are a first step: a model trained on real messages in each language would be better.
+36. **Why not translate the message to English first?** A free translation service would send private messages to another company, and a translation model does not fit in 512 MB of memory.
+37. **How does the screenshot check work?** Tesseract, an open-source text reader, runs inside the browser as WebAssembly. The picture never leaves the device, the server does no extra work and it costs nothing.

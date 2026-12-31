@@ -58,12 +58,73 @@ def test_guest_check_on_landing_page(page: Page):
     expect(page.get_by_test_id("safety-info")).to_contain_text("1930")
 
 
+def test_message_in_telugu(page: Page):
+    page.goto(BASE)
+    page.get_by_test_id("message-input").fill("అభినందనలు! మీరు రూ.25 లక్షల లాటరీ గెలుచుకున్నారు. ప్రాసెసింగ్ ఫీజు రూ.5000 చెల్లించండి: 9876543210")
+    page.get_by_test_id("check-now").click()
+    expect(page.get_by_test_id("verdict")).to_have_text("Potential scam")
+    details(page)
+    expect(page.get_by_test_id("native-note")).to_contain_text("Telugu")
+    page.get_by_test_id("message-input").fill("నేను సాయంత్రం ఇంటికి వస్తున్నాను, అన్నం ఉంచు అమ్మా")
+    page.get_by_test_id("check-now").click()
+    expect(page.get_by_test_id("verdict")).to_contain_text("Uncertain")
+    expect(page.get_by_test_id("reason")).to_contain_text("checks for Telugu are basic")
+
+
+def test_check_a_screenshot(page: Page):
+    """Reads a picture in the real browser, under the real security policy, without uploading it."""
+    shot = page.context.new_page()
+    shot.set_viewport_size({"width": 540, "height": 600})
+    shot.set_content("<body style='background:#0b141a;color:#e9edef;font:20px sans-serif;padding:20px'><p>+91 98765 43210</p>"
+                     f"<p style='background:#202c33;padding:12px'>{KYC_SCAM}</p><small>10:41 am</small>")
+    picture = shot.screenshot()
+    shot.close()
+    page.goto(BASE)
+    sent = []
+    page.on("request", lambda r: sent.append(r) if r.method == "POST" else None)
+    page.get_by_test_id("screenshot-input").set_input_files({"name": "s.png", "mimeType": "image/png", "buffer": picture})
+    expect(page.get_by_test_id("ocr-status")).to_contain_text("Text copied", timeout=60000)
+    expect(page.get_by_test_id("message-input")).to_have_value(re.compile("YONO account will be blocked today"))
+    expect(page.get_by_test_id("sender-input")).to_have_value("+91 98765 43210")
+    expect(page.get_by_test_id("verdict")).to_have_text("Potential scam")
+    assert sent and all("/api/" in r.url and "image" not in (r.headers.get("content-type") or "") and len(r.post_data or "") < 5000
+                        for r in sent if "/api/" in r.url)
+    assert all(r.url.startswith(BASE) for r in sent)
+    page.get_by_test_id("screenshot-input").set_input_files({"name": "a.pdf", "mimeType": "application/pdf", "buffer": b"%PDF"})
+    expect(page.get_by_test_id("ocr-status")).to_contain_text("not a picture")
+
+
+def test_help_page(page: Page):
+    page.goto(BASE)
+    page.get_by_test_id("message-input").fill(KYC_SCAM)
+    page.get_by_test_id("check-now").click()
+    page.get_by_test_id("get-help").click()
+    expect(page.get_by_test_id("call-1930")).to_have_attribute("href", "tel:1930")
+    page.get_by_test_id("case-app").click()
+    expect(page.get_by_test_id("help-steps")).to_contain_text("flight mode")
+    posts = []
+    page.on("request", lambda r: posts.append(r.url) if r.method == "POST" else None)
+    page.get_by_test_id("complaint-amount").fill("12,500")
+    page.get_by_test_id("complaint-paidBy").select_option("UPI")
+    page.get_by_test_id("complaint-txn").fill("436512345678")
+    text = page.get_by_test_id("complaint-text")
+    expect(text).to_contain_text("Rs 12,500")
+    expect(text).to_contain_text("YONO account")  # the message that was checked is already filled in
+    page.context.grant_permissions(["clipboard-read", "clipboard-write"])
+    page.get_by_test_id("copy-complaint").click()
+    assert "436512345678" in page.evaluate("navigator.clipboard.readText()")
+    assert not posts  # nothing typed here is sent
+
+
 def test_phone_screen_has_no_sideways_scroll(page: Page):
     page.set_viewport_size({"width": 375, "height": 800})
     page.goto(BASE)
     page.get_by_test_id("message-input").fill(KYC_SCAM)
     page.get_by_test_id("check-now").click()
     expect(page.get_by_test_id("verdict")).to_have_text("Potential scam")
+    assert page.evaluate("document.documentElement.scrollWidth") <= 375
+    page.goto(BASE + "/help")
+    expect(page.get_by_test_id("help")).to_be_visible()
     assert page.evaluate("document.documentElement.scrollWidth") <= 375
     page.set_viewport_size({"width": 1440, "height": 900})
 

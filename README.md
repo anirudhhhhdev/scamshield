@@ -23,6 +23,12 @@ ScamShield reads an SMS, WhatsApp message or e-mail text and answers with one of
 | **Likely legitimate** | No strong signs found. This is not a promise |
 
 It also shows the reasons, highlights the words that raised the score, says what to do next, and guesses the scam type (14 types).
+**Three more ways it helps:**
+
+- **Check a screenshot.** Choose or paste a picture of a message. The text is read inside your browser; the picture is never uploaded.
+- **Indian languages.** Word lists look for scam signs in Hindi, Bengali, Marathi, Telugu, Tamil, Gujarati, Urdu, Kannada, Odia, Malayalam and Punjabi.
+- **[I've been scammed](https://scamshield-anirudh-ed2c.vercel.app/help).** Steps for the first hour, a button to call 1930, and a complaint text ready to copy for cybercrime.gov.in.
+
 Separate checkers look at UPI IDs, `upi://` payment links, web links and e-mail addresses. With a free account you get a history with
 masked codes, community reports, insights, and export or deletion of your data. It can be installed as an app on a phone.
 
@@ -57,6 +63,7 @@ More diagrams: [PROJECT_ARCHITECTURE.md](PROJECT_ARCHITECTURE.md). Every compone
 | Website | React 19, TypeScript, Vite, react-router, recharts, plain CSS |
 | API | FastAPI, Pydantic, Motor (MongoDB), PyJWT, bcrypt, tldextract |
 | Machine learning | scikit-learn, numpy, joblib |
+| Screenshot reader | Tesseract.js 7 (open source), running in the browser |
 | Tests and CI | pytest, vitest, Playwright, axe-core, GitHub Actions, Docker, Dependabot |
 | Hosting (all free plans) | Vercel, Render, MongoDB Atlas |
 
@@ -100,10 +107,23 @@ messages, low. "Flagged" means potential scam or needs verification.
 | Real normal e-mails (251) | 7.2% | 0.8% (0.2 to 2.9) | 63.3% → 97.6% |
 | Real UK/Singapore spam SMS (96) | 90.6% | 90.6% (83.1 to 95.0) | 2.1% → 5.2%, **worse** |
 | Real UK/Singapore normal SMS (678) | 0.1% | 0.3% (0.1 to 1.1) | 97.5% → 97.2% |
-| Synthetic Indian scams, other author (797) | 76.5% | 82.3% (79.5 to 84.8) | 9.8% → 6.0% |
-| Synthetic Indian normal, other author (783) | 10.6% | 16.6% (14.2 to 19.4), **worse** | 51.3% → 65.9% |
+| Synthetic Indian scams, other author (797) | 76.5% | 86.8% (84.3 to 89.0) | 9.8% → 5.9% |
+| Synthetic Indian normal, other author (783) | 10.6% | 16.9% (14.4 to 19.6), **worse** | 51.3% → 65.9% |
 
-Sources: [old](experiments/results/system-test-v2.1.0-20261230-135356/summary.md) · [new](experiments/results/system-test-v2.3.0-20261230-135356/summary.md).
+Sources: [old](experiments/results/system-test-v2.1.0-20261230-135356/summary.md) · [new](experiments/results/system-test-v2.3.0-20261231-214857/summary.md).
+
+**Messages in Indian scripts** use word lists instead of the model. Test messages, none of them a real Indian message:
+
+| Test messages | Scams flagged, before → now | Normal messages flagged, before → now |
+|---|---|---|
+| Hindi, written by AI (86 / 72) | 31.4% → **73.3%** | 1.4% → 4.2%, **worse** |
+| Bengali SMS from Bangladesh, real and written (179 / 206) | 11.7% → **53.6%** | 0% → 2.4%, **worse** |
+| Nine other languages, machine-translated (450 / 450) | 22.7% → **64.4%** | 0% → 5.1%, **worse** |
+
+The rest get "Uncertain"; none is called likely legitimate. Runs: [before](experiments/results/indic-test-before-20261231-215641/summary.md) · [now](experiments/results/indic-test-after-20261231-215645/summary.md).
+
+**Screenshot reader:** about 98% of the characters were right on 144 made-up screenshots in 12 languages, and 141 of them got the same answer as the
+typed text ([run](experiments/results/ocr-synthetic-20261231-214107/summary.md)). Real screenshots will read worse.
 
 ![ROC and precision-recall curves on real reported SMS](docs/screenshots/roc-pr-reported-sms.png)
 
@@ -197,7 +217,8 @@ and wakes in about a minute. Set-up steps, settings, limits and troubleshooting:
 - Some real scams are still called likely legitimate (8% of the reported SMS in the test), and some genuine messages are flagged.
 - **Genuine** Indian bank, courier and shop messages are rare in public data, so false alarms on them are measured on synthetic text only.
 - Scam types are learned from synthetic templates only.
-- It knows English and Hindi in English letters. Other scripts get "Uncertain" unless a rule fires.
+- The model knows only English and Hindi in English letters. For Indian scripts, word lists are used that no native speaker has checked. They miss scams that use other words, so such a message is never called "likely legitimate".
+- The screenshot reader makes mistakes on small or blurred pictures, especially in links. It was tested on made-up screenshots only.
 - The probability is a risk score, not the real chance of fraud.
 - Lists of official domains and UPI handles are kept by hand and are not complete.
 - Saved history is masked automatically, and masking can miss unusual formats. Guest checks are not saved at all.
@@ -206,13 +227,13 @@ and wakes in about a minute. Set-up steps, settings, limits and troubleshooting:
 
 - Collect genuine Indian messages with consent ([tool and rules](backend/data/realworld/README.md)) and lower the false alarms.
 - Switch on password reset by e-mail and Google Safe Browsing; both are built and wait for free keys.
-- Support Hindi and other Indian scripts.
+- Have native speakers check the word lists, then train a model on real messages in Indian languages.
 
 ## More documents
 
 | Document | Contents |
 |---|---|
-| [docs/HOW_IT_WORKS.md](docs/HOW_IT_WORKS.md) | Each technique in simple words, weaknesses, 34 interview questions |
+| [docs/HOW_IT_WORKS.md](docs/HOW_IT_WORKS.md) | Each technique in simple words, weaknesses, 37 interview questions |
 | [docs/RESULTS.md](docs/RESULTS.md) | All results, old and new |
 | [PROJECT_AUDIT.md](PROJECT_AUDIT.md), [SCAMSHIELD_PROGRESS.md](SCAMSHIELD_PROGRESS.md) | What was found, what was done, what is left |
 | [experiments/README.md](experiments/README.md) | How experiments are run and stored |

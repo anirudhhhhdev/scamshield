@@ -11,6 +11,8 @@
 - [x] Build Google Safe Browsing checks (B8)
 - [x] Merge both features (PR #9) and verify production
 - [x] Complete development brief: audit, model 2.3.0, tests, documents
+- [x] Screenshot check, Indian languages, help page (PR #15)
+- [ ] Native speakers check the word lists
 - [ ] Review PR #3, GitHub Actions versions
 - [ ] Review PR #11
 - [ ] Review PR #8, npm packages

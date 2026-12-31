@@ -62,7 +62,7 @@ async function checkSample(page) {
     const w = await p.evaluate(() => document.documentElement.scrollWidth);
     report.push(`${url.padEnd(16)} scrollWidth=${w} ${w > 375 ? "OVERFLOW" : "ok"}`);
   };
-  for (const u of ["/", "/login", "/privacy", "/model"]) await audit(m, u);
+  for (const u of ["/", "/login", "/privacy", "/model", "/help"]) await audit(m, u);
   await m.goto(BASE + "/");
   await m.getByTestId("try-demo").click();
   await m.waitForURL("**/app");

@@ -189,6 +189,35 @@
         }
       },
       "built_at": "2026-12-30T13:46:44+00:00"
+    },
+    "bengali_sms": {
+      "name": "bengali_sms",
+      "version": "HF revision 9d7c131cc631",
+      "kind": "real and written",
+      "source_url": "https://huggingface.co/datasets/shariul-islam/bengali-sms-smishing-dataset",
+      "licence": "MIT",
+      "description": "Bengali-script SMS from Bangladesh. Used for the Indian-script word lists only, never for the model.",
+      "labels": "label_binary: smish = 1, promo and normal = 0; category is null; the group starts with the source label",
+      "split": "the source's own split",
+      "raw_sha256": null,
+      "processed_file": "data/processed/bengali_sms.csv",
+      "processed_sha256": "90ce4535174f2e6a2e5bc5db0f097c1756cb230e50cdac3426d83acea8167a68",
+      "counts": {
+        "total": 2434,
+        "train": {
+          "rows": 1706,
+          "positive": 633
+        },
+        "val": {
+          "rows": 247,
+          "positive": 97
+        },
+        "test": {
+          "rows": 481,
+          "positive": 179
+        }
+      },
+      "built_at": "2026-12-31T21:30:00+00:00"
     }
   }
 }

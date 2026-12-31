@@ -41,8 +41,8 @@ LIMITATIONS = [
     "The reported scams come from public complaints. The data's publisher warns that some labels are wrong, and it "
     "hid links and numbers, so link checks cannot help on that test set.",
     "E-mail scores are optimistic: the phishing mails are from 2015-2025 and the normal ones from 2000-2002.",
-    "It reads English and Hindi written in English letters. Devanagari and other scripts get \"we can't tell\" "
-    "unless the rules find strong evidence.",
+    "The model reads English and Hindi written in English letters. It is not used for messages in Hindi, Telugu and "
+    "other Indian scripts: hand-made word lists look for scam signs there, and never call such a message safe.",
     "The scam probability assumes that scams and normal messages are equally common. In daily life scams are rarer, so "
     "it is a risk score for comparing messages, not the real chance of fraud.",
     "Scam scripts change quickly; the model only knows wording it has seen.",

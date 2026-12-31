@@ -1,0 +1,1442 @@
+[
+{
+"lang": "eng",
+"message": 0,
+"look": "light",
+"chars": 144,
+"errors": 1,
+"seconds": 1.287,
+"before": "Scam",
+"after": "Scam"
+},
+{
+"lang": "eng",
+"message": 0,
+"look": "dark",
+"chars": 144,
+"errors": 1,
+"seconds": 0.471,
+"before": "Scam",
+"after": "Scam"
+},
+{
+"lang": "eng",
+"message": 0,
+"look": "small",
+"chars": 144,
+"errors": 1,
+"seconds": 0.481,
+"before": "Scam",
+"after": "Scam"
+},
+{
+"lang": "eng",
+"message": 1,
+"look": "light",
+"chars": 140,
+"errors": 0,
+"seconds": 0.457,
+"before": "Scam",
+"after": "Scam"
+},
+{
+"lang": "eng",
+"message": 1,
+"look": "dark",
+"chars": 140,
+"errors": 0,
+"seconds": 0.417,
+"before": "Scam",
+"after": "Scam"
+},
+{
+"lang": "eng",
+"message": 1,
+"look": "small",
+"chars": 140,
+"errors": 0,
+"seconds": 0.426,
+"before": "Scam",
+"after": "Scam"
+},
+{
+"lang": "eng",
+"message": 2,
+"look": "light",
+"chars": 179,
+"errors": 0,
+"seconds": 0.489,
+"before": "Scam",
+"after": "Scam"
+},
+{
+"lang": "eng",
+"message": 2,
+"look": "dark",
+"chars": 179,
+"errors": 0,
+"seconds": 0.512,
+"before": "Scam",
+"after": "Scam"
+},
+{
+"lang": "eng",
+"message": 2,
+"look": "small",
+"chars": 179,
+"errors": 0,
+"seconds": 0.525,
+"before": "Scam",
+"after": "Scam"
+},
+{
+"lang": "eng",
+"message": 3,
+"look": "light",
+"chars": 165,
+"errors": 0,
+"seconds": 0.561,
+"before": "Safe",
+"after": "Safe"
+},
+{
+"lang": "eng",
+"message": 3,
+"look": "dark",
+"chars": 165,
+"errors": 0,
+"seconds": 0.654,
+"before": "Safe",
+"after": "Safe"
+},
+{
+"lang": "eng",
+"message": 3,
+"look": "small",
+"chars": 165,
+"errors": 0,
+"seconds": 0.461,
+"before": "Safe",
+"after": "Safe"
+},
+{
+"lang": "hin",
+"message": 0,
+"look": "light",
+"chars": 131,
+"errors": 0,
+"seconds": 1.634,
+"before": "Uncertain",
+"after": "Uncertain"
+},
+{
+"lang": "hin",
+"message": 0,
+"look": "dark",
+"chars": 131,
+"errors": 0,
+"seconds": 0.84,
+"before": "Uncertain",
+"after": "Uncertain"
+},
+{
+"lang": "hin",
+"message": 0,
+"look": "small",
+"chars": 131,
+"errors": 0,
+"seconds": 0.594,
+"before": "Uncertain",
+"after": "Uncertain"
+},
+{
+"lang": "hin",
+"message": 1,
+"look": "light",
+"chars": 120,
+"errors": 0,
+"seconds": 0.589,
+"before": "Suspicious",
+"after": "Suspicious"
+},
+{
+"lang": "hin",
+"message": 1,
+"look": "dark",
+"chars": 120,
+"errors": 0,
+"seconds": 0.567,
+"before": "Suspicious",
+"after": "Suspicious"
+},
+{
+"lang": "hin",
+"message": 1,
+"look": "small",
+"chars": 120,
+"errors": 0,
+"seconds": 0.681,
+"before": "Suspicious",
+"after": "Suspicious"
+},
+{
+"lang": "hin",
+"message": 2,
+"look": "light",
+"chars": 134,
+"errors": 1,
+"seconds": 0.785,
+"before": "Uncertain",
+"after": "Uncertain"
+},
+{
+"lang": "hin",
+"message": 2,
+"look": "dark",
+"chars": 134,
+"errors": 6,
+"seconds": 0.631,
+"before": "Uncertain",
+"after": "Uncertain"
+},
+{
+"lang": "hin",
+"message": 2,
+"look": "small",
+"chars": 134,
+"errors": 1,
+"seconds": 0.703,
+"before": "Uncertain",
+"after": "Uncertain"
+},
+{
+"lang": "hin",
+"message": 3,
+"look": "light",
+"chars": 87,
+"errors": 4,
+"seconds": 0.526,
+"before": "Uncertain",
+"after": "Uncertain"
+},
+{
+"lang": "hin",
+"message": 3,
+"look": "dark",
+"chars": 87,
+"errors": 4,
+"seconds": 0.541,
+"before": "Uncertain",
+"after": "Uncertain"
+},
+{
+"lang": "hin",
+"message": 3,
+"look": "small",
+"chars": 87,
+"errors": 3,
+"seconds": 0.538,
+"before": "Uncertain",
+"after": "Uncertain"
+},
+{
+"lang": "ben",
+"message": 0,
+"look": "light",
+"chars": 82,
+"errors": 0,
+"seconds": 1.646,
+"before": "Scam",
+"after": "Scam"
+},
+{
+"lang": "ben",
+"message": 0,
+"look": "dark",
+"chars": 82,
+"errors": 4,
+"seconds": 0.564,
+"before": "Scam",
+"after": "Suspicious"
+},
+{
+"lang": "ben",
+"message": 0,
+"look": "small",
+"chars": 82,
+"errors": 0,
+"seconds": 0.504,
+"before": "Scam",
+"after": "Scam"
+},
+{
+"lang": "ben",
+"message": 1,
+"look": "light",
+"chars": 87,
+"errors": 0,
+"seconds": 0.582,
+"before": "Uncertain",
+"after": "Uncertain"
+},
+{
+"lang": "ben",
+"message": 1,
+"look": "dark",
+"chars": 87,
+"errors": 0,
+"seconds": 0.587,
+"before": "Uncertain",
+"after": "Uncertain"
+},
+{
+"lang": "ben",
+"message": 1,
+"look": "small",
+"chars": 87,
+"errors": 0,
+"seconds": 0.502,
+"before": "Uncertain",
+"after": "Uncertain"
+},
+{
+"lang": "ben",
+"message": 2,
+"look": "light",
+"chars": 78,
+"errors": 0,
+"seconds": 0.524,
+"before": "Uncertain",
+"after": "Uncertain"
+},
+{
+"lang": "ben",
+"message": 2,
+"look": "dark",
+"chars": 78,
+"errors": 0,
+"seconds": 0.729,
+"before": "Uncertain",
+"after": "Uncertain"
+},
+{
+"lang": "ben",
+"message": 2,
+"look": "small",
+"chars": 78,
+"errors": 0,
+"seconds": 0.52,
+"before": "Uncertain",
+"after": "Uncertain"
+},
+{
+"lang": "ben",
+"message": 3,
+"look": "light",
+"chars": 55,
+"errors": 1,
+"seconds": 0.518,
+"before": "Uncertain",
+"after": "Uncertain"
+},
+{
+"lang": "ben",
+"message": 3,
+"look": "dark",
+"chars": 55,
+"errors": 1,
+"seconds": 0.509,
+"before": "Uncertain",
+"after": "Uncertain"
+},
+{
+"lang": "ben",
+"message": 3,
+"look": "small",
+"chars": 55,
+"errors": 1,
+"seconds": 0.634,
+"before": "Uncertain",
+"after": "Uncertain"
+},
+{
+"lang": "mar",
+"message": 0,
+"look": "light",
+"chars": 163,
+"errors": 1,
+"seconds": 1.958,
+"before": "Scam",
+"after": "Scam"
+},
+{
+"lang": "mar",
+"message": 0,
+"look": "dark",
+"chars": 163,
+"errors": 1,
+"seconds": 0.877,
+"before": "Scam",
+"after": "Scam"
+},
+{
+"lang": "mar",
+"message": 0,
+"look": "small",
+"chars": 163,
+"errors": 10,
+"seconds": 0.68,
+"before": "Scam",
+"after": "Scam"
+},
+{
+"lang": "mar",
+"message": 1,
+"look": "light",
+"chars": 147,
+"errors": 1,
+"seconds": 1.125,
+"before": "Suspicious",
+"after": "Suspicious"
+},
+{
+"lang": "mar",
+"message": 1,
+"look": "dark",
+"chars": 147,
+"errors": 1,
+"seconds": 0.715,
+"before": "Suspicious",
+"after": "Suspicious"
+},
+{
+"lang": "mar",
+"message": 1,
+"look": "small",
+"chars": 147,
+"errors": 7,
+"seconds": 0.7,
+"before": "Suspicious",
+"after": "Suspicious"
+},
+{
+"lang": "mar",
+"message": 2,
+"look": "light",
+"chars": 214,
+"errors": 0,
+"seconds": 0.781,
+"before": "Suspicious",
+"after": "Suspicious"
+},
+{
+"lang": "mar",
+"message": 2,
+"look": "dark",
+"chars": 214,
+"errors": 0,
+"seconds": 0.844,
+"before": "Suspicious",
+"after": "Suspicious"
+},
+{
+"lang": "mar",
+"message": 2,
+"look": "small",
+"chars": 214,
+"errors": 0,
+"seconds": 1.031,
+"before": "Suspicious",
+"after": "Suspicious"
+},
+{
+"lang": "mar",
+"message": 3,
+"look": "light",
+"chars": 185,
+"errors": 1,
+"seconds": 0.855,
+"before": "Uncertain",
+"after": "Uncertain"
+},
+{
+"lang": "mar",
+"message": 3,
+"look": "dark",
+"chars": 185,
+"errors": 1,
+"seconds": 0.935,
+"before": "Uncertain",
+"after": "Uncertain"
+},
+{
+"lang": "mar",
+"message": 3,
+"look": "small",
+"chars": 185,
+"errors": 1,
+"seconds": 0.994,
+"before": "Uncertain",
+"after": "Uncertain"
+},
+{
+"lang": "tel",
+"message": 0,
+"look": "light",
+"chars": 183,
+"errors": 6,
+"seconds": 2.539,
+"before": "Scam",
+"after": "Scam"
+},
+{
+"lang": "tel",
+"message": 0,
+"look": "dark",
+"chars": 183,
+"errors": 5,
+"seconds": 0.694,
+"before": "Scam",
+"after": "Scam"
+},
+{
+"lang": "tel",
+"message": 0,
+"look": "small",
+"chars": 183,
+"errors": 4,
+"seconds": 0.67,
+"before": "Scam",
+"after": "Scam"
+},
+{
+"lang": "tel",
+"message": 1,
+"look": "light",
+"chars": 158,
+"errors": 7,
+"seconds": 0.675,
+"before": "Suspicious",
+"after": "Suspicious"
+},
+{
+"lang": "tel",
+"message": 1,
+"look": "dark",
+"chars": 158,
+"errors": 0,
+"seconds": 0.674,
+"before": "Suspicious",
+"after": "Suspicious"
+},
+{
+"lang": "tel",
+"message": 1,
+"look": "small",
+"chars": 158,
+"errors": 5,
+"seconds": 0.574,
+"before": "Suspicious",
+"after": "Suspicious"
+},
+{
+"lang": "tel",
+"message": 2,
+"look": "light",
+"chars": 217,
+"errors": 4,
+"seconds": 0.752,
+"before": "Suspicious",
+"after": "Suspicious"
+},
+{
+"lang": "tel",
+"message": 2,
+"look": "dark",
+"chars": 217,
+"errors": 4,
+"seconds": 0.799,
+"before": "Suspicious",
+"after": "Suspicious"
+},
+{
+"lang": "tel",
+"message": 2,
+"look": "small",
+"chars": 217,
+"errors": 4,
+"seconds": 0.9,
+"before": "Suspicious",
+"after": "Suspicious"
+},
+{
+"lang": "tel",
+"message": 3,
+"look": "light",
+"chars": 188,
+"errors": 5,
+"seconds": 0.594,
+"before": "Uncertain",
+"after": "Uncertain"
+},
+{
+"lang": "tel",
+"message": 3,
+"look": "dark",
+"chars": 188,
+"errors": 2,
+"seconds": 0.63,
+"before": "Uncertain",
+"after": "Uncertain"
+},
+{
+"lang": "tel",
+"message": 3,
+"look": "small",
+"chars": 188,
+"errors": 2,
+"seconds": 0.806,
+"before": "Uncertain",
+"after": "Uncertain"
+},
+{
+"lang": "tam",
+"message": 0,
+"look": "light",
+"chars": 225,
+"errors": 1,
+"seconds": 1.985,
+"before": "Scam",
+"after": "Scam"
+},
+{
+"lang": "tam",
+"message": 0,
+"look": "dark",
+"chars": 225,
+"errors": 1,
+"seconds": 0.57,
+"before": "Scam",
+"after": "Scam"
+},
+{
+"lang": "tam",
+"message": 0,
+"look": "small",
+"chars": 225,
+"errors": 2,
+"seconds": 0.65,
+"before": "Scam",
+"after": "Scam"
+},
+{
+"lang": "tam",
+"message": 1,
+"look": "light",
+"chars": 213,
+"errors": 3,
+"seconds": 0.53,
+"before": "Suspicious",
+"after": "Suspicious"
+},
+{
+"lang": "tam",
+"message": 1,
+"look": "dark",
+"chars": 213,
+"errors": 0,
+"seconds": 0.509,
+"before": "Suspicious",
+"after": "Suspicious"
+},
+{
+"lang": "tam",
+"message": 1,
+"look": "small",
+"chars": 213,
+"errors": 0,
+"seconds": 0.577,
+"before": "Suspicious",
+"after": "Suspicious"
+},
+{
+"lang": "tam",
+"message": 2,
+"look": "light",
+"chars": 264,
+"errors": 0,
+"seconds": 0.583,
+"before": "Suspicious",
+"after": "Suspicious"
+},
+{
+"lang": "tam",
+"message": 2,
+"look": "dark",
+"chars": 264,
+"errors": 0,
+"seconds": 0.598,
+"before": "Suspicious",
+"after": "Suspicious"
+},
+{
+"lang": "tam",
+"message": 2,
+"look": "small",
+"chars": 264,
+"errors": 0,
+"seconds": 0.744,
+"before": "Suspicious",
+"after": "Suspicious"
+},
+{
+"lang": "tam",
+"message": 3,
+"look": "light",
+"chars": 252,
+"errors": 0,
+"seconds": 0.641,
+"before": "Uncertain",
+"after": "Uncertain"
+},
+{
+"lang": "tam",
+"message": 3,
+"look": "dark",
+"chars": 252,
+"errors": 0,
+"seconds": 0.587,
+"before": "Uncertain",
+"after": "Uncertain"
+},
+{
+"lang": "tam",
+"message": 3,
+"look": "small",
+"chars": 252,
+"errors": 0,
+"seconds": 0.658,
+"before": "Uncertain",
+"after": "Uncertain"
+},
+{
+"lang": "guj",
+"message": 0,
+"look": "light",
+"chars": 176,
+"errors": 14,
+"seconds": 1.432,
+"before": "Scam",
+"after": "Scam"
+},
+{
+"lang": "guj",
+"message": 0,
+"look": "dark",
+"chars": 176,
+"errors": 14,
+"seconds": 0.601,
+"before": "Scam",
+"after": "Scam"
+},
+{
+"lang": "guj",
+"message": 0,
+"look": "small",
+"chars": 176,
+"errors": 3,
+"seconds": 0.555,
+"before": "Scam",
+"after": "Scam"
+},
+{
+"lang": "guj",
+"message": 1,
+"look": "light",
+"chars": 162,
+"errors": 0,
+"seconds": 0.478,
+"before": "Suspicious",
+"after": "Suspicious"
+},
+{
+"lang": "guj",
+"message": 1,
+"look": "dark",
+"chars": 162,
+"errors": 0,
+"seconds": 0.522,
+"before": "Suspicious",
+"after": "Suspicious"
+},
+{
+"lang": "guj",
+"message": 1,
+"look": "small",
+"chars": 162,
+"errors": 0,
+"seconds": 0.481,
+"before": "Suspicious",
+"after": "Suspicious"
+},
+{
+"lang": "guj",
+"message": 2,
+"look": "light",
+"chars": 207,
+"errors": 0,
+"seconds": 0.554,
+"before": "Suspicious",
+"after": "Suspicious"
+},
+{
+"lang": "guj",
+"message": 2,
+"look": "dark",
+"chars": 207,
+"errors": 0,
+"seconds": 0.579,
+"before": "Suspicious",
+"after": "Suspicious"
+},
+{
+"lang": "guj",
+"message": 2,
+"look": "small",
+"chars": 207,
+"errors": 0,
+"seconds": 0.582,
+"before": "Suspicious",
+"after": "Suspicious"
+},
+{
+"lang": "guj",
+"message": 3,
+"look": "light",
+"chars": 205,
+"errors": 2,
+"seconds": 0.59,
+"before": "Uncertain",
+"after": "Uncertain"
+},
+{
+"lang": "guj",
+"message": 3,
+"look": "dark",
+"chars": 205,
+"errors": 3,
+"seconds": 0.696,
+"before": "Uncertain",
+"after": "Uncertain"
+},
+{
+"lang": "guj",
+"message": 3,
+"look": "small",
+"chars": 205,
+"errors": 2,
+"seconds": 0.643,
+"before": "Uncertain",
+"after": "Uncertain"
+},
+{
+"lang": "urd",
+"message": 0,
+"look": "light",
+"chars": 193,
+"errors": 17,
+"seconds": 2.047,
+"before": "Scam",
+"after": "Scam"
+},
+{
+"lang": "urd",
+"message": 0,
+"look": "dark",
+"chars": 193,
+"errors": 11,
+"seconds": 0.895,
+"before": "Scam",
+"after": "Scam"
+},
+{
+"lang": "urd",
+"message": 0,
+"look": "small",
+"chars": 193,
+"errors": 11,
+"seconds": 0.773,
+"before": "Scam",
+"after": "Scam"
+},
+{
+"lang": "urd",
+"message": 1,
+"look": "light",
+"chars": 175,
+"errors": 13,
+"seconds": 1.098,
+"before": "Uncertain",
+"after": "Uncertain"
+},
+{
+"lang": "urd",
+"message": 1,
+"look": "dark",
+"chars": 175,
+"errors": 5,
+"seconds": 0.688,
+"before": "Uncertain",
+"after": "Uncertain"
+},
+{
+"lang": "urd",
+"message": 1,
+"look": "small",
+"chars": 175,
+"errors": 19,
+"seconds": 0.731,
+"before": "Uncertain",
+"after": "Uncertain"
+},
+{
+"lang": "urd",
+"message": 2,
+"look": "light",
+"chars": 209,
+"errors": 10,
+"seconds": 0.816,
+"before": "Suspicious",
+"after": "Suspicious"
+},
+{
+"lang": "urd",
+"message": 2,
+"look": "dark",
+"chars": 209,
+"errors": 10,
+"seconds": 0.759,
+"before": "Suspicious",
+"after": "Suspicious"
+},
+{
+"lang": "urd",
+"message": 2,
+"look": "small",
+"chars": 209,
+"errors": 10,
+"seconds": 0.922,
+"before": "Suspicious",
+"after": "Suspicious"
+},
+{
+"lang": "urd",
+"message": 3,
+"look": "light",
+"chars": 209,
+"errors": 46,
+"seconds": 0.797,
+"before": "Uncertain",
+"after": "Uncertain"
+},
+{
+"lang": "urd",
+"message": 3,
+"look": "dark",
+"chars": 209,
+"errors": 46,
+"seconds": 0.627,
+"before": "Uncertain",
+"after": "Uncertain"
+},
+{
+"lang": "urd",
+"message": 3,
+"look": "small",
+"chars": 209,
+"errors": 12,
+"seconds": 0.699,
+"before": "Uncertain",
+"after": "Uncertain"
+},
+{
+"lang": "kan",
+"message": 0,
+"look": "light",
+"chars": 185,
+"errors": 2,
+"seconds": 2.015,
+"before": "Scam",
+"after": "Scam"
+},
+{
+"lang": "kan",
+"message": 0,
+"look": "dark",
+"chars": 185,
+"errors": 1,
+"seconds": 0.582,
+"before": "Scam",
+"after": "Scam"
+},
+{
+"lang": "kan",
+"message": 0,
+"look": "small",
+"chars": 185,
+"errors": 10,
+"seconds": 0.817,
+"before": "Scam",
+"after": "Scam"
+},
+{
+"lang": "kan",
+"message": 1,
+"look": "light",
+"chars": 171,
+"errors": 0,
+"seconds": 0.613,
+"before": "Suspicious",
+"after": "Suspicious"
+},
+{
+"lang": "kan",
+"message": 1,
+"look": "dark",
+"chars": 171,
+"errors": 0,
+"seconds": 0.529,
+"before": "Suspicious",
+"after": "Suspicious"
+},
+{
+"lang": "kan",
+"message": 1,
+"look": "small",
+"chars": 171,
+"errors": 0,
+"seconds": 0.602,
+"before": "Suspicious",
+"after": "Suspicious"
+},
+{
+"lang": "kan",
+"message": 2,
+"look": "light",
+"chars": 240,
+"errors": 5,
+"seconds": 0.879,
+"before": "Suspicious",
+"after": "Suspicious"
+},
+{
+"lang": "kan",
+"message": 2,
+"look": "dark",
+"chars": 240,
+"errors": 2,
+"seconds": 0.709,
+"before": "Suspicious",
+"after": "Suspicious"
+},
+{
+"lang": "kan",
+"message": 2,
+"look": "small",
+"chars": 240,
+"errors": 1,
+"seconds": 0.878,
+"before": "Suspicious",
+"after": "Suspicious"
+},
+{
+"lang": "kan",
+"message": 3,
+"look": "light",
+"chars": 197,
+"errors": 0,
+"seconds": 0.74,
+"before": "Uncertain",
+"after": "Uncertain"
+},
+{
+"lang": "kan",
+"message": 3,
+"look": "dark",
+"chars": 197,
+"errors": 0,
+"seconds": 0.538,
+"before": "Uncertain",
+"after": "Uncertain"
+},
+{
+"lang": "kan",
+"message": 3,
+"look": "small",
+"chars": 197,
+"errors": 0,
+"seconds": 0.686,
+"before": "Uncertain",
+"after": "Uncertain"
+},
+{
+"lang": "ori",
+"message": 0,
+"look": "light",
+"chars": 189,
+"errors": 11,
+"seconds": 1.361,
+"before": "Suspicious",
+"after": "Suspicious"
+},
+{
+"lang": "ori",
+"message": 0,
+"look": "dark",
+"chars": 189,
+"errors": 10,
+"seconds": 1.512,
+"before": "Suspicious",
+"after": "Suspicious"
+},
+{
+"lang": "ori",
+"message": 0,
+"look": "small",
+"chars": 189,
+"errors": 6,
+"seconds": 0.792,
+"before": "Suspicious",
+"after": "Suspicious"
+},
+{
+"lang": "ori",
+"message": 1,
+"look": "light",
+"chars": 186,
+"errors": 15,
+"seconds": 1.007,
+"before": "Uncertain",
+"after": "Uncertain"
+},
+{
+"lang": "ori",
+"message": 1,
+"look": "dark",
+"chars": 186,
+"errors": 14,
+"seconds": 1.185,
+"before": "Uncertain",
+"after": "Suspicious"
+},
+{
+"lang": "ori",
+"message": 1,
+"look": "small",
+"chars": 186,
+"errors": 9,
+"seconds": 1.112,
+"before": "Uncertain",
+"after": "Suspicious"
+},
+{
+"lang": "ori",
+"message": 2,
+"look": "light",
+"chars": 227,
+"errors": 14,
+"seconds": 0.927,
+"before": "Suspicious",
+"after": "Suspicious"
+},
+{
+"lang": "ori",
+"message": 2,
+"look": "dark",
+"chars": 227,
+"errors": 7,
+"seconds": 0.793,
+"before": "Suspicious",
+"after": "Suspicious"
+},
+{
+"lang": "ori",
+"message": 2,
+"look": "small",
+"chars": 227,
+"errors": 4,
+"seconds": 1.259,
+"before": "Suspicious",
+"after": "Suspicious"
+},
+{
+"lang": "ori",
+"message": 3,
+"look": "light",
+"chars": 217,
+"errors": 18,
+"seconds": 0.984,
+"before": "Uncertain",
+"after": "Uncertain"
+},
+{
+"lang": "ori",
+"message": 3,
+"look": "dark",
+"chars": 217,
+"errors": 20,
+"seconds": 1.165,
+"before": "Uncertain",
+"after": "Uncertain"
+},
+{
+"lang": "ori",
+"message": 3,
+"look": "small",
+"chars": 217,
+"errors": 15,
+"seconds": 0.993,
+"before": "Uncertain",
+"after": "Uncertain"
+},
+{
+"lang": "mal",
+"message": 0,
+"look": "light",
+"chars": 229,
+"errors": 5,
+"seconds": 2.366,
+"before": "Scam",
+"after": "Scam"
+},
+{
+"lang": "mal",
+"message": 0,
+"look": "dark",
+"chars": 229,
+"errors": 5,
+"seconds": 0.7,
+"before": "Scam",
+"after": "Scam"
+},
+{
+"lang": "mal",
+"message": 0,
+"look": "small",
+"chars": 229,
+"errors": 5,
+"seconds": 0.912,
+"before": "Scam",
+"after": "Scam"
+},
+{
+"lang": "mal",
+"message": 1,
+"look": "light",
+"chars": 172,
+"errors": 8,
+"seconds": 0.845,
+"before": "Suspicious",
+"after": "Suspicious"
+},
+{
+"lang": "mal",
+"message": 1,
+"look": "dark",
+"chars": 172,
+"errors": 8,
+"seconds": 0.703,
+"before": "Suspicious",
+"after": "Suspicious"
+},
+{
+"lang": "mal",
+"message": 1,
+"look": "small",
+"chars": 172,
+"errors": 8,
+"seconds": 0.801,
+"before": "Suspicious",
+"after": "Suspicious"
+},
+{
+"lang": "mal",
+"message": 2,
+"look": "light",
+"chars": 240,
+"errors": 6,
+"seconds": 0.863,
+"before": "Suspicious",
+"after": "Suspicious"
+},
+{
+"lang": "mal",
+"message": 2,
+"look": "dark",
+"chars": 240,
+"errors": 4,
+"seconds": 1.081,
+"before": "Suspicious",
+"after": "Suspicious"
+},
+{
+"lang": "mal",
+"message": 2,
+"look": "small",
+"chars": 240,
+"errors": 4,
+"seconds": 1.028,
+"before": "Suspicious",
+"after": "Suspicious"
+},
+{
+"lang": "mal",
+"message": 3,
+"look": "light",
+"chars": 190,
+"errors": 5,
+"seconds": 0.91,
+"before": "Uncertain",
+"after": "Uncertain"
+},
+{
+"lang": "mal",
+"message": 3,
+"look": "dark",
+"chars": 190,
+"errors": 2,
+"seconds": 0.75,
+"before": "Uncertain",
+"after": "Uncertain"
+},
+{
+"lang": "mal",
+"message": 3,
+"look": "small",
+"chars": 190,
+"errors": 4,
+"seconds": 0.73,
+"before": "Uncertain",
+"after": "Uncertain"
+},
+{
+"lang": "pan",
+"message": 0,
+"look": "light",
+"chars": 167,
+"errors": 2,
+"seconds": 1.125,
+"before": "Scam",
+"after": "Scam"
+},
+{
+"lang": "pan",
+"message": 0,
+"look": "dark",
+"chars": 167,
+"errors": 2,
+"seconds": 1.445,
+"before": "Scam",
+"after": "Scam"
+},
+{
+"lang": "pan",
+"message": 0,
+"look": "small",
+"chars": 167,
+"errors": 1,
+"seconds": 0.625,
+"before": "Scam",
+"after": "Scam"
+},
+{
+"lang": "pan",
+"message": 1,
+"look": "light",
+"chars": 152,
+"errors": 0,
+"seconds": 0.493,
+"before": "Suspicious",
+"after": "Suspicious"
+},
+{
+"lang": "pan",
+"message": 1,
+"look": "dark",
+"chars": 152,
+"errors": 0,
+"seconds": 0.511,
+"before": "Suspicious",
+"after": "Suspicious"
+},
+{
+"lang": "pan",
+"message": 1,
+"look": "small",
+"chars": 152,
+"errors": 0,
+"seconds": 0.632,
+"before": "Suspicious",
+"after": "Suspicious"
+},
+{
+"lang": "pan",
+"message": 2,
+"look": "light",
+"chars": 202,
+"errors": 0,
+"seconds": 0.617,
+"before": "Suspicious",
+"after": "Suspicious"
+},
+{
+"lang": "pan",
+"message": 2,
+"look": "dark",
+"chars": 202,
+"errors": 0,
+"seconds": 0.703,
+"before": "Suspicious",
+"after": "Suspicious"
+},
+{
+"lang": "pan",
+"message": 2,
+"look": "small",
+"chars": 202,
+"errors": 0,
+"seconds": 0.732,
+"before": "Suspicious",
+"after": "Suspicious"
+},
+{
+"lang": "pan",
+"message": 3,
+"look": "light",
+"chars": 205,
+"errors": 1,
+"seconds": 0.586,
+"before": "Uncertain",
+"after": "Uncertain"
+},
+{
+"lang": "pan",
+"message": 3,
+"look": "dark",
+"chars": 205,
+"errors": 1,
+"seconds": 0.625,
+"before": "Uncertain",
+"after": "Uncertain"
+},
+{
+"lang": "pan",
+"message": 3,
+"look": "small",
+"chars": 205,
+"errors": 1,
+"seconds": 0.657,
+"before": "Uncertain",
+"after": "Uncertain"
+}
+]

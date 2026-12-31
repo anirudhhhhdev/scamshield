@@ -48,7 +48,8 @@ def test_max_length_input_is_handled(client, user):
 @pytest.mark.parametrize("text,reason", [
     ("ok", "too_short"),
     ("hmm ??", "too_short"),
-    ("आपका पार्सल कल आएगा, कृपया घर पर रहें", "non_latin_script"),
+    ("आपका पार्सल कल आएगा, कृपया घर पर रहें", "native_none"),
+    ("欢迎光临我们的商店，今天全部商品打折", "non_latin_script"),
     ("https://www.example.org/some/long/path/page", "mostly_url"),
 ])
 def test_abstention_reasons(client, user, text, reason):

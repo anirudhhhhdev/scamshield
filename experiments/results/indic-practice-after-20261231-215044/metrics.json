@@ -1,0 +1,479 @@
+{
+  "part": "practice",
+  "label": "after",
+  "sets": {
+    "bengali": {
+      "kind": "real and written",
+      "scam": {
+        "n": 730,
+        "flagged": 440,
+        "cant_tell": 290,
+        "called_safe": 0,
+        "suspicious": 340,
+        "scam": 100,
+        "flagged_rate": 0.6027,
+        "cant_tell_rate": 0.3973,
+        "called_safe_rate": 0.0,
+        "flagged_ci95": [
+          0.5668,
+          0.6376
+        ],
+        "called_safe_ci95": [
+          0.0,
+          0.0052
+        ]
+      },
+      "normal": {
+        "n": 822,
+        "flagged": 5,
+        "cant_tell": 817,
+        "called_safe": 0,
+        "suspicious": 5,
+        "scam": 0,
+        "flagged_rate": 0.0061,
+        "cant_tell_rate": 0.9939,
+        "called_safe_rate": 0.0,
+        "flagged_ci95": [
+          0.0026,
+          0.0142
+        ],
+        "called_safe_ci95": [
+          0.0,
+          0.0047
+        ]
+      }
+    },
+    "bengali adverts": {
+      "kind": "real and written",
+      "normal": {
+        "n": 401,
+        "flagged": 6,
+        "cant_tell": 395,
+        "called_safe": 0,
+        "suspicious": 6,
+        "scam": 0,
+        "flagged_rate": 0.015,
+        "cant_tell_rate": 0.985,
+        "called_safe_rate": 0.0,
+        "flagged_ci95": [
+          0.0069,
+          0.0323
+        ],
+        "called_safe_ci95": [
+          0.0,
+          0.0095
+        ]
+      }
+    },
+    "translated, all 9": {
+      "kind": "machine-translated",
+      "scam": {
+        "n": 153,
+        "flagged": 135,
+        "cant_tell": 18,
+        "called_safe": 0,
+        "suspicious": 54,
+        "scam": 81,
+        "flagged_rate": 0.8824,
+        "cant_tell_rate": 0.1176,
+        "called_safe_rate": 0.0,
+        "flagged_ci95": [
+          0.8217,
+          0.9243
+        ],
+        "called_safe_ci95": [
+          0.0,
+          0.0245
+        ]
+      },
+      "normal": {
+        "n": 153,
+        "flagged": 5,
+        "cant_tell": 147,
+        "called_safe": 1,
+        "suspicious": 5,
+        "scam": 0,
+        "flagged_rate": 0.0327,
+        "cant_tell_rate": 0.9608,
+        "called_safe_rate": 0.0065,
+        "flagged_ci95": [
+          0.014,
+          0.0742
+        ],
+        "called_safe_ci95": [
+          0.0012,
+          0.0361
+        ]
+      }
+    },
+    "translated te": {
+      "kind": "machine-translated",
+      "scam": {
+        "n": 17,
+        "flagged": 16,
+        "cant_tell": 1,
+        "called_safe": 0,
+        "suspicious": 6,
+        "scam": 10,
+        "flagged_rate": 0.9412,
+        "cant_tell_rate": 0.0588,
+        "called_safe_rate": 0.0,
+        "flagged_ci95": [
+          0.7302,
+          0.9895
+        ],
+        "called_safe_ci95": [
+          0.0,
+          0.1843
+        ]
+      },
+      "normal": {
+        "n": 17,
+        "flagged": 0,
+        "cant_tell": 17,
+        "called_safe": 0,
+        "suspicious": 0,
+        "scam": 0,
+        "flagged_rate": 0.0,
+        "cant_tell_rate": 1.0,
+        "called_safe_rate": 0.0,
+        "flagged_ci95": [
+          0.0,
+          0.1843
+        ],
+        "called_safe_ci95": [
+          0.0,
+          0.1843
+        ]
+      }
+    },
+    "translated ta": {
+      "kind": "machine-translated",
+      "scam": {
+        "n": 17,
+        "flagged": 16,
+        "cant_tell": 1,
+        "called_safe": 0,
+        "suspicious": 8,
+        "scam": 8,
+        "flagged_rate": 0.9412,
+        "cant_tell_rate": 0.0588,
+        "called_safe_rate": 0.0,
+        "flagged_ci95": [
+          0.7302,
+          0.9895
+        ],
+        "called_safe_ci95": [
+          0.0,
+          0.1843
+        ]
+      },
+      "normal": {
+        "n": 17,
+        "flagged": 0,
+        "cant_tell": 16,
+        "called_safe": 1,
+        "suspicious": 0,
+        "scam": 0,
+        "flagged_rate": 0.0,
+        "cant_tell_rate": 0.9412,
+        "called_safe_rate": 0.0588,
+        "flagged_ci95": [
+          0.0,
+          0.1843
+        ],
+        "called_safe_ci95": [
+          0.0105,
+          0.2698
+        ]
+      }
+    },
+    "translated kn": {
+      "kind": "machine-translated",
+      "scam": {
+        "n": 17,
+        "flagged": 16,
+        "cant_tell": 1,
+        "called_safe": 0,
+        "suspicious": 5,
+        "scam": 11,
+        "flagged_rate": 0.9412,
+        "cant_tell_rate": 0.0588,
+        "called_safe_rate": 0.0,
+        "flagged_ci95": [
+          0.7302,
+          0.9895
+        ],
+        "called_safe_ci95": [
+          0.0,
+          0.1843
+        ]
+      },
+      "normal": {
+        "n": 17,
+        "flagged": 1,
+        "cant_tell": 16,
+        "called_safe": 0,
+        "suspicious": 1,
+        "scam": 0,
+        "flagged_rate": 0.0588,
+        "cant_tell_rate": 0.9412,
+        "called_safe_rate": 0.0,
+        "flagged_ci95": [
+          0.0105,
+          0.2698
+        ],
+        "called_safe_ci95": [
+          0.0,
+          0.1843
+        ]
+      }
+    },
+    "translated ml": {
+      "kind": "machine-translated",
+      "scam": {
+        "n": 17,
+        "flagged": 16,
+        "cant_tell": 1,
+        "called_safe": 0,
+        "suspicious": 7,
+        "scam": 9,
+        "flagged_rate": 0.9412,
+        "cant_tell_rate": 0.0588,
+        "called_safe_rate": 0.0,
+        "flagged_ci95": [
+          0.7302,
+          0.9895
+        ],
+        "called_safe_ci95": [
+          0.0,
+          0.1843
+        ]
+      },
+      "normal": {
+        "n": 17,
+        "flagged": 0,
+        "cant_tell": 17,
+        "called_safe": 0,
+        "suspicious": 0,
+        "scam": 0,
+        "flagged_rate": 0.0,
+        "cant_tell_rate": 1.0,
+        "called_safe_rate": 0.0,
+        "flagged_ci95": [
+          0.0,
+          0.1843
+        ],
+        "called_safe_ci95": [
+          0.0,
+          0.1843
+        ]
+      }
+    },
+    "translated mr": {
+      "kind": "machine-translated",
+      "scam": {
+        "n": 17,
+        "flagged": 15,
+        "cant_tell": 2,
+        "called_safe": 0,
+        "suspicious": 7,
+        "scam": 8,
+        "flagged_rate": 0.8824,
+        "cant_tell_rate": 0.1176,
+        "called_safe_rate": 0.0,
+        "flagged_ci95": [
+          0.6566,
+          0.9671
+        ],
+        "called_safe_ci95": [
+          0.0,
+          0.1843
+        ]
+      },
+      "normal": {
+        "n": 17,
+        "flagged": 0,
+        "cant_tell": 17,
+        "called_safe": 0,
+        "suspicious": 0,
+        "scam": 0,
+        "flagged_rate": 0.0,
+        "cant_tell_rate": 1.0,
+        "called_safe_rate": 0.0,
+        "flagged_ci95": [
+          0.0,
+          0.1843
+        ],
+        "called_safe_ci95": [
+          0.0,
+          0.1843
+        ]
+      }
+    },
+    "translated gu": {
+      "kind": "machine-translated",
+      "scam": {
+        "n": 17,
+        "flagged": 15,
+        "cant_tell": 2,
+        "called_safe": 0,
+        "suspicious": 6,
+        "scam": 9,
+        "flagged_rate": 0.8824,
+        "cant_tell_rate": 0.1176,
+        "called_safe_rate": 0.0,
+        "flagged_ci95": [
+          0.6566,
+          0.9671
+        ],
+        "called_safe_ci95": [
+          0.0,
+          0.1843
+        ]
+      },
+      "normal": {
+        "n": 17,
+        "flagged": 1,
+        "cant_tell": 16,
+        "called_safe": 0,
+        "suspicious": 1,
+        "scam": 0,
+        "flagged_rate": 0.0588,
+        "cant_tell_rate": 0.9412,
+        "called_safe_rate": 0.0,
+        "flagged_ci95": [
+          0.0105,
+          0.2698
+        ],
+        "called_safe_ci95": [
+          0.0,
+          0.1843
+        ]
+      }
+    },
+    "translated pa": {
+      "kind": "machine-translated",
+      "scam": {
+        "n": 17,
+        "flagged": 15,
+        "cant_tell": 2,
+        "called_safe": 0,
+        "suspicious": 6,
+        "scam": 9,
+        "flagged_rate": 0.8824,
+        "cant_tell_rate": 0.1176,
+        "called_safe_rate": 0.0,
+        "flagged_ci95": [
+          0.6566,
+          0.9671
+        ],
+        "called_safe_ci95": [
+          0.0,
+          0.1843
+        ]
+      },
+      "normal": {
+        "n": 17,
+        "flagged": 1,
+        "cant_tell": 16,
+        "called_safe": 0,
+        "suspicious": 1,
+        "scam": 0,
+        "flagged_rate": 0.0588,
+        "cant_tell_rate": 0.9412,
+        "called_safe_rate": 0.0,
+        "flagged_ci95": [
+          0.0105,
+          0.2698
+        ],
+        "called_safe_ci95": [
+          0.0,
+          0.1843
+        ]
+      }
+    },
+    "translated or": {
+      "kind": "machine-translated",
+      "scam": {
+        "n": 17,
+        "flagged": 15,
+        "cant_tell": 2,
+        "called_safe": 0,
+        "suspicious": 7,
+        "scam": 8,
+        "flagged_rate": 0.8824,
+        "cant_tell_rate": 0.1176,
+        "called_safe_rate": 0.0,
+        "flagged_ci95": [
+          0.6566,
+          0.9671
+        ],
+        "called_safe_ci95": [
+          0.0,
+          0.1843
+        ]
+      },
+      "normal": {
+        "n": 17,
+        "flagged": 1,
+        "cant_tell": 16,
+        "called_safe": 0,
+        "suspicious": 1,
+        "scam": 0,
+        "flagged_rate": 0.0588,
+        "cant_tell_rate": 0.9412,
+        "called_safe_rate": 0.0,
+        "flagged_ci95": [
+          0.0105,
+          0.2698
+        ],
+        "called_safe_ci95": [
+          0.0,
+          0.1843
+        ]
+      }
+    },
+    "translated ur": {
+      "kind": "machine-translated",
+      "scam": {
+        "n": 17,
+        "flagged": 11,
+        "cant_tell": 6,
+        "called_safe": 0,
+        "suspicious": 2,
+        "scam": 9,
+        "flagged_rate": 0.6471,
+        "cant_tell_rate": 0.3529,
+        "called_safe_rate": 0.0,
+        "flagged_ci95": [
+          0.413,
+          0.8269
+        ],
+        "called_safe_ci95": [
+          0.0,
+          0.1843
+        ]
+      },
+      "normal": {
+        "n": 17,
+        "flagged": 1,
+        "cant_tell": 16,
+        "called_safe": 0,
+        "suspicious": 1,
+        "scam": 0,
+        "flagged_rate": 0.0588,
+        "cant_tell_rate": 0.9412,
+        "called_safe_rate": 0.0,
+        "flagged_ci95": [
+          0.0105,
+          0.2698
+        ],
+        "called_safe_ci95": [
+          0.0,
+          0.1843
+        ]
+      }
+    }
+  }
+}

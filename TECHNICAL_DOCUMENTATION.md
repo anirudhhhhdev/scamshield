@@ -28,6 +28,7 @@ Endpoints: [docs/API.md](docs/API.md). Numbers: [docs/RESULTS.md](docs/RESULTS.m
 | `rules.py` | 15 red-flag rules with negation in English and Hinglish |
 | `identifiers.py` | Finds phones, UPI IDs, links and e-mail addresses |
 | `urls.py`, `upi.py`, `emails.py` | Judge one link, UPI ID or e-mail address |
+| `indic.py` | Word lists that look for scam signs in Hindi, Marathi, Bengali, Telugu, Tamil, Kannada, Malayalam, Gujarati, Punjabi, Odia and Urdu; turns the signs into a score. The model is not used for these messages |
 | `community.py` | Counts reports that qualify. If the database does not answer in 1.5 seconds, the check goes on without them |
 | `privacy.py` | Masks one-time codes, card and account numbers before anything is saved |
 | `safebrowsing.py`, `mailer.py`, `outbound.py` | Optional outside services, off without a key |
@@ -78,6 +79,8 @@ explainable one ships.
 | `python -m ml.system_eval --split test` | The whole system as users see it: flagged, uncertain, called safe, with 95% ranges |
 | `python -m ml.report` | 5-fold cross-validation, classification reports, confusion matrices, ROC and precision-recall curves (needs `requirements-ml.txt`) |
 | `python -m ml.regression --split dev` | 59 hand-written messages |
+| `python -m ml.indic_eval --part test` | Messages in Indian scripts |
+| `node frontend/scripts/ocr-check.cjs` | The screenshot reader, on made-up pictures |
 | `python -m ml.data.audit` | Missing values, duplicates, overlap between training and test data |
 
 Each run writes a dated folder in `experiments/results/`. Test data is never used to choose anything; the one time a test result led to
@@ -102,6 +105,8 @@ A check takes about 5 ms of computing. If the model cannot be loaded, message ch
 |---|---|
 | `pages/Landing.tsx` | Introduction, checker, how it works, key features, safety advice |
 | `components/Analyzer.tsx` | Input, samples, loading and error states, sends the message |
+| `components/ScreenshotReader.tsx`, `lib/ocr.ts` | Reads a picture with Tesseract in the browser. The program and its language files are served by our own site (`scripts/copy-ocr.mjs`) and loaded only when used |
+| `pages/Help.tsx`, `lib/complaint.ts` | What to do after a scam; writes a complaint text in the browser |
 | `components/VerdictPanel.tsx`, `lib/verdict.ts` | Result words, reasons, advice, disclaimer, technical details |
 | `pages/` Links, Reports, History, Insights, Account, Model, Privacy | One page per feature |
 | `lib/api.ts` | All requests; "waking up" banner, retries, error texts |
@@ -115,4 +120,4 @@ A check takes about 5 ms of computing. If the model cannot be loaded, message ch
 - "Save to history" is a choice; codes and account numbers are masked first, and saved checks are deleted after 90 days.
 - Accounts can be exported and deleted by their owner. Passwords are stored only as bcrypt hashes.
 - Secrets live in the hosting settings. CI checks both package lists for known vulnerabilities.
-- There are no file uploads.
+- There are no file uploads. Screenshots are read in the browser, and the complaint form on the help page sends nothing.

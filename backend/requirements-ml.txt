@@ -1,5 +1,6 @@
 # Offline research only (ml.analysis, ml.plots, ml.transformer). The API does not need these.
 -r requirements-dev.txt
+pyarrow>=17  # ml.data.bengali
 matplotlib>=3.9
 torch>=2.4
 transformers>=4.45

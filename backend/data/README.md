@@ -31,6 +31,8 @@ python -m ml.data.registry --only uci_sms_spam
 | `synthetic_in` | **synthetic** | `ml/data/synthetic.py` (generator 2.1, seed 42) | MIT (this repo) | 10,364 | 5,920 / 4,444 | train / val / test |
 | `ushaar_ai_written` | **synthetic** | [Kalv/ushaar-sms-scam](https://huggingface.co/datasets/Kalv/ushaar-sms-scam) | CC BY 4.0 | 5,788 | 2,167 / 3,621 | train / val / test |
 | `indic_ai_written` | **synthetic** | [Ridham115/indian-scam-sms-synthetic-audited](https://huggingface.co/datasets/Ridham115/indian-scam-sms-synthetic-audited) | CC BY 4.0 | 1,580 | 797 / 783 | test only |
+| `bengali_sms` | real and written by its author | [shariul-islam/bengali-sms-smishing-dataset](https://huggingface.co/datasets/shariul-islam/bengali-sms-smishing-dataset) | MIT | 2,434 in Bengali letters | see below | word lists only, never the model |
+| `translated/` | **synthetic**, machine-translated | `ml/data/translate.py` | CC BY 4.0, as the originals | 306 practice, 900 test | half / half | word lists only, never the model |
 | `all_scam_spam_short` | real | [FredZhang7/all-scam-spam](https://huggingface.co/datasets/FredZhang7/all-scam-spam) | Apache-2.0 | 8,389 | 3,591 / 4,798 | test only |
 
 ## Quality checks
@@ -65,6 +67,18 @@ From `python -m ml.data.audit` ([saved run](../../experiments/results/data-audit
 - Written by AI models, by two different authors. They contain genuine-looking bank, tax and courier messages, which real data lacks.
 - `indic_ai_written` is never used for training. It is no longer a blind test: its result for the unreleased v2.2.0 led to adding
   `ushaar_ai_written`.
+
+### `bengali_sms`
+- SMS from Bangladesh, some collected and some written by the dataset's author, so it is not purely real data. Scams there differ from Indian
+  ones (bKash instead of UPI). It is the only labelled set in an Indian script with a clear licence that I found.
+- Its train and validation parts were used while writing the word lists in `app/services/indic.py`. Its test part was scored only at the end.
+
+### `translated/practice.csv` and `translated/test.csv`
+- **Synthetic twice over:** AI-written English messages, put through a translation model (MADLAD-400 3B, Apache-2.0) into Telugu, Tamil, Kannada,
+  Malayalam, Marathi, Gujarati, Punjabi, Odia and Urdu. They contain translation mistakes, and nobody who speaks the languages has checked them.
+- Originals: `ushaar_ai_written` (Kalv/ushaar-sms-scam) for practice and `indic_ai_written` (Ridham115/indian-scam-sms-synthetic-audited)
+  for the test, both CC BY 4.0. **Changes made:** a selection was translated and repeated sentences were removed.
+- The test file was created after the word lists were finished and was not read before it was scored.
 
 ### `synthetic_in`
 - Messages are built from hand-written templates in English and romanised Hindi, covering 14 categories. Slots are filled with banks, amounts, names, UPI handles and URLs, and typo/casing noise is added.

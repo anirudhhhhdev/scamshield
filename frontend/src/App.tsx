@@ -17,6 +17,7 @@ const Model = lazy(() => import("./pages/Model"));
 const Account = lazy(() => import("./pages/Account"));
 const ForgotPassword = lazy(() => import("./pages/ForgotPassword"));
 const ResetPassword = lazy(() => import("./pages/ResetPassword"));
+const Help = lazy(() => import("./pages/Help"));
 const Privacy = lazy(() => import("./pages/Privacy"));
 
 const KEYS: Record<string, string> = {
@@ -70,6 +71,7 @@ function Routed() {
       <Route path="/forgot-password" element={<Suspense fallback={wait("page")}><ForgotPassword /></Suspense>} />
       <Route path="/reset-password" element={<Suspense fallback={wait("page")}><ResetPassword /></Suspense>} />
       <Route path="/share" element={<ShareTarget />} />
+      <Route path="/help" element={<Suspense fallback={wait("help")}><Help /></Suspense>} />
       <Route path="/privacy" element={<Suspense fallback={wait("privacy")}><Privacy /></Suspense>} />
       <Route path="/model" element={<PublicLayout><Suspense fallback={wait("model card")}><Model /></Suspense></PublicLayout>} />
       <Route path="/app" element={<RequireAuth />}>

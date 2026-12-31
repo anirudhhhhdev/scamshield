@@ -127,6 +127,8 @@ table.t { width: 100%; border-collapse: collapse; font-size: 13px; }
 
 /* ---------- check page ---------- */
 .check-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(340px, .9fr); gap: var(--s5); align-items: start; }
+.ocr { display: grid; gap: 6px; border-top: 1px solid var(--rule); padding-top: var(--s3); }
+.ocr p { margin: 0; }
 .samples { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
 .chip { border: 1px dashed var(--rule-strong); background: transparent; border-radius: 2px; padding: 2px 8px; font-size: 12px; cursor: pointer; color: var(--ink-2); }
 .chip:hover { border-style: solid; color: var(--ink); }
@@ -327,3 +329,12 @@ details.tech[open] > summary { border-bottom: 1px solid var(--rule); }
 /* History: the date cell is the row's toggle button (keyboard + screen readers); looks like plain text */
 .row-toggle { background: none; border: 0; padding: 0; font: inherit; color: inherit; cursor: pointer; text-align: left; }
 .row-toggle:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+
+/* help page */
+.help-call, .help-cases { display: flex; flex-wrap: wrap; gap: var(--s2); align-items: center; margin: var(--s3) 0; }
+.help-cases .btn.on { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.help-steps { padding-left: 1.4em; display: grid; gap: var(--s2); max-width: 72ch; }
+.help-grid { margin-top: var(--s3); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s4); align-items: start; }
+.help-form { display: grid; gap: var(--s3); }
+.complaint { margin: 0; padding: var(--s4); white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; font-size: 14px; max-height: 480px; overflow: auto; }
+@media (max-width: 800px) { .help-grid { grid-template-columns: minmax(0, 1fr); } }

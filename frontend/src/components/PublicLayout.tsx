@@ -8,7 +8,7 @@ export default function PublicLayout({ children, className = "" }: { children: R
     <div className="landing">
       <header className="land-top">
         <Link to="/" className="brand" aria-label="ScamShield home"><ShieldMark /><span className="brand-name">ScamShield</span></Link>
-        <nav className="land-nav"><Link className="btn ghost sm" to="/">Check a message</Link></nav>
+        <nav className="land-nav" aria-label="Main"><Link className="btn ghost sm" to="/">Check a message</Link></nav>
       </header>
       <main className={`main ${className}`}>{children}</main>
       <Footer />

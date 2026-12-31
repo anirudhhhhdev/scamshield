@@ -24,3 +24,6 @@ dist-ssr
 *.sw?
 
 .vercel
+
+# copied from node_modules by scripts/copy-ocr.mjs
+public/assets/

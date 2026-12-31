@@ -8,6 +8,7 @@ export default function Footer() {
       <span>ScamShield is a student project, not a bank or government service.</span>
       <nav aria-label="Footer">
         <Link to="/#how-it-works">How it works</Link>
+        <Link to="/help">I've been scammed</Link>
         <Link to="/#stay-safe">Stay safe</Link>
         <Link to="/model">Model card</Link>
         <Link to="/privacy">Privacy</Link>

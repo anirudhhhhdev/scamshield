@@ -8,6 +8,8 @@ export const SAMPLES: { label: string; text: string; sender?: string }[] = [
   { label: "Delivery", sender: "JD-DLVRY",
     text: "Your Myntra order #OD4412098812 is out for delivery today. The delivery agent will call you before arriving." },
   { label: "Fake e-mail", text: "Subject: Account suspended\nDear customer, unusual activity was found in your Amazon account. Reply to amazon.support@gmail.com with your password within 24 hours or your account will be closed." },
+  { label: "తెలుగు లాటరీ", text: "అభినందనలు! మీరు రూ.25 లక్షల లాటరీ గెలుచుకున్నారు. ప్రాసెసింగ్ ఫీజు రూ.5000 చెల్లించండి: 9876543210" },
+  { label: "हिन्दी KYC", text: "आपका SBI खाता आज बंद हो जाएगा। तुरंत KYC अपडेट करें: http://sbi-kyc-verify.xyz" },
   { label: "Shop offer", text: "Big Weekend Sale at Reliance Trends! Flat 40% off on winter wear this Saturday and Sunday at your nearest store. T&C apply." },
 ];
 
