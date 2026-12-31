@@ -6,7 +6,7 @@ Last updated: 2026-12-31. Check the real state before relying on this.
 - **CURRENT DEVELOPMENT PHASE:** Finished; model 2.3.0 (PR #12) plus screenshot check, Indian languages and help page (PR #15)
 - **FULL STATUS:** [../SCAMSHIELD_PROGRESS.md](../SCAMSHIELD_PROGRESS.md); findings in [../PROJECT_AUDIT.md](../PROJECT_AUDIT.md)
 - **LAST TEST RESULTS:** [../TESTING_REPORT.md](../TESTING_REPORT.md)
-- **CURRENT ERRORS:** None known
+- **CURRENT ERRORS:** The live database refuses the API's login; see [BLOCKERS.md](BLOCKERS.md)
 - **GITHUB STATUS:** Branch `claude/sleepy-einstein-hh773f`; Dependabot PRs #3, #8 and #11 open
 - **ENVIRONMENT VARIABLE STATUS:** Set on Render; `BREVO_API_KEY`, `EMAIL_FROM` and `SAFE_BROWSING_API_KEY` are not set
 - **PENDING CONFIGURATIONS / BLOCKING ISSUES:** [BLOCKERS.md](BLOCKERS.md)
