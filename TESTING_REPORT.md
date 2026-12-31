@@ -108,3 +108,13 @@ Checked on 30 December 2026 after the release (commit `b136aad`), on https://sca
 | Browser tests on `main` in GitHub Actions | Pass | Pass | PASS |
 | Model page | Opens | Opens in a normal browser (checked by the owner on 31 December 2026). Automated browsers are stopped by Vercel's bot check | PASS (manual) |
 | Sign in, save a check, find it in history, delete it, insights, reports (31 December 2026, through the website address) | All work | All work | PASS |
+
+After the release of the screenshot check, Indian languages and help page (31 December 2026, commit `68c9574`):
+
+| Test | Expected | Actual | Result |
+|---|---|---|---|
+| Made-up Telugu screenshot, read in a real browser on the live site | Read on the device, flagged, only text sent | "Potential scam"; the one request sent held 226 characters of text | PASS |
+| Help page from the result, also at 375 px | 1930 link, message filled in, no sideways scrolling | Same | PASS |
+| Telugu lottery scam; Hindi "do not share your OTP"; English KYC scam; bank OTP alert | Flagged; uncertain; flagged; legitimate | Same | PASS |
+| Browser tests on `main` in GitHub Actions | Pass | Pass | PASS |
+| API health, demo sign-in | `ok`, 200 | `degraded`, 503: the database refuses the API's login | **FAIL**, began before this release; waits for the owner ([BLOCKERS](project/BLOCKERS.md)) |

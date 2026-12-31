@@ -28,6 +28,8 @@ train), `backend/models/scamshield-2.3.0.*`, `backend/tests`, `frontend/src` (La
 
 ## Known problems
 
+- **Open since 31 December 2026:** the live database refuses the API's login, so accounts, history, reports and the demo do not work. The owner must
+  match the password in Atlas and on Render ([project/BLOCKERS.md](project/BLOCKERS.md)). Message checks still work.
 - More false alarms on some normal messages than before; genuine Indian messages are needed to fix this.
 - The word lists for Indian languages miss scams that use other words, and no native speaker has checked them.
 - The screenshot reader misreads small or blurred pictures, mostly links.
@@ -35,7 +37,7 @@ train), `backend/models/scamshield-2.3.0.*`, `backend/tests`, `frontend/src` (La
 
 ## Deployment status
 
-Live since 30 December 2026 (pull request 12, commit `b136aad`): site on Vercel, API with model 2.3.0 on Render, database on MongoDB Atlas.
+Model 2.3.0 is live since 30 December 2026 (pull request 12); screenshot check, Indian languages and help page since 31 December (pull request 15, commit `68c9574`): site on Vercel, API with model 2.3.0 on Render, database on MongoDB Atlas.
 Live checks: section 6 of [TESTING_REPORT.md](TESTING_REPORT.md).
 
 ## Next actions

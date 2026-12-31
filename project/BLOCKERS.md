@@ -1,9 +1,10 @@
 # Waiting for the owner
 
-None of these stops the live site or the work in [NEXT_ACTIONS.md](NEXT_ACTIONS.md).
+The first item stops accounts, history, reports and the demo on the live site. Message checks, links, screenshots and the help page work without it.
 
 | Item | Needed from the owner |
 |---|---|
+| **P0: the database refuses the API's login** (since 31 December 2026, between 20:43 and 21:13 UTC) | The database user must exist in Atlas and its password must match the one inside `MONGO_URI` on Render; steps in `../docs/DEPLOYMENT.md` section 1. Then `/api/health` must say `ok` |
 | Database user maintenance and least privilege (A15) | Atlas access; steps in `../docs/DEPLOYMENT.md` section 1 |
 | Password reset emails (A10) | Built and off. Needs a Brevo key and a verified sender (`../docs/DEPLOYMENT.md` section 3) |
 | Google Safe Browsing (B8) | Built and off. Needs a Google API key (same section) |
