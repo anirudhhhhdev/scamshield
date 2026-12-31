@@ -1,4 +1,4 @@
-import { SAFE_CATEGORIES, type Analysis, type Verdict } from "./types";
+import { SAFE_CATEGORIES, type Analysis, type Flag, type Verdict } from "./types";
 
 /** Words shown to people. The API keeps Safe / Suspicious / Scam; no result is ever a promise. */
 export const VERDICT_LABEL: Record<Verdict, string> = {
@@ -11,9 +11,15 @@ export const UNSURE_LABEL = "Uncertain. Treat it with caution";
 export const DISCLAIMER =
   "This is an automated risk assessment. ScamShield can be wrong and cannot guarantee that a message is safe.";
 
+/** Strongest sign first. "Then asks you to pay" only makes sense after another sign, so it comes last. */
+export function hitFlags(a: Analysis): Flag[] {
+  const order = (f: Flag) => (f.id === "asks_action" ? -1 : f.weight);
+  return a.flags.filter((f) => f.hit).sort((x, y) => order(y) - order(x));
+}
+
 /** One-line reason for the simple view: the strongest red flag, or what the model saw. */
 export function reasonLine(a: Analysis): string {
-  const hit = [...a.flags].filter((f) => f.hit).sort((x, y) => y.weight - x.weight)[0];
+  const hit = hitFlags(a)[0];
   if (a.status === "insufficient_confidence") {
     return hit ? `${hit.label}, but there isn't enough to decide either way.`
       : a.abstain_reasons[0]?.text ?? "There isn't enough in this message to decide.";

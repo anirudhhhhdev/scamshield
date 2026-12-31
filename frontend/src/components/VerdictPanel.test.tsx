@@ -16,6 +16,25 @@ describe("VerdictPanel", () => {
     expect(screen.queryByTestId("abstain")).not.toBeInTheDocument();
   });
 
+  it("says that word lists decided, not the model, for a message in an Indian script", () => {
+    renderPanel(analysis({ language: "Telugu", confidence_level: "medium" }));
+    expect(screen.getByTestId("native-note")).toHaveTextContent("word lists for Telugu decided");
+    expect(screen.getByTestId("confidence")).toHaveTextContent("word lists only");
+    expect(screen.queryByText(/91\.0%/)).not.toBeInTheDocument();
+  });
+
+  it("shows no 0 score when nothing was found in such a message", () => {
+    renderPanel(analysis({ language: "Tamil", status: "insufficient_confidence", verdict: "Safe", score: 0, flags: [],
+      abstain_reasons: [{ id: "native_none", text: "We found no scam signs, but our checks for Tamil are basic." }] }));
+    expect(screen.getByTestId("reason")).toHaveTextContent("basic");
+    expect(screen.getByTestId("simple-verdict")).not.toHaveTextContent(/out of 100/);
+  });
+
+  it("links to the help page", () => {
+    renderPanel();
+    expect(screen.getByTestId("get-help")).toHaveAttribute("href", "/help");
+  });
+
   it("places meter ticks at the model's operating points, not fixed numbers", () => {
     renderPanel();
     const meter = screen.getByRole("meter");

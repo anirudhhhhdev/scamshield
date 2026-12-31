@@ -12,12 +12,12 @@ import argparse
 import json
 from datetime import datetime, timezone
 
-from . import indic_ai, scamspam, synthetic, uci, ushaar
+from . import bengali, indic_ai, scamspam, synthetic, uci, ushaar
 from .reported import ReportedEmail, ReportedSMS, letters_key
 from .schema import MANIFEST, PROCESSED_DIR, Record, counts, dedup_key, read_csv, sha256_file, write_csv
 
 DATASETS = {synthetic.NAME: synthetic, uci.NAME: uci, ReportedSMS.NAME: ReportedSMS, ReportedEmail.NAME: ReportedEmail,
-            ushaar.NAME: ushaar, scamspam.NAME: scamspam, indic_ai.NAME: indic_ai}
+            ushaar.NAME: ushaar, scamspam.NAME: scamspam, indic_ai.NAME: indic_ai, bengali.NAME: bengali}
 
 
 def _manifest() -> dict:

@@ -107,7 +107,20 @@ flowchart TD
     S -->|37 to 63| UN[Uncertain]
     S -->|below 37| LE[Likely legitimate]
     FL[Safety floor: asks for OTP/PIN,<br/>collect request, remote-access app, prize hype, blackmail] -->|at least| SU
-    Q[Too short, mostly a link,<br/>or a script the model cannot read] --> UN
+    Q[Too short, mostly a link,<br/>or a script nobody here can read] --> UN
+```
+
+## Indian scripts and screenshots
+
+```mermaid
+flowchart TD
+    PIC[Picture of a message] -->|Tesseract, inside the browser;<br/>the picture is never uploaded| TXT[Text]
+    TYPED[Typed or pasted text] --> TXT
+    TXT --> API[API]
+    API -->|English or Hinglish| M[Model + rules, as above]
+    API -->|mostly Hindi, Telugu, Tamil ... letters| WL[Word lists for scam signs<br/>+ link, UPI and phone checks]
+    WL -->|enough signs| BAD[Potential scam or Needs verification]
+    WL -->|few or no signs| UNC[Uncertain, never Likely legitimate]
 ```
 
 ## Deployment

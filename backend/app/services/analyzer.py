@@ -19,11 +19,16 @@ SAFETY_FLOOR rule fires (asks for OTP/PIN, collect request, remote-access app) t
 at least Suspicious. A second one: if Google Safe Browsing (optional, see safebrowsing.py) lists a
 link in the message, the verdict is Scam.
 
+Messages mostly in an Indian script (Hindi, Telugu, Tamil ...): the model never learned these, so its
+number is ignored and the score comes from the word lists alone:
+    score = 100 * (1 - (1 - w1) * (1 - w2) * ... * (1 - C)),  weights in indic.WEIGHTS
+Such a message is flagged, or it is "uncertain" - it is never called safe.
+
 Abstention ("insufficient confidence") - the verdict band is still computed, but
 `status` becomes "insufficient_confidence" when the model should not decide:
     too_short        fewer than 3 words or 8 letters, and no rule / report evidence
-    non_latin_script >30% of letters are non-Latin (training data is English + romanised Hindi),
-                     unless rules or reports give strong evidence
+    non_latin_script >30% of letters are non-Latin and no sign was found (or the script is not covered)
+    native_mixed     Indian script, some signs but not enough to flag it
     mostly_url       >70% of the text is a link and the link checks found nothing risky
     uncertain_model  the score lies between "safe enough" and "suspicious" (from v2.2.0: from
                      `uncertain_score` up to `suspicious_score`). Older cards: the model probability is
@@ -36,7 +41,7 @@ import math
 from ml.preprocess import quality_signals
 from ml.templates import CATEGORY_LABELS, SAFE_CATEGORIES, SCAM_CATEGORIES
 
-from . import rules, safebrowsing
+from . import indic, rules, safebrowsing
 from .classifier import ScamModel, get_model
 
 MIN_WORDS = 3
@@ -48,6 +53,8 @@ STRONG_RULES = 0.25
 REASON_TEXT = {
     "too_short": "The message is too short to judge from its wording.",
     "non_latin_script": "Most of the text is in a script the model was not trained on (it knows English and romanised Hindi).",
+    "native_none": "We found no scam signs, but our checks for {language} are basic, so we can't call it safe.",
+    "native_mixed": "We found some warning signs, but not enough to call it a scam. Our checks for {language} are basic.",
     "mostly_url": "The message is mostly a link. Check the link itself on the UPI & Links page.",
     "uncertain_model": "The signs are mixed: too many for a normal message, too few to call it a scam.",
 }
@@ -139,6 +146,13 @@ def verdict_for(score: float, ops: dict, hits: set[str] | frozenset[str] = froze
     return "Safe"
 
 
+def native_reasons(q: dict, verdict: str, hits: set[str], risky_ident: bool) -> list[str]:
+    """An Indian-script message is flagged or left open; the checks are too basic to call one safe."""
+    if verdict != "Safe":
+        return []
+    return ["native_mixed" if hits or risky_ident else "too_short" if q["n_words"] < MIN_WORDS else "native_none"]
+
+
 def in_doubt(p: float, score: float, verdict: str, evidence: bool, ops: dict) -> bool:
     """Is this message in the zone where we should not pretend to know?"""
     if "uncertain_score" in ops:  # v2.2.0: a zone of the final score, just below Suspicious
@@ -173,6 +187,7 @@ def analyze(text: str, sender: str | None, report_counts: dict[tuple[str, str], 
         f.pop("notes", None)
     q = quality_signals(text)
 
+    language = indic.language_of(text) if q["non_latin_ratio"] > MAX_NON_LATIN else None
     p = pred.scam_probability
     R = rules_component(flags)
     n_max = 0
@@ -186,8 +201,15 @@ def analyze(text: str, sender: str | None, report_counts: dict[tuple[str, str], 
                                  "rule": "community_report"})
     C = community_component(n_max)
     fusion = model.card.get("fusion") or {}
-    if fusion.get("type") == "learned":
-        hits = {f["id"]: f["weight"] for f in flags if f["hit"]}
+    hits = {f["id"]: f["weight"] for f in flags if f["hit"]}
+    if language:
+        links = {it["analysis"]["risk"] for it in idents if it["kind"] in ("url", "upi_link")}
+        risk = next((r for r in ("high", "medium") if r in links), "low")
+        score = int(round(100 * indic.combine(set(hits), risk, "asks_action" in hits, C)))
+        for f in flags:  # show the points that were really used for this message
+            if f["hit"]:
+                f["weight"] = indic.points(f["id"], risk)
+    elif fusion.get("type") == "learned":
         score = int(round(100 * fuse_learned(p, hits, C, fusion)))
     else:
         score = int(round(100 * fuse(p, R, C)))
@@ -199,9 +221,12 @@ def analyze(text: str, sender: str | None, report_counts: dict[tuple[str, str], 
                                "rule": "safe_browsing"})
     if listed_links:
         score = max(score, ops["scam_score"])
-    verdict = verdict_for(score, ops, {f["id"] for f in flags if f["hit"]})
+    verdict = verdict_for(score, ops, set(hits))
     risky_ident = any(it["analysis"]["risk"] in ("high", "medium") for it in idents)
-    reasons = abstain_reasons(q, p, R, C, risky_ident, ops, score, verdict)
+    if language:
+        reasons = native_reasons(q, verdict, set(hits), risky_ident)
+    else:
+        reasons = abstain_reasons(q, p, R, C, risky_ident, ops, score, verdict)
     status = "insufficient_confidence" if reasons else "decided"
 
     flags.append({"id": "community_report",
@@ -223,11 +248,17 @@ def analyze(text: str, sender: str | None, report_counts: dict[tuple[str, str], 
     elif verdict == "Safe" and category in SCAM_CATEGORIES:
         category = best_safe
 
+    guess = indic.category(text, set(hits)) if language else None
+    if guess:
+        category = guess
+
     band = ops["uncertain_band"]
     model_says_scam = p >= ops["model_threshold"]
     in_band = band["low"] <= p <= band["high"] and "uncertain_score" not in ops
     if reasons or in_band:
         level = "low"
+    elif language:
+        level = "medium"  # word lists only, no model behind it
     elif model_says_scam == (verdict != "Safe"):
         level = "high"
     else:
@@ -243,20 +274,21 @@ def analyze(text: str, sender: str | None, report_counts: dict[tuple[str, str], 
             advice.append("One or more red flags were found - read the checklist before acting.")
 
     advice = notes + advice  # B2: short caution tips (collect request, delivery code) come first
-    spans = report_spans + rule_spans + (pred.spans if p >= 0.25 or verdict != "Safe" else [])
+    spans = report_spans + rule_spans + (pred.spans if not language and (p >= 0.25 or verdict != "Safe") else [])
     top = sorted(probs.items(), key=lambda kv: -kv[1])[:3]
     return {
         "score": score,
         "verdict": verdict,
         "status": status,
-        "abstain_reasons": [{"id": r, "text": REASON_TEXT[r]} for r in reasons],
+        "abstain_reasons": [{"id": r, "text": REASON_TEXT[r].format(language=language)} for r in reasons],
         "scam_probability": round(p, 4),
+        "language": language,  # set when the word lists for an Indian script decided, not the model
         "confidence_level": level,
         "category": category,
         "category_label": CATEGORY_LABELS[category],
         "category_confidence": round(probs.get(category, 0.0), 3),
         "top_categories": [{"category": c, "label": CATEGORY_LABELS[c], "p": round(v, 3)} for c, v in top],
-        "components": {"model": round(p, 3), "rules": round(R, 3), "community": round(C, 3)},
+        "components": {"model": 0.0 if language else round(p, 3), "rules": round(R, 3), "community": round(C, 3)},
         "thresholds": {"suspicious": ops["suspicious_score"], "scam": ops["scam_score"],
                        "uncertain_from": ops.get("uncertain_score"),
                        "uncertain_low": band["low"], "uncertain_high": band["high"]},

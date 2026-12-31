@@ -1,4 +1,4 @@
-import { NavLink, Outlet } from "react-router-dom";
+import { Link, NavLink, Outlet } from "react-router-dom";
 import { BarChart3, Cpu, Flag, History, Link2, LogOut, MessageSquareWarning, UserCog } from "lucide-react";
 import { useAuth } from "../lib/auth";
 import Footer from "./Footer";
@@ -42,7 +42,8 @@ export default function Shell() {
         <div className="helpline">
           Lost money to a scam?
           <b>Call 1930</b>
-          or report at <a href="https://cybercrime.gov.in" target="_blank" rel="noreferrer">cybercrime.gov.in</a>
+          or report at <a href="https://cybercrime.gov.in" target="_blank" rel="noreferrer">cybercrime.gov.in</a>.{" "}
+          <Link to="/help">What to do now</Link>
         </div>
         <div className="side-foot">
           <div className="who" title={user?.email}>{user?.name}</div>

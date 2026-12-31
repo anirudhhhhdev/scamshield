@@ -46,6 +46,7 @@ Request: `{"text": "Dear customer, your account will be blocked today. Update KY
 | `score` | 0 to 100 | Risk score |
 | `scam_probability` | calibrated model output, before the rules | Technical details |
 | `flags`, `spans` | red flags, highlighted parts of the text | What we noticed |
+| `language` | set (for example `Telugu`) when word lists for an Indian script decided and the model was not used; otherwise `null` | Technical details |
 | `category`, `category_label` | guessed type | Technical details |
 | `advice` | what to do | shown under the result |
 

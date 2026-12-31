@@ -4,6 +4,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, field
 
+from . import indic
 from .emails import analyze_email
 from .identifiers import extract, norm_phone
 from .upi import analyze_upi, analyze_upi_link
@@ -11,9 +12,10 @@ from .urls import analyze_url
 
 # B4: negation anywhere in the sentence before (or inside) the match, English + Hindi/Hinglish.
 # Bare Hinglish "na" is left out on purpose: "bata do na" is a request tag, not a negation.
+# (messages in Indian scripts have their own word lists and negation, see indic.py)
 NEGATION_RE = re.compile(
     r"\b(do not|don't|dont|do n't|never|not|no one|nobody|mat|nahi|nahin|kabhi nahi|kabhi bhi nahi|"
-    r"na (?:bata|bhej|share|de)\w*|kisi ko(?: bhi)? (?:mat|na|nahi))\b|मत|नहीं|कभी नहीं|न बताएं", re.I)
+    r"na (?:bata|bhej|share|de)\w*|kisi ko(?: bhi)? (?:mat|na|nahi))\b", re.I)
 # "Don't panic, just share the OTP": a contrast word after the negation ends its scope
 CONTRAST_RE = re.compile(r"\b(but|just|only|bas|sirf|however|lekin|par)\b", re.I)
 SENTENCE_END = re.compile(r"[.!?\n।]")
@@ -64,12 +66,10 @@ TEXT_RULES = [
         r"\b(will be|has been|is)\s+(temporarily\s+)?(blocked|suspended|disconnected|deactivated|frozen|closed|locked)\b",
         r"\b(last|final) (chance|warning|reminder|notice)\b",
         r"\bexpires? (today|in \d+)",
-        r"(तुरंत|आज ही|खाता बंद|ब्लॉक हो जाएगा|बंद हो जाएगा)",
     ]),
     Rule("asks_secret", "Asks you to share an OTP, PIN, CVV or password", 0.40, [
         r"\b(share|send|tell|forward|provide|give|reply with|bata\w*|bhej\w*)\b[^.]{0,40}\b(otp|one time password|pin|cvv|password|verification code|\d-digit code|code)\b",
         r"\b(otp|verification code|pin)\b[^.]{0,30}\b(bata\w*|bhej\w*|forward|share kar\w*)\b",
-        r"(ओटीपी|otp|पिन)[^.।]{0,30}(बताएं|बताइए|बताओ|भेजें|भेजो|शेयर)",
     ], negatable=True),
     Rule("upi_collect", "'Collect request' or 'enter PIN to receive money'", 0.35, [
         r"\b(enter|put|daal\w*|type)\b[^.]{0,20}\b(upi )?pin\b[^.]{0,30}\b(receive|get|claim|credit|milenge|aa jayenge|receive ho)",
@@ -94,7 +94,6 @@ TEXT_RULES = [
         r"\b(drugs|mdma|narcotic\w*|illegal (items|goods)|fake passports?)\b",
         r"\b(case|fir|complaint)\b[^.]{0,20}\b(registered|filed|lodged|booked)\b",
         r"\b(join|stay on|be on|connect on)\b[^.]{0,25}\b(video|skype|whatsapp) call\b",
-        r"(पुलिस|गिरफ्तार|डिजिटल अरेस्ट)",
     ]),
     # pay-or-I-leak threats are never legitimate, so this one is part of the safety floor
     Rule("extortion", "Threatens to leak your photos or videos unless you pay", 0.30, [
@@ -112,12 +111,19 @@ TEXT_RULES = [
         r"\bearn\b[^.]{0,30}\b(daily|per day|roz|weekly|per task)\b",
         r"\b(work from home|ghar baithe|part[- ]time job)\b",
         r"\b\d+% (daily|return)",
-        r"(लॉटरी|इनाम|जीत गए)",
     ]),
     Rule("fee_first", "Asks for a fee before you receive money, a job or a prize", 0.15, [
         r"\b(processing|registration|joining|file|insurance|clearance|delivery|gst|training|withdrawal tax|security deposit|redelivery) (fee|charges?|tax)\b",
     ]),
 ]
+
+# Signs that only the Indian-script word lists look for (in English the ML model covers these ideas)
+INDIC_RULES = {
+    "service_block": ("Says there is a problem with an account, card, SIM or connection, or that it will be blocked", 0.50),
+    "verify_request": ("Asks you to verify, update or reset an account", 0.40),
+    "asks_details": ("Asks for bank, card or ID details", 0.45),
+    "asks_action": ("Then asks you to pay, open a link or call", 0.40),
+}
 
 FORMAT_RE = [
     re.compile(r"!{2,}"),
@@ -143,7 +149,7 @@ HARMLESS_SECRET_RE = re.compile(
     r"\b(wi-?fi|hotspot|wifi ka) (password|pass)\b|\b(promo|coupon|referral|discount|gift) code\b"
     r"|\bcode\s+[A-Z]{2,}[A-Z0-9]*\d+[A-Z0-9]*\b|\bto (your |all your )?friends\b", re.I)
 COLLECT_MENTION_RE = re.compile(r"\bcollect request\b", re.I)
-PRIZE_RE = re.compile(r"\b(you('ve| have)? won|winner|lucky draw|lottery|jeete)\b|जीत", re.I)
+PRIZE_RE = re.compile(r"\b(you('ve| have)? won|winner|lucky draw|lottery|jeete)\b", re.I)
 
 BRAND_RE = re.compile(r"\b(sbi|hdfc|icici|axis|kotak|pnb|bank|yono|paytm|phonepe|google pay|amazon|flipkart|"
                       r"electricity|bescom|bijli|india post|courier|rbi|npci|police|cbi|kbc|jio|airtel)\b", re.I)
@@ -157,8 +163,14 @@ def check(text: str, sender: str | None = None) -> tuple[list[dict], list[dict],
     spans: list[dict] = []
 
     notes: list[str] = []
+    native = indic.signs(text)
+    found = native.hits if native else {}
     for rule in TEXT_RULES:
         hits = rule.find(text)
+        if native:
+            if rule.negatable:
+                hits = [h for h in hits if not indic.negated(text, *h)]
+            hits = sorted(set(hits + found.get(rule.id, [])))
         if rule.id == "asks_secret" and hits:
             legit = LEGIT_RECIPIENT_RE.search(text) and not SCAM_RECIPIENT_RE.search(text)
             harmless = [h for h in hits if HARMLESS_SECRET_RE.search(text[max(0, h[0] - 10):h[1] + 25])]
@@ -172,6 +184,13 @@ def check(text: str, sender: str | None = None) -> tuple[list[dict], list[dict],
         spans += [{"start": s, "end": e, "text": text[s:e], "source": "rule", "rule": rule.id} for s, e in hits]
     if COLLECT_MENTION_RE.search(text) and not next(f for f in flags if f["id"] == "upi_collect")["hit"]:
         notes.append("A collect request takes money FROM you. Approve it only if you know the person and expect to pay.")
+
+    for rid, (label, weight) in INDIC_RULES.items():
+        hits = found.get(rid, [])
+        flags.append({"id": rid, "label": label, "hit": bool(hits), "weight": weight if hits else 0.0})
+        spans += [{"start": s, "end": e, "text": text[s:e], "source": "rule", "rule": rid} for s, e in hits]
+    # urgency alone is not enough: "hurry, the sale ends today" with a link is ordinary advertising
+    scam_idea = native and any(f["hit"] and f["id"] != "urgency" for f in flags)
 
     # identifiers -> link / UPI rules
     idents = extract(text)
@@ -199,6 +218,12 @@ def check(text: str, sender: str | None = None) -> tuple[list[dict], list[dict],
         if a["risk"] in ("high", "medium") or asks_payment:
             spans.append({"start": it["start"], "end": it["end"], "text": it["raw"], "source": "rule",
                           "rule": {"url": "risky_link", "email": "risky_email"}.get(it["kind"], "personal_upi")})
+
+    urls = [i for i in idents if i["kind"] == "url"]  # opening an official website is fine
+    if scam_idea and (native.action or any(i["kind"] in ("url", "phone", "upi", "upi_link") for i in idents)) \
+            and not (urls and all(i["analysis"].get("official_brand") for i in urls) and len(urls) == len(idents)):
+        next(f for f in flags if f["id"] == "asks_action").update(hit=True, weight=INDIC_RULES["asks_action"][1])
+        spans += [{"start": s, "end": e, "text": text[s:e], "source": "rule", "rule": "asks_action"} for s, e in native.action]
 
     link_w = 0.0
     if link_hit:

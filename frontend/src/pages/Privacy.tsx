@@ -7,11 +7,15 @@ export default function Privacy() {
     <PublicLayout className="prose">
       <div data-testid="privacy">
         <h1>Privacy</h1>
-        <p className="muted small">Last updated 26 December 2026. ScamShield is a student project run by one person, not a company.</p>
+        <p className="muted small">Last updated 31 December 2026. ScamShield is a student project run by one person, not a company.</p>
 
         <h2>Checking a message without an account</h2>
         <p>The text is analysed and the result is sent back to you. <b>Nothing is saved.</b> To stop abuse, your IP address is
           counted in the server's memory for up to a day (20 checks a minute, 300 a day) and is then forgotten.</p>
+
+        <h2>Screenshots and the help page</h2>
+        <p>A screenshot is read by a program that runs in your browser. <b>The picture never leaves your device</b>; only the
+          text in the message box is sent to be checked. What you type into the complaint form on the help page is not sent or saved either.</p>
 
         <h2>If you create an account</h2>
         <ul>

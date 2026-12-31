@@ -893,7 +893,7 @@
       }
     },
     "whole_system_test": {
-      "run": "system-test-v2.3.0-20261230-135356",
+      "run": "system-test-v2.3.0-20261231-214857",
       "sets": {
         "reported_sms": {
           "kind": "real",
@@ -1104,36 +1104,36 @@
           "kind": "synthetic",
           "scam": {
             "n": 797,
-            "flagged": 656,
-            "cant_tell": 93,
-            "called_safe": 48,
-            "suspicious": 49,
-            "scam": 607,
-            "flagged_rate": 0.8231,
-            "cant_tell_rate": 0.1167,
-            "called_safe_rate": 0.0602,
+            "flagged": 692,
+            "cant_tell": 58,
+            "called_safe": 47,
+            "suspicious": 81,
+            "scam": 611,
+            "flagged_rate": 0.8683,
+            "cant_tell_rate": 0.0728,
+            "called_safe_rate": 0.059,
             "flagged_ci95": [
-              0.7951,
-              0.848
+              0.843,
+              0.89
             ],
             "called_safe_ci95": [
-              0.0457,
-              0.0789
+              0.0446,
+              0.0775
             ]
           },
           "normal": {
             "n": 783,
-            "flagged": 130,
-            "cant_tell": 137,
+            "flagged": 132,
+            "cant_tell": 135,
             "called_safe": 516,
-            "suspicious": 42,
-            "scam": 88,
-            "flagged_rate": 0.166,
-            "cant_tell_rate": 0.175,
+            "suspicious": 45,
+            "scam": 87,
+            "flagged_rate": 0.1686,
+            "cant_tell_rate": 0.1724,
             "called_safe_rate": 0.659,
             "flagged_ci95": [
-              0.1416,
-              0.1937
+              0.144,
+              0.1964
             ],
             "called_safe_ci95": [
               0.6251,
@@ -1176,7 +1176,7 @@
     "The 14-way scam type is learned ONLY from synthetic, template-generated Indian messages and was never checked on real ones.",
     "The reported scams come from public complaints. The data's publisher warns that some labels are wrong, and it hid links and numbers, so link checks cannot help on that test set.",
     "E-mail scores are optimistic: the phishing mails are from 2015-2025 and the normal ones from 2000-2002.",
-    "It reads English and Hindi written in English letters. Devanagari and other scripts get \"we can't tell\" unless the rules find strong evidence.",
+    "The model reads English and Hindi written in English letters. It is not used for messages in Hindi, Telugu and other Indian scripts: hand-made word lists look for scam signs there, and never call such a message safe.",
     "The scam probability assumes that scams and normal messages are equally common. In daily life scams are rarer, so it is a risk score for comparing messages, not the real chance of fraud.",
     "Scam scripts change quickly; the model only knows wording it has seen."
   ],

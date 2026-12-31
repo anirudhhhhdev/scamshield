@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { Link, useLocation, useSearchParams } from "react-router-dom";
-import { AtSign, Brain, EyeOff, Flag, Highlighter, Link2, ListChecks, MessageSquareWarning, ShieldAlert, Smartphone } from "lucide-react";
+import { AtSign, Brain, Camera, Languages, LifeBuoy, EyeOff, Flag, Highlighter, Link2, ListChecks, MessageSquareWarning, ShieldAlert, Smartphone } from "lucide-react";
 import { ShieldMark } from "../components/ShieldMark";
 import Analyzer from "../components/Analyzer";
 import DemoButton from "../components/DemoButton";
@@ -10,13 +10,16 @@ import { DISCLAIMER } from "../lib/verdict";
 
 const STEPS = [
   { icon: ListChecks, title: "Rules", text: "Hand-written checks for things scammers do: asking for an OTP or PIN, a UPI collect request, threats, fake urgency, look-alike links and unknown UPI handles." },
-  { icon: Brain, title: "A small ML model", text: "It compares the wording with thousands of real scam messages reported by the public, everyday messages and Indian examples written for this project. It also guesses the scam type." },
+  { icon: Brain, title: "A small ML model", text: "For English and Hinglish, it compares the wording with thousands of real scam messages reported by the public, everyday messages and Indian examples written for this project. It also guesses the scam type." },
   { icon: Flag, title: "Community reports", text: "Numbers, UPI IDs and links reported by at least 3 different accounts older than a day add to the score. Reports are unverified." },
   { icon: ShieldAlert, title: "Safety floor and “uncertain”", text: "A message that asks for an OTP/PIN or threatens to leak photos is never shown as likely legitimate. When the signs are mixed, the answer is “Uncertain”, not a guess." },
 ];
 
 const FEATURES = [
   { icon: MessageSquareWarning, title: "SMS, WhatsApp and e-mail", text: "Paste any message in English or Hinglish and get a clear answer in seconds." },
+  { icon: Camera, title: "Check a screenshot", text: "Choose a picture of a message. The words are read on your own device, so the picture is never uploaded." },
+  { icon: Languages, title: "Indian languages", text: "Looks for scam signs in Hindi, Bengali, Marathi, Telugu, Tamil, Gujarati, Urdu, Kannada, Odia, Malayalam and Punjabi. These checks are basic, so it never calls such a message safe." },
+  { icon: LifeBuoy, title: "Help after a scam", text: "What to do in the first hour, and a complaint text ready to copy for cybercrime.gov.in." },
   { icon: Highlighter, title: "Reasons, not just a score", text: "See the warning signs and the words that raised the score, then what to do next." },
   { icon: Link2, title: "Link and UPI checks", text: "Finds look-alike websites, short links, fake UPI handles and risky payment requests." },
   { icon: AtSign, title: "E-mail address checks", text: "Warns when a “bank” writes from a free address or a look-alike domain." },
@@ -62,6 +65,7 @@ export default function Landing() {
         <section className="hero">
           <h1>Got a strange SMS, WhatsApp message or e-mail? Paste it here before you click, pay or share a code.</h1>
           <p className="muted">Free, no sign-up needed. Messages checked here are not saved.</p>
+          <p><b>Already paid or shared a code?</b> <Link to="/help" data-testid="help-link">See what to do right now</Link></p>
           <div className="hero-actions">
             {!user && <DemoButton />}
             {!user && <Link className="linkbtn" to="/login?mode=register">Create an account for history and reports</Link>}
@@ -112,7 +116,8 @@ export default function Landing() {
           <p>
             <b>Already lost money or shared a code?</b> Call <a href="tel:1930" className="mono">1930</a> right away, tell your
             bank to block the account, and report it at{" "}
-            <a href="https://cybercrime.gov.in" target="_blank" rel="noreferrer">cybercrime.gov.in</a>.
+            <a href="https://cybercrime.gov.in" target="_blank" rel="noreferrer">cybercrime.gov.in</a>.{" "}
+            <Link to="/help">See the steps for your case</Link>.
           </p>
         </section>
       </main>

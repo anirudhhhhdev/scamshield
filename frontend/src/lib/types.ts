@@ -39,6 +39,8 @@ export type Analysis = {
   score: number;
   verdict: Verdict;
   status: AnalysisStatus;
+  /** set when word lists for an Indian script decided and the model was not used (missing in older saved checks) */
+  language?: string | null;
   abstain_reasons: { id: string; text: string }[];
   scam_probability: number;
   confidence_level: ConfidenceLevel;

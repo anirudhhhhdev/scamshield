@@ -4,6 +4,7 @@ import { ClipboardPaste, Save, Search } from "lucide-react";
 import { api } from "../lib/api";
 import { useToast } from "../lib/toast";
 import type { Analysis, CheckItem, ModelInfo } from "../lib/types";
+import ScreenshotReader from "./ScreenshotReader";
 import Highlight, { HighlightLegend } from "./Highlight";
 import VerdictPanel from "./VerdictPanel";
 import { VERDICT_LABEL } from "../lib/verdict";
@@ -18,6 +19,7 @@ export default function Analyzer({ guest = false, initialText = "", autoFocus = 
   const [running, setRunning] = useState(false);
   const [error, setError] = useState<{ key: string; msg: string } | null>(null);
   const [saving, setSaving] = useState(false);
+  const [picture, setPicture] = useState<File | null>(null);
   const [model, setModel] = useState<ModelInfo | null>(null);
   const toast = useToast();
   const seq = useRef(0);
@@ -102,6 +104,10 @@ export default function Analyzer({ guest = false, initialText = "", autoFocus = 
                 maxLength={2000}
                 placeholder="Paste the SMS, WhatsApp message or e-mail here"
                 onChange={(e) => setText(e.target.value)}
+                onPaste={(e) => {
+                  const img = [...e.clipboardData.files].find((f) => f.type.startsWith("image/"));
+                  if (img) { e.preventDefault(); setPicture(img); }
+                }}
                 autoFocus={autoFocus}
               />
             </label>
@@ -125,6 +131,7 @@ export default function Analyzer({ guest = false, initialText = "", autoFocus = 
                 </button>
               )}
             </div>
+            <ScreenshotReader file={picture} onFile={setPicture} onText={(t, from) => { setText(t); setSender(from ?? ""); }} />
             <div className="samples">
               <span className="muted small">Try:</span>
               {SAMPLES.map((s) => (
