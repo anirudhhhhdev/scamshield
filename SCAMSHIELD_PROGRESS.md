@@ -4,7 +4,7 @@ Read this file and [PROJECT_AUDIT.md](PROJECT_AUDIT.md) at the start of each ses
 live site before going on.
 
 - **Current stage:** finished; model 2.3.0 is live, with screenshot check, Indian languages and help page
-- **Last update:** 31 December 2026
+- **Last update:** 1 January 2027
 
 ## Completed
 
@@ -28,8 +28,6 @@ train), `backend/models/scamshield-2.3.0.*`, `backend/tests`, `frontend/src` (La
 
 ## Known problems
 
-- **Open since 31 December 2026:** the live database refuses the API's login, so accounts, history, reports and the demo do not work. The owner must
-  match the password in Atlas and on Render ([project/BLOCKERS.md](project/BLOCKERS.md)). Message checks still work.
 - More false alarms on some normal messages than before; genuine Indian messages are needed to fix this.
 - The word lists for Indian languages miss scams that use other words, and no native speaker has checked them.
 - The screenshot reader misreads small or blurred pictures, mostly links.

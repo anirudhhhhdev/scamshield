@@ -1,6 +1,5 @@
 # Next actions, in order
 
-0. **P0** When the owner has fixed the database login ([BLOCKERS.md](BLOCKERS.md)): check `/api/health`, demo sign-in, save and delete a check.
 1. **P1, when the owner has messages** Genuine Indian bank, courier and shop messages, with consent: measure false alarms
    (`cd backend && python -m ml.realworld eval --tag v2.3.0`), then retrain if needed.
 2. **P1, when speakers can help** Let native speakers read the word lists in `backend/app/services/indic.py` and correct them. Write new test
