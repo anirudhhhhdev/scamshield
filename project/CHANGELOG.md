@@ -1,5 +1,6 @@
 # Changelog
 
+- **2027-01-01** Fewer false alarms: a message that only sends you to your own branch or the official app is "Uncertain", not a scam. Retraining (2.4.0) was tried and rejected.
 - **2027-01-01** The owner corrected the database password; sign-in, history and reports work again after an outage since 31 December.
 - **2026-12-31** PR #15: check a screenshot (read in the browser), word lists for eleven Indian languages, help page for victims; a genuine Hindi "do not share your OTP" is no longer flagged.
 - **2026-12-30** Model 2.3.0 trained on real reported scams; e-mail address checks; clearer results; security headers; checks survive a database outage; new documents.

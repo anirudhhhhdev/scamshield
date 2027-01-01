@@ -39,6 +39,16 @@ Dataset names, hashes and row counts are recorded under `metrics.json → data`.
 - **Test** is scored once.
 - Calibrated models use GroupKFold on template ids, so a synthetic template never sits on both sides of a calibration fold.
 
+## Runs (2027-01-01, fewer false alarms)
+
+| Run | What it shows |
+|---|---|
+| `lodo_base-*`, `lodo_pairs-*`, `fusion-vlodo_*` | Trained without `ushaar_ai_written`, without and with the new look-alike messages |
+| `lookalike-pairs-train-v2.4.0-*`, `fusion-v2.4.0-*`, `system-val-v2.4.0-*` | Two candidates for 2.4.0, both rejected on validation. Only the first has a `system-val` folder |
+| `false-alarms-*`, `system-val-v2.3.0-20270101-061633`, `system-test-v2.3.0-20270101-062011` | The "own place" rule that is live |
+
+These runs were made before the code was committed (`git_dirty: true`).
+
 ## Runs (2026-12-30, model 2.3.0)
 
 | Run | What it shows |

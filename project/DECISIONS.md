@@ -16,3 +16,4 @@
 | A message in an Indian script is never "likely legitimate" | The word lists miss too much to promise that |
 | The complaint text on the help page is neither sent nor stored | It contains bank details |
 | Logistic regression stays | Random Forest and Gradient Boosting were worse on validation data |
+| Model 2.4.0 (trained on synthetic look-alikes) not released | It flagged fewer real scams on validation; see `../docs/RESULTS.md` |

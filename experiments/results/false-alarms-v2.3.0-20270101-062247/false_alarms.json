@@ -1,0 +1,170 @@
+{
+  "before": {
+    "false_alarm_messages": {
+      "kind": "hand-written",
+      "scam": {
+        "n": 16,
+        "flagged": 15,
+        "cant_tell": 0,
+        "called_safe": 1,
+        "suspicious": 1,
+        "scam": 14,
+        "flagged_rate": 0.9375,
+        "cant_tell_rate": 0.0,
+        "called_safe_rate": 0.0625,
+        "flagged_ci95": [
+          0.7167,
+          0.9889
+        ],
+        "called_safe_ci95": [
+          0.0111,
+          0.2833
+        ]
+      },
+      "normal": {
+        "n": 24,
+        "flagged": 4,
+        "cant_tell": 0,
+        "called_safe": 20,
+        "suspicious": 1,
+        "scam": 3,
+        "flagged_rate": 0.1667,
+        "cant_tell_rate": 0.0,
+        "called_safe_rate": 0.8333,
+        "flagged_ci95": [
+          0.0668,
+          0.3585
+        ],
+        "called_safe_ci95": [
+          0.6415,
+          0.9332
+        ]
+      }
+    },
+    "reported_sms": {
+      "kind": "real",
+      "scam": {
+        "n": 8470,
+        "flagged": 7408,
+        "cant_tell": 591,
+        "called_safe": 471,
+        "suspicious": 634,
+        "scam": 6774,
+        "flagged_rate": 0.8746,
+        "cant_tell_rate": 0.0698,
+        "called_safe_rate": 0.0556,
+        "flagged_ci95": [
+          0.8674,
+          0.8815
+        ],
+        "called_safe_ci95": [
+          0.0509,
+          0.0607
+        ]
+      },
+      "normal": {
+        "n": 799,
+        "flagged": 11,
+        "cant_tell": 10,
+        "called_safe": 778,
+        "suspicious": 7,
+        "scam": 4,
+        "flagged_rate": 0.0138,
+        "cant_tell_rate": 0.0125,
+        "called_safe_rate": 0.9737,
+        "flagged_ci95": [
+          0.0077,
+          0.0245
+        ],
+        "called_safe_ci95": [
+          0.9602,
+          0.9827
+        ]
+      }
+    }
+  },
+  "after": {
+    "false_alarm_messages": {
+      "kind": "hand-written",
+      "scam": {
+        "n": 16,
+        "flagged": 15,
+        "cant_tell": 0,
+        "called_safe": 1,
+        "suspicious": 1,
+        "scam": 14,
+        "flagged_rate": 0.9375,
+        "cant_tell_rate": 0.0,
+        "called_safe_rate": 0.0625,
+        "flagged_ci95": [
+          0.7167,
+          0.9889
+        ],
+        "called_safe_ci95": [
+          0.0111,
+          0.2833
+        ]
+      },
+      "normal": {
+        "n": 24,
+        "flagged": 3,
+        "cant_tell": 1,
+        "called_safe": 20,
+        "suspicious": 1,
+        "scam": 2,
+        "flagged_rate": 0.125,
+        "cant_tell_rate": 0.0417,
+        "called_safe_rate": 0.8333,
+        "flagged_ci95": [
+          0.0434,
+          0.31
+        ],
+        "called_safe_ci95": [
+          0.6415,
+          0.9332
+        ]
+      }
+    },
+    "reported_sms": {
+      "kind": "real",
+      "scam": {
+        "n": 8470,
+        "flagged": 7390,
+        "cant_tell": 609,
+        "called_safe": 471,
+        "suspicious": 631,
+        "scam": 6759,
+        "flagged_rate": 0.8725,
+        "cant_tell_rate": 0.0719,
+        "called_safe_rate": 0.0556,
+        "flagged_ci95": [
+          0.8652,
+          0.8794
+        ],
+        "called_safe_ci95": [
+          0.0509,
+          0.0607
+        ]
+      },
+      "normal": {
+        "n": 799,
+        "flagged": 11,
+        "cant_tell": 10,
+        "called_safe": 778,
+        "suspicious": 7,
+        "scam": 4,
+        "flagged_rate": 0.0138,
+        "cant_tell_rate": 0.0125,
+        "called_safe_rate": 0.9737,
+        "flagged_ci95": [
+          0.0077,
+          0.0245
+        ],
+        "called_safe_ci95": [
+          0.9602,
+          0.9827
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,15 @@
+error_type,p_scam,threshold,source,category,text,top_tokens
+false_positive,0.6627,0.3573,uci_sms_spam,,If I was I wasn't paying attention,'paying':+0.55 'attention':+0.49 'wasn':+0.33 'pay':+0.15 ' pay':+0.11 'payi':+0.08
+false_positive,0.5997,0.3573,uci_sms_spam,,You didnt complete your gist oh.,'your':+0.44 'complete':+0.42 'complete your':+0.37 'you':+0.25 'you':+0.15 'ete ':+0.14
+false_positive,0.5796,0.3573,uci_sms_spam,,Send me your id and password,'your':+0.31 'send':+0.20 'password':+0.18 'nd ':+0.13 'rd ':+0.10 'and':+0.09
+false_positive,0.5103,0.3573,uci_sms_spam,,WHORE YOU ARE UNBELIEVABLE.,'you are':+1.36 'you':+0.57 'ore':+0.09 'you':+0.09 'ore ':+0.08 ' you':+0.08
+false_positive,0.4829,0.3573,uci_sms_spam,,"Sir, I need AXIS BANK account no and bank address.",'account':+0.44 'bank':+0.28 'ban':+0.19 'need':+0.18 'bank ':+0.17 'bank':+0.15
+false_positive,0.4534,0.3573,uci_sms_spam,,Thats cool. i liked your photos. You are very sexy!,'sexy':+0.40 'you are':+0.39 'your':+0.29 'photos':+0.27 'sex':+0.18 'you':+0.16
+false_positive,0.4296,0.3573,uci_sms_spam,,Oh did you charge camera,'camera':+0.70 'charge':+0.53 'you':+0.23 'mera':+0.19 'ame':+0.17 'came':+0.13
+false_positive,0.4168,0.3573,uci_sms_spam,,"Tyler (getting an 8th) has to leave not long after 9, can you get here in like an hour?",'an':+0.38 'here':+0.37 'to':+0.26 'get':+0.15 'to leave':+0.14 'hour':+0.13
+false_positive,0.375,0.3573,uci_sms_spam,,It's é only $140 ard...É rest all ard $180 at least...Which is é price 4 é 2 bedrm ($900),'000':+0.56 '000':+0.27 '$00':+0.25 '$000':+0.23 ' $0':+0.22 ' $00':+0.19
+false_negative,0.0423,0.3573,uci_sms_spam,,"Do you realize that in about 40 years, we'll have thousands of old ladies running around with tattoos?",'that':-0.30 'll':-0.18 'around':-0.13 'in':-0.08 'do':-0.07 'eal':-0.06
+false_negative,0.1294,0.3573,uci_sms_spam,,"Hi babe its Chloe, how r u? I was smashed on saturday night, it was great! How was your weekend? U been missing me? SP visionsms.com Text stop to stop 150p/text",'how':-0.26 'its':-0.26 'stop to':-0.22 'weekend':-0.18 ' i ':-0.16 'great':-0.16
+false_negative,0.1463,0.3573,uci_sms_spam,,"SMS. ac Blind Date 4U!: Rodds1 is 21/m from Aberdeen, United Kingdom. Check Him out http://img. sms. ac/W/icmb3cktz8r7!-4 no Blind Dates send HIDE",'date':-0.37 'is 00':-0.34 'him':-0.29 'sms.':-0.18 's. ':-0.16 'out':-0.13
+false_negative,0.2948,0.3573,uci_sms_spam,,Monthly password for wap. mobsi.com is 391784. Use your wap phone not PC.,'444444':-0.59 'is 444444':-0.27 'use':-0.24 'p. ':-0.19 'monthly':-0.13 '4. ':-0.09
+false_negative,0.3028,0.3573,uci_sms_spam,,"Will u meet ur dream partner soon? Is ur career off 2 a flyng start? 2 find out free, txt HORO followed by ur star sign, e. g. HORO ARIES",'off':-0.22 ' u ':-0.16 'career':-0.13 'out':-0.12 't? ':-0.10 'meet':-0.10

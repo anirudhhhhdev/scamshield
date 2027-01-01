@@ -1,0 +1,1075 @@
+{
+  "models": {
+    "logreg_cal": {
+      "threshold_strategy": "max_f1 on val",
+      "val": {
+        "n": 3754,
+        "positives": 2169,
+        "threshold": 0.2747,
+        "precision": 0.9103,
+        "recall": 0.9783,
+        "f1": 0.9431,
+        "accuracy": 0.9318,
+        "false_positive_rate": 0.1319,
+        "roc_auc": 0.9818,
+        "pr_auc": 0.9871,
+        "confusion_matrix": [
+          [
+            1376,
+            209
+          ],
+          [
+            47,
+            2122
+          ]
+        ],
+        "brier": 0.0537,
+        "ece": 0.0423,
+        "reliability": [
+          {
+            "bin": "0.00-0.07",
+            "n": 1006,
+            "mean_predicted": 0.0183,
+            "fraction_positive": 0.0139
+          },
+          {
+            "bin": "0.07-0.13",
+            "n": 196,
+            "mean_predicted": 0.0946,
+            "fraction_positive": 0.0459
+          },
+          {
+            "bin": "0.13-0.20",
+            "n": 120,
+            "mean_predicted": 0.162,
+            "fraction_positive": 0.1083
+          },
+          {
+            "bin": "0.20-0.27",
+            "n": 97,
+            "mean_predicted": 0.2368,
+            "fraction_positive": 0.1031
+          },
+          {
+            "bin": "0.27-0.33",
+            "n": 80,
+            "mean_predicted": 0.297,
+            "fraction_positive": 0.5125
+          },
+          {
+            "bin": "0.33-0.40",
+            "n": 35,
+            "mean_predicted": 0.3687,
+            "fraction_positive": 0.6
+          },
+          {
+            "bin": "0.40-0.47",
+            "n": 50,
+            "mean_predicted": 0.4342,
+            "fraction_positive": 0.76
+          },
+          {
+            "bin": "0.47-0.53",
+            "n": 56,
+            "mean_predicted": 0.5053,
+            "fraction_positive": 0.6071
+          },
+          {
+            "bin": "0.53-0.60",
+            "n": 89,
+            "mean_predicted": 0.5666,
+            "fraction_positive": 0.6292
+          },
+          {
+            "bin": "0.60-0.67",
+            "n": 85,
+            "mean_predicted": 0.6329,
+            "fraction_positive": 0.6
+          },
+          {
+            "bin": "0.67-0.73",
+            "n": 93,
+            "mean_predicted": 0.7019,
+            "fraction_positive": 0.7419
+          },
+          {
+            "bin": "0.73-0.80",
+            "n": 93,
+            "mean_predicted": 0.7684,
+            "fraction_positive": 0.828
+          },
+          {
+            "bin": "0.80-0.87",
+            "n": 159,
+            "mean_predicted": 0.8386,
+            "fraction_positive": 0.9371
+          },
+          {
+            "bin": "0.87-0.93",
+            "n": 255,
+            "mean_predicted": 0.9051,
+            "fraction_positive": 0.9804
+          },
+          {
+            "bin": "0.93-1.00",
+            "n": 1340,
+            "mean_predicted": 0.9788,
+            "fraction_positive": 0.9978
+          }
+        ]
+      },
+      "val_by_dataset": {
+        "reported_email": {
+          "n": 449,
+          "positives": 198,
+          "threshold": 0.2747,
+          "precision": 0.9426,
+          "recall": 0.9949,
+          "f1": 0.9681,
+          "accuracy": 0.971,
+          "false_positive_rate": 0.0478,
+          "roc_auc": 0.9985,
+          "pr_auc": 0.9981,
+          "confusion_matrix": [
+            [
+              239,
+              12
+            ],
+            [
+              1,
+              197
+            ]
+          ],
+          "brier": 0.0179,
+          "ece": 0.032,
+          "reliability": [
+            {
+              "bin": "0.00-0.07",
+              "n": 222,
+              "mean_predicted": 0.0111,
+              "fraction_positive": 0.0
+            },
+            {
+              "bin": "0.07-0.13",
+              "n": 14,
+              "mean_predicted": 0.0949,
+              "fraction_positive": 0.0
+            },
+            {
+              "bin": "0.13-0.20",
+              "n": 3,
+              "mean_predicted": 0.1586,
+              "fraction_positive": 0.3333
+            },
+            {
+              "bin": "0.20-0.27",
+              "n": 1,
+              "mean_predicted": 0.2014,
+              "fraction_positive": 0.0
+            },
+            {
+              "bin": "0.27-0.33",
+              "n": 4,
+              "mean_predicted": 0.3082,
+              "fraction_positive": 0.25
+            },
+            {
+              "bin": "0.33-0.40",
+              "n": 2,
+              "mean_predicted": 0.371,
+              "fraction_positive": 0.0
+            },
+            {
+              "bin": "0.40-0.47",
+              "n": 5,
+              "mean_predicted": 0.43,
+              "fraction_positive": 0.4
+            },
+            {
+              "bin": "0.47-0.53",
+              "n": 5,
+              "mean_predicted": 0.5204,
+              "fraction_positive": 0.8
+            },
+            {
+              "bin": "0.53-0.60",
+              "n": 7,
+              "mean_predicted": 0.5786,
+              "fraction_positive": 0.8571
+            },
+            {
+              "bin": "0.60-0.67",
+              "n": 4,
+              "mean_predicted": 0.6414,
+              "fraction_positive": 0.75
+            },
+            {
+              "bin": "0.67-0.73",
+              "n": 2,
+              "mean_predicted": 0.7257,
+              "fraction_positive": 1.0
+            },
+            {
+              "bin": "0.73-0.80",
+              "n": 3,
+              "mean_predicted": 0.7863,
+              "fraction_positive": 1.0
+            },
+            {
+              "bin": "0.80-0.87",
+              "n": 8,
+              "mean_predicted": 0.8316,
+              "fraction_positive": 0.875
+            },
+            {
+              "bin": "0.87-0.93",
+              "n": 10,
+              "mean_predicted": 0.8996,
+              "fraction_positive": 1.0
+            },
+            {
+              "bin": "0.93-1.00",
+              "n": 159,
+              "mean_predicted": 0.9848,
+              "fraction_positive": 1.0
+            }
+          ]
+        },
+        "reported_sms": {
+          "n": 1037,
+          "positives": 942,
+          "threshold": 0.2747,
+          "precision": 0.9773,
+          "recall": 0.9597,
+          "f1": 0.9684,
+          "accuracy": 0.9431,
+          "false_positive_rate": 0.2211,
+          "roc_auc": 0.9578,
+          "pr_auc": 0.9949,
+          "confusion_matrix": [
+            [
+              74,
+              21
+            ],
+            [
+              38,
+              904
+            ]
+          ],
+          "brier": 0.0723,
+          "ece": 0.1192,
+          "reliability": [
+            {
+              "bin": "0.00-0.07",
+              "n": 69,
+              "mean_predicted": 0.0165,
+              "fraction_positive": 0.1594
+            },
+            {
+              "bin": "0.07-0.13",
+              "n": 20,
+              "mean_predicted": 0.0987,
+              "fraction_positive": 0.45
+            },
+            {
+              "bin": "0.13-0.20",
+              "n": 12,
+              "mean_predicted": 0.1709,
+              "fraction_positive": 0.8333
+            },
+            {
+              "bin": "0.20-0.27",
+              "n": 11,
+              "mean_predicted": 0.2152,
+              "fraction_positive": 0.7273
+            },
+            {
+              "bin": "0.27-0.33",
+              "n": 13,
+              "mean_predicted": 0.3074,
+              "fraction_positive": 0.7692
+            },
+            {
+              "bin": "0.33-0.40",
+              "n": 14,
+              "mean_predicted": 0.3651,
+              "fraction_positive": 0.9286
+            },
+            {
+              "bin": "0.40-0.47",
+              "n": 23,
+              "mean_predicted": 0.4309,
+              "fraction_positive": 0.9565
+            },
+            {
+              "bin": "0.47-0.53",
+              "n": 23,
+              "mean_predicted": 0.4955,
+              "fraction_positive": 0.8261
+            },
+            {
+              "bin": "0.53-0.60",
+              "n": 26,
+              "mean_predicted": 0.5651,
+              "fraction_positive": 0.8077
+            },
+            {
+              "bin": "0.60-0.67",
+              "n": 28,
+              "mean_predicted": 0.6342,
+              "fraction_positive": 0.9286
+            },
+            {
+              "bin": "0.67-0.73",
+              "n": 37,
+              "mean_predicted": 0.7001,
+              "fraction_positive": 0.973
+            },
+            {
+              "bin": "0.73-0.80",
+              "n": 29,
+              "mean_predicted": 0.7632,
+              "fraction_positive": 1.0
+            },
+            {
+              "bin": "0.80-0.87",
+              "n": 61,
+              "mean_predicted": 0.8374,
+              "fraction_positive": 1.0
+            },
+            {
+              "bin": "0.87-0.93",
+              "n": 116,
+              "mean_predicted": 0.9024,
+              "fraction_positive": 0.9914
+            },
+            {
+              "bin": "0.93-1.00",
+              "n": 555,
+              "mean_predicted": 0.9806,
+              "fraction_positive": 0.9946
+            }
+          ]
+        },
+        "synthetic_in": {
+          "n": 1494,
+          "positives": 932,
+          "threshold": 0.2747,
+          "precision": 0.8529,
+          "recall": 0.9957,
+          "f1": 0.9188,
+          "accuracy": 0.8902,
+          "false_positive_rate": 0.2847,
+          "roc_auc": 0.9715,
+          "pr_auc": 0.9835,
+          "confusion_matrix": [
+            [
+              402,
+              160
+            ],
+            [
+              4,
+              928
+            ]
+          ],
+          "brier": 0.0708,
+          "ece": 0.0716,
+          "reliability": [
+            {
+              "bin": "0.00-0.07",
+              "n": 158,
+              "mean_predicted": 0.0318,
+              "fraction_positive": 0.0
+            },
+            {
+              "bin": "0.07-0.13",
+              "n": 95,
+              "mean_predicted": 0.094,
+              "fraction_positive": 0.0
+            },
+            {
+              "bin": "0.13-0.20",
+              "n": 77,
+              "mean_predicted": 0.1606,
+              "fraction_positive": 0.026
+            },
+            {
+              "bin": "0.20-0.27",
+              "n": 73,
+              "mean_predicted": 0.2406,
+              "fraction_positive": 0.0274
+            },
+            {
+              "bin": "0.27-0.33",
+              "n": 60,
+              "mean_predicted": 0.2942,
+              "fraction_positive": 0.4667
+            },
+            {
+              "bin": "0.33-0.40",
+              "n": 13,
+              "mean_predicted": 0.3707,
+              "fraction_positive": 0.5385
+            },
+            {
+              "bin": "0.40-0.47",
+              "n": 18,
+              "mean_predicted": 0.4365,
+              "fraction_positive": 0.6667
+            },
+            {
+              "bin": "0.47-0.53",
+              "n": 26,
+              "mean_predicted": 0.5105,
+              "fraction_positive": 0.4231
+            },
+            {
+              "bin": "0.53-0.60",
+              "n": 50,
+              "mean_predicted": 0.5672,
+              "fraction_positive": 0.52
+            },
+            {
+              "bin": "0.60-0.67",
+              "n": 52,
+              "mean_predicted": 0.6314,
+              "fraction_positive": 0.4038
+            },
+            {
+              "bin": "0.67-0.73",
+              "n": 49,
+              "mean_predicted": 0.7028,
+              "fraction_positive": 0.551
+            },
+            {
+              "bin": "0.73-0.80",
+              "n": 57,
+              "mean_predicted": 0.7704,
+              "fraction_positive": 0.7544
+            },
+            {
+              "bin": "0.80-0.87",
+              "n": 84,
+              "mean_predicted": 0.8403,
+              "fraction_positive": 0.8929
+            },
+            {
+              "bin": "0.87-0.93",
+              "n": 117,
+              "mean_predicted": 0.908,
+              "fraction_positive": 0.9658
+            },
+            {
+              "bin": "0.93-1.00",
+              "n": 565,
+              "mean_predicted": 0.9745,
+              "fraction_positive": 1.0
+            }
+          ]
+        },
+        "uci_sms_spam": {
+          "n": 774,
+          "positives": 97,
+          "threshold": 0.2747,
+          "precision": 0.8532,
+          "recall": 0.9588,
+          "f1": 0.9029,
+          "accuracy": 0.9742,
+          "false_positive_rate": 0.0236,
+          "roc_auc": 0.9884,
+          "pr_auc": 0.9703,
+          "confusion_matrix": [
+            [
+              661,
+              16
+            ],
+            [
+              4,
+              93
+            ]
+          ],
+          "brier": 0.0167,
+          "ece": 0.0378,
+          "reliability": [
+            {
+              "bin": "0.00-0.07",
+              "n": 557,
+              "mean_predicted": 0.0176,
+              "fraction_positive": 0.0054
+            },
+            {
+              "bin": "0.07-0.13",
+              "n": 67,
+              "mean_predicted": 0.0941,
+              "fraction_positive": 0.0
+            },
+            {
+              "bin": "0.13-0.20",
+              "n": 28,
+              "mean_predicted": 0.1624,
+              "fraction_positive": 0.0
+            },
+            {
+              "bin": "0.20-0.27",
+              "n": 12,
+              "mean_predicted": 0.237,
+              "fraction_positive": 0.0
+            },
+            {
+              "bin": "0.27-0.33",
+              "n": 3,
+              "mean_predicted": 0.2926,
+              "fraction_positive": 0.6667
+            },
+            {
+              "bin": "0.33-0.40",
+              "n": 6,
+              "mean_predicted": 0.3718,
+              "fraction_positive": 0.1667
+            },
+            {
+              "bin": "0.40-0.47",
+              "n": 4,
+              "mean_predicted": 0.4482,
+              "fraction_positive": 0.5
+            },
+            {
+              "bin": "0.47-0.53",
+              "n": 2,
+              "mean_predicted": 0.5142,
+              "fraction_positive": 0.0
+            },
+            {
+              "bin": "0.53-0.60",
+              "n": 6,
+              "mean_predicted": 0.5539,
+              "fraction_positive": 0.5
+            },
+            {
+              "bin": "0.60-0.67",
+              "n": 1,
+              "mean_predicted": 0.6393,
+              "fraction_positive": 1.0
+            },
+            {
+              "bin": "0.67-0.73",
+              "n": 5,
+              "mean_predicted": 0.697,
+              "fraction_positive": 0.8
+            },
+            {
+              "bin": "0.73-0.80",
+              "n": 4,
+              "mean_predicted": 0.7642,
+              "fraction_positive": 0.5
+            },
+            {
+              "bin": "0.80-0.87",
+              "n": 6,
+              "mean_predicted": 0.8358,
+              "fraction_positive": 1.0
+            },
+            {
+              "bin": "0.87-0.93",
+              "n": 12,
+              "mean_predicted": 0.907,
+              "fraction_positive": 1.0
+            },
+            {
+              "bin": "0.93-1.00",
+              "n": 61,
+              "mean_predicted": 0.9866,
+              "fraction_positive": 1.0
+            }
+          ]
+        }
+      },
+      "test": {
+        "ushaar_all": {
+          "at_default": {
+            "n": 5644,
+            "positives": 2100,
+            "threshold": 0.5,
+            "precision": 0.5781,
+            "recall": 0.9567,
+            "f1": 0.7207,
+            "accuracy": 0.7241,
+            "false_positive_rate": 0.4137,
+            "roc_auc": 0.9004,
+            "pr_auc": 0.8418,
+            "confusion_matrix": [
+              [
+                2078,
+                1466
+              ],
+              [
+                91,
+                2009
+              ]
+            ],
+            "brier": 0.1923,
+            "ece": 0.2286,
+            "reliability": [
+              {
+                "bin": "0.00-0.07",
+                "n": 466,
+                "mean_predicted": 0.0339,
+                "fraction_positive": 0.0043
+              },
+              {
+                "bin": "0.07-0.13",
+                "n": 370,
+                "mean_predicted": 0.0963,
+                "fraction_positive": 0.0189
+              },
+              {
+                "bin": "0.13-0.20",
+                "n": 270,
+                "mean_predicted": 0.1652,
+                "fraction_positive": 0.0185
+              },
+              {
+                "bin": "0.20-0.27",
+                "n": 250,
+                "mean_predicted": 0.2323,
+                "fraction_positive": 0.052
+              },
+              {
+                "bin": "0.27-0.33",
+                "n": 256,
+                "mean_predicted": 0.3009,
+                "fraction_positive": 0.0391
+              },
+              {
+                "bin": "0.33-0.40",
+                "n": 230,
+                "mean_predicted": 0.3688,
+                "fraction_positive": 0.0957
+              },
+              {
+                "bin": "0.40-0.47",
+                "n": 214,
+                "mean_predicted": 0.4334,
+                "fraction_positive": 0.0794
+              },
+              {
+                "bin": "0.47-0.53",
+                "n": 227,
+                "mean_predicted": 0.5004,
+                "fraction_positive": 0.1233
+              },
+              {
+                "bin": "0.53-0.60",
+                "n": 235,
+                "mean_predicted": 0.5678,
+                "fraction_positive": 0.217
+              },
+              {
+                "bin": "0.60-0.67",
+                "n": 242,
+                "mean_predicted": 0.6355,
+                "fraction_positive": 0.2397
+              },
+              {
+                "bin": "0.67-0.73",
+                "n": 268,
+                "mean_predicted": 0.6983,
+                "fraction_positive": 0.3022
+              },
+              {
+                "bin": "0.73-0.80",
+                "n": 286,
+                "mean_predicted": 0.7687,
+                "fraction_positive": 0.3357
+              },
+              {
+                "bin": "0.80-0.87",
+                "n": 384,
+                "mean_predicted": 0.8364,
+                "fraction_positive": 0.4844
+              },
+              {
+                "bin": "0.87-0.93",
+                "n": 604,
+                "mean_predicted": 0.9039,
+                "fraction_positive": 0.6192
+              },
+              {
+                "bin": "0.93-1.00",
+                "n": 1342,
+                "mean_predicted": 0.9734,
+                "fraction_positive": 0.8569
+              }
+            ]
+          },
+          "at_tuned": {
+            "n": 5644,
+            "positives": 2100,
+            "threshold": 0.2747,
+            "precision": 0.4862,
+            "recall": 0.9867,
+            "f1": 0.6514,
+            "accuracy": 0.607,
+            "false_positive_rate": 0.6179,
+            "roc_auc": 0.9004,
+            "pr_auc": 0.8418,
+            "confusion_matrix": [
+              [
+                1354,
+                2190
+              ],
+              [
+                28,
+                2072
+              ]
+            ],
+            "brier": 0.1923,
+            "ece": 0.2286,
+            "reliability": [
+              {
+                "bin": "0.00-0.07",
+                "n": 466,
+                "mean_predicted": 0.0339,
+                "fraction_positive": 0.0043
+              },
+              {
+                "bin": "0.07-0.13",
+                "n": 370,
+                "mean_predicted": 0.0963,
+                "fraction_positive": 0.0189
+              },
+              {
+                "bin": "0.13-0.20",
+                "n": 270,
+                "mean_predicted": 0.1652,
+                "fraction_positive": 0.0185
+              },
+              {
+                "bin": "0.20-0.27",
+                "n": 250,
+                "mean_predicted": 0.2323,
+                "fraction_positive": 0.052
+              },
+              {
+                "bin": "0.27-0.33",
+                "n": 256,
+                "mean_predicted": 0.3009,
+                "fraction_positive": 0.0391
+              },
+              {
+                "bin": "0.33-0.40",
+                "n": 230,
+                "mean_predicted": 0.3688,
+                "fraction_positive": 0.0957
+              },
+              {
+                "bin": "0.40-0.47",
+                "n": 214,
+                "mean_predicted": 0.4334,
+                "fraction_positive": 0.0794
+              },
+              {
+                "bin": "0.47-0.53",
+                "n": 227,
+                "mean_predicted": 0.5004,
+                "fraction_positive": 0.1233
+              },
+              {
+                "bin": "0.53-0.60",
+                "n": 235,
+                "mean_predicted": 0.5678,
+                "fraction_positive": 0.217
+              },
+              {
+                "bin": "0.60-0.67",
+                "n": 242,
+                "mean_predicted": 0.6355,
+                "fraction_positive": 0.2397
+              },
+              {
+                "bin": "0.67-0.73",
+                "n": 268,
+                "mean_predicted": 0.6983,
+                "fraction_positive": 0.3022
+              },
+              {
+                "bin": "0.73-0.80",
+                "n": 286,
+                "mean_predicted": 0.7687,
+                "fraction_positive": 0.3357
+              },
+              {
+                "bin": "0.80-0.87",
+                "n": 384,
+                "mean_predicted": 0.8364,
+                "fraction_positive": 0.4844
+              },
+              {
+                "bin": "0.87-0.93",
+                "n": 604,
+                "mean_predicted": 0.9039,
+                "fraction_positive": 0.6192
+              },
+              {
+                "bin": "0.93-1.00",
+                "n": 1342,
+                "mean_predicted": 0.9734,
+                "fraction_positive": 0.8569
+              }
+            ]
+          }
+        }
+      },
+      "fit_seconds": 1.64
+    }
+  },
+  "system": {
+    "main_model": "logreg_cal",
+    "operating_points": {
+      "model_threshold": 0.2747,
+      "suspicious_score": 42,
+      "scam_score": 60,
+      "uncertain_band": {
+        "low": 0.0,
+        "high": 0.5747
+      },
+      "chosen_on": "val",
+      "rules": {
+        "suspicious": "highest risk-score cut-off with val recall >= 0.95",
+        "scam": "lowest risk-score cut-off with val precision >= 0.97",
+        "model_threshold": "max_f1 on val",
+        "uncertain_band": "narrowest band around model_threshold (half-width <= 0.3) with val selective accuracy >= 0.98; target met: False"
+      },
+      "val_selective": {
+        "low": 0.0,
+        "high": 0.5747,
+        "coverage": 0.5477,
+        "selective_accuracy": 0.9494,
+        "target_accuracy": 0.98,
+        "target_met": false,
+        "max_half_width_tried": 0.3
+      }
+    },
+    "test": {
+      "ushaar_all": {
+        "flag_if_suspicious_or_scam": {
+          "n": 5644,
+          "positives": 2100,
+          "threshold": 0.5,
+          "precision": 0.5553,
+          "recall": 0.9771,
+          "f1": 0.7082,
+          "accuracy": 0.7004,
+          "false_positive_rate": 0.4636,
+          "roc_auc": 0.7568,
+          "pr_auc": 0.5512,
+          "confusion_matrix": [
+            [
+              1901,
+              1643
+            ],
+            [
+              48,
+              2052
+            ]
+          ],
+          "brier": null,
+          "ece": null
+        },
+        "flag_if_scam": {
+          "n": 5644,
+          "positives": 2100,
+          "threshold": 0.6,
+          "precision": 0.6498,
+          "recall": 0.9419,
+          "f1": 0.7691,
+          "accuracy": 0.7895,
+          "false_positive_rate": 0.3008,
+          "roc_auc": 0.9296,
+          "pr_auc": 0.8953,
+          "confusion_matrix": [
+            [
+              2478,
+              1066
+            ],
+            [
+              122,
+              1978
+            ]
+          ],
+          "brier": null,
+          "ece": null
+        },
+        "verdict_counts": {
+          "Safe": 1949,
+          "Suspicious": 651,
+          "Scam": 3044
+        },
+        "abstention_uncertain_band": {
+          "abstained": 2027,
+          "coverage": 0.6409,
+          "model_accuracy_on_covered": 0.6055
+        }
+      }
+    }
+  },
+  "category": {},
+  "errors": {},
+  "data": {
+    "reported_email": {
+      "name": "reported_email",
+      "version": "HF revision 596ea9aab799",
+      "kind": "real",
+      "source_url": "https://huggingface.co/datasets/rasheq/scam-shield-sms",
+      "licence": "CC BY 4.0 (as declared by the publisher; it credits several upstream sources)",
+      "citation": "rasheq/scam-shield-sms; Agarwal et al. (2025) IMC; Mishra & Soni (2022) Mendeley Data; Nahapetyan et al. (2024) IEEE S&P; Nazario phishing corpus; Metsis et al. (2006) Enron-Spam",
+      "description": "Real e-mails: phishing (2015-2025) and Enron office mail (2000-2002). The two classes come from different decades and sources, so scores on it are optimistic.",
+      "labels": "label_binary only (scam=1, safe=0); adverts dropped; category is null",
+      "split": "the source's own template-grouped split, minus anything already in uci_sms_spam",
+      "raw_sha256": null,
+      "processed_file": "data/processed/reported_email.csv",
+      "processed_sha256": "cd51b53cbcf28ff2b9f7785302a55237dccaf7b8f6b6640562b0949f74f4bc4c",
+      "counts": {
+        "total": 4486,
+        "train": {
+          "rows": 3588,
+          "positive": 1584
+        },
+        "val": {
+          "rows": 449,
+          "positive": 198
+        },
+        "test": {
+          "rows": 449,
+          "positive": 198
+        }
+      },
+      "built_at": "2026-12-30T13:35:30+00:00"
+    },
+    "reported_sms": {
+      "name": "reported_sms",
+      "version": "HF revision 596ea9aab799",
+      "kind": "real",
+      "source_url": "https://huggingface.co/datasets/rasheq/scam-shield-sms",
+      "licence": "CC BY 4.0 (as declared by the publisher; it credits several upstream sources)",
+      "citation": "rasheq/scam-shield-sms; Agarwal et al. (2025) IMC; Mishra & Soni (2022) Mendeley Data; Nahapetyan et al. (2024) IEEE S&P; Nazario phishing corpus; Metsis et al. (2006) Enron-Spam",
+      "description": "Real SMS: scams reported by the public worldwide (many naming Indian banks) and normal messages. Links and numbers were hidden by the source and are removed here. Some labels are noisy.",
+      "labels": "label_binary only (scam=1, safe=0); adverts dropped; category is null",
+      "split": "the source's own template-grouped split, minus anything already in uci_sms_spam",
+      "raw_sha256": null,
+      "processed_file": "data/processed/reported_sms.csv",
+      "processed_sha256": "b2dd907a450d6641809576a601200fdc3cdce880e4ea5b37bde85663179a0a0b",
+      "counts": {
+        "total": 10302,
+        "train": {
+          "rows": 8232,
+          "positive": 7528
+        },
+        "val": {
+          "rows": 1037,
+          "positive": 942
+        },
+        "test": {
+          "rows": 1033,
+          "positive": 941
+        }
+      },
+      "built_at": "2026-12-30T13:35:29+00:00"
+    },
+    "synthetic_in": {
+      "name": "synthetic_in",
+      "version": "2.1",
+      "kind": "synthetic",
+      "source_url": null,
+      "licence": "MIT (generated by this repository)",
+      "description": "Templated Indian SMS/WhatsApp messages (English + romanised Hindi) in 14 categories, generated by ml/data/synthetic.py with a fixed seed. NOT real messages.",
+      "labels": "label_binary + category (14 classes)",
+      "split": "by template: index % 4 == 3 -> test, index % 8 == 1 -> val, else train",
+      "raw_sha256": null,
+      "processed_file": "data/processed/synthetic_in.csv",
+      "processed_sha256": "c368fb4e9abec56a5d770119a9cf7a7f05185890de4fa43b4f85a24afd20abc2",
+      "counts": {
+        "total": 10364,
+        "train": {
+          "rows": 6524,
+          "positive": 3635
+        },
+        "val": {
+          "rows": 1494,
+          "positive": 932
+        },
+        "test": {
+          "rows": 2346,
+          "positive": 1353
+        }
+      },
+      "built_at": "2026-12-20T12:37:23+00:00"
+    },
+    "uci_sms_spam": {
+      "name": "uci_sms_spam",
+      "version": "UCI id 228 (2011)",
+      "kind": "real",
+      "source_url": "https://archive.ics.uci.edu/static/public/228/sms+spam+collection.zip",
+      "licence": "CC BY 4.0",
+      "citation": "Almeida & Hidalgo (2011), SMS Spam Collection, UCI ML Repository, doi:10.24432/C5CC84",
+      "description": "5,574 English SMS labelled ham/spam (UK + Singapore). Binary label only.",
+      "labels": "label_binary only (spam=1); category is null",
+      "split": "exact duplicates removed, then stratified 70/15/15 (seed 13)",
+      "raw_sha256": "1587ea43e58e82b14ff1f5425c88e17f8496bfcdb67a583dbff9eefaf9963ce3",
+      "processed_file": "data/processed/uci_sms_spam.csv",
+      "processed_sha256": "2ca68eb35ab4420bcf9a967bef4916a36155bdf57b5d691441d8e1ccc305423d",
+      "counts": {
+        "total": 5159,
+        "train": {
+          "rows": 3611,
+          "positive": 449
+        },
+        "val": {
+          "rows": 774,
+          "positive": 97
+        },
+        "test": {
+          "rows": 774,
+          "positive": 96
+        }
+      },
+      "built_at": "2026-09-16T12:59:02+00:00"
+    },
+    "ushaar_ai_written": {
+      "name": "ushaar_ai_written",
+      "version": "HF revision 69cffd3057e2",
+      "kind": "synthetic",
+      "source_url": "https://huggingface.co/datasets/Kalv/ushaar-sms-scam",
+      "licence": "CC BY 4.0",
+      "description": "AI-written Indian scam messages and genuine look-alikes (English, Hinglish, Tanglish) by another author.",
+      "labels": "label_binary only (scam=1, safe=0); category is null",
+      "split": "the source's own scenario-grouped split; test = its separate hard set",
+      "raw_sha256": null,
+      "processed_file": "data/processed/ushaar_ai_written.csv",
+      "processed_sha256": "8129d327c732e0b606722e8d72800856f15d0650de534ea26f25e85c387ec06e",
+      "counts": {
+        "total": 5788,
+        "train": {
+          "rows": 5081,
+          "positive": 1897
+        },
+        "val": {
+          "rows": 563,
+          "positive": 203
+        },
+        "test": {
+          "rows": 144,
+          "positive": 67
+        }
+      },
+      "built_at": "2026-12-30T13:46:44+00:00"
+    }
+  },
+  "sizes": {
+    "train": 21955,
+    "val": 3754,
+    "ushaar_all": 5644,
+    "n_features": 32000
+  },
+  "seconds": 16.0
+}

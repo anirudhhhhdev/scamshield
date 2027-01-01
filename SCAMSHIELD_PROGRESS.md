@@ -24,11 +24,11 @@ train), `backend/models/scamshield-2.3.0.*`, `backend/tests`, `frontend/src` (La
 
 ## Tests
 
-281 backend, 55 website and 8 browser tests pass. Details, including four accepted failures: [TESTING_REPORT.md](TESTING_REPORT.md).
+291 backend, 55 website and 8 browser tests pass. Details, including four accepted failures: [TESTING_REPORT.md](TESTING_REPORT.md).
 
 ## Known problems
 
-- More false alarms on some normal messages than before; genuine Indian messages are needed to fix this.
+- More false alarms on some normal messages than before (lowered a little on 1 January 2027); genuine Indian messages are needed to fix this.
 - The word lists for Indian languages miss scams that use other words, and no native speaker has checked them.
 - The screenshot reader misreads small or blurred pictures, mostly links.
 - The API sleeps when idle, because the hosting is free.
