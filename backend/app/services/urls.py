@@ -73,6 +73,25 @@ def has_real_tld(host: str) -> bool:
     return bool(_EXTRACT(host.lower()).suffix)
 
 
+def looks_like_link(value: str) -> bool:
+    """False for ordinary words, so the link checker never answers "No issues found" about them."""
+    v = value.strip()
+    scheme = re.match(r"^https?://", v, re.I)
+    if re.search(r"\s", v) or ("://" in v and not scheme):
+        return False
+    try:
+        host = (urlsplit(v if scheme else "http://" + v).hostname or "").rstrip(".")
+    except ValueError:
+        return bool(scheme)  # a broken http address: analyze_url reports it as high risk
+    if has_real_tld(host):
+        return True
+    try:
+        ipaddress.ip_address(host)
+        return True
+    except ValueError:
+        return bool(scheme) and host.isdecimal()  # http://3232238085 is an IP address written as one number
+
+
 def analyze_url(value: str) -> dict:
     raw = value.strip()
     url = raw if re.match(r"^[a-z][a-z0-9+.\-]*://", raw, re.I) else "http://" + raw

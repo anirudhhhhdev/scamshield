@@ -204,8 +204,9 @@ table.t { width: 100%; border-collapse: collapse; font-size: 13px; }
 .catbars .bar { height: 10px; background: transparent; }
 .catbars .bar > span { border-radius: 0 2px 2px 0; }
 .catbars .bar > span.safe { background: #9fb5a3; }
-.tip { background: var(--ink); color: var(--paper); padding: 6px 10px; font-size: 12px; border-radius: 2px; }
-.tip div { display: flex; justify-content: space-between; gap: 16px; font-family: var(--mono); }
+/* chart tooltip; ".tip" alone is the advice line in a result */
+.chart-tip { background: var(--ink); color: var(--paper); padding: 6px 10px; font-size: 12px; border-radius: 2px; }
+.chart-tip div { display: flex; justify-content: space-between; gap: 16px; font-family: var(--mono); }
 .cm { border-collapse: collapse; font-family: var(--mono); font-size: 12px; }
 .cm td, .cm th { border: 1px solid var(--rule); padding: 4px 10px; text-align: right; }
 .cm th { font-weight: 500; color: var(--ink-3); }

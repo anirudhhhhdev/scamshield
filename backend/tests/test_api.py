@@ -144,3 +144,23 @@ def test_model_info(client):
     assert m["available"] and 0 < m["card"]["metrics"]["main_model_test"]["synthetic_test"]["f1"] <= 1
     # legacy summary fields were removed (B15)
     assert not {"heldout_binary", "heldout_category", "naive_random_split", "dataset"} & set(m)
+
+
+@pytest.mark.parametrize("value", [
+    "hello", "hello there friend", "your account will be blocked", "http://hello", "12345 67", "hello.",
+    "click http://hdfcbamk.com/login now", "foo://bar", "namaste@ok axis",
+])
+def test_lookup_says_so_when_the_text_is_not_a_link(client, value):
+    """Ordinary words used to get "No issues found", which reads like an all-clear."""
+    r = client.post("/api/lookup", json={"value": value})
+    assert r.status_code == 422 and "does not look like a link" in r.json()["detail"]
+
+
+@pytest.mark.parametrize("value, risk", [
+    ("onlinesbi.sbi", "low"), ("https://www.onlinesbi.sbi/login", "low"), ("bit.ly/3kycupd", "medium"),
+    ("http://hdfcbamk.com/login", "high"), ("http://192.168.10.5/kyc", "high"), ("192.168.10.5/kyc", "high"),
+    ("xn--sb-lka.com", "high"), ("http://3232238085/kyc", "medium"),
+])
+def test_lookup_still_checks_every_kind_of_link(client, value, risk):
+    r = client.post("/api/lookup", json={"value": value})
+    assert r.status_code == 200 and r.json()["kind"] == "url" and r.json()["risk"] == risk

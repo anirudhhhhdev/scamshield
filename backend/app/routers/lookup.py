@@ -7,12 +7,14 @@ from ..services import identifiers, safebrowsing
 from ..services.community import mask_phone, report_label, report_severity, report_summary_or_none
 from ..services.emails import analyze_email
 from ..services.upi import analyze_upi, analyze_upi_link
-from ..services.urls import analyze_url
+from ..services.urls import analyze_url, looks_like_link
 
 router = APIRouter(prefix="/api/lookup", tags=["lookup"])
 
 
 SEVERITY_RISK = {"high": "high", "medium": "medium"}
+NOT_A_LINK = ("This does not look like a link, UPI ID, e-mail address or phone number. Paste only the link, with its "
+              "ending such as .com or .in. To check a whole message, use the Check page.")
 
 
 @router.post("")
@@ -39,6 +41,8 @@ async def lookup(body: LookupIn, request: Request, user: dict | None = Depends(o
         if identifiers.detect_kind(value) != "email":
             raise HTTPException(422, "Not a valid e-mail address")
         result = analyze_email(value)
+    elif not looks_like_link(value):
+        raise HTTPException(422, NOT_A_LINK)
     else:
         result = analyze_url(value)
         listed, checked = await safebrowsing.check([value])

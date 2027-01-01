@@ -1,13 +1,13 @@
 # Testing report
 
-Run on 30 December 2026 for model 2.3.0; suites repeated on 31 December with the three new features. Only tests that were really run are listed. Live-site checks after the release are in
+Run on 30 December 2026 for model 2.3.0; suites repeated on 31 December with the three new features and on 1 January 2027 with two fixes. Only tests that were really run are listed. Live-site checks after the release are in
 [section 6](#6-live-site).
 
 ## 1. Automated suites
 
 | Suite | Command | Result |
 |---|---|---|
-| Backend tests | `cd backend && python -m pytest -q` | PASS, 291 tests |
+| Backend tests | `cd backend && python -m pytest -q` | PASS, 308 tests |
 | Backend style | `cd backend && ruff check .` | PASS |
 | Website tests | `cd frontend && npm test` | PASS, 55 tests |
 | Website types, style, build | `npx tsc -b`, `npx oxlint --deny-warnings`, `npm run build` | PASS |

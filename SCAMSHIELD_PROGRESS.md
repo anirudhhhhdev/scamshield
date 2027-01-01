@@ -15,6 +15,8 @@ live site before going on.
 5. Tests, cross-validation, data audit, accessibility audit, container test
 6. README and all documents
 7. Screenshot check, word lists for eleven Indian languages, help page with a complaint text (31 December)
+8. Two fixes (1 January): the link checker no longer answers "No issues found" for text that is not a link, and the advice line on
+   "Likely legitimate" results is readable again
 
 ## Files changed
 
@@ -24,7 +26,7 @@ train), `backend/models/scamshield-2.3.0.*`, `backend/tests`, `frontend/src` (La
 
 ## Tests
 
-291 backend, 55 website and 8 browser tests pass. Details, including four accepted failures: [TESTING_REPORT.md](TESTING_REPORT.md).
+308 backend, 55 website and 8 browser tests pass. Details, including four accepted failures: [TESTING_REPORT.md](TESTING_REPORT.md).
 
 ## Known problems
 
