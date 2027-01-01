@@ -4,6 +4,8 @@ All counts are on validation messages, made with the small scripts in this folde
 
 ## Flagged messages with no warning sign (model 2.3.0)
 
+This was run again after the "own place" rule was added, which moved one reported SMS to uncertain: 494 + 58 = 552 here, 553 before the rule.
+
 ```
 reported_sms       scam   n=942 Scam=733 Susp=62 | no-flag: Scam=494 Susp=58 | no-flag,no-ident flagged=499
 reported_sms       normal n=95 Scam=4 Susp=6 | no-flag: Scam=4 Susp=6 | no-flag,no-ident flagged=9
