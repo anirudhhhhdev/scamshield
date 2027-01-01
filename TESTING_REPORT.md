@@ -117,4 +117,5 @@ After the release of the screenshot check, Indian languages and help page (31 De
 | Help page from the result, also at 375 px | 1930 link, message filled in, no sideways scrolling | Same | PASS |
 | Telugu lottery scam; Hindi "do not share your OTP"; English KYC scam; bank OTP alert | Flagged; uncertain; flagged; legitimate | Same | PASS |
 | Browser tests on `main` in GitHub Actions | Pass | Pass | PASS |
-| API health, demo sign-in | `ok`, 200 | `degraded`, 503: the database refuses the API's login | **FAIL**, began before this release; waits for the owner ([BLOCKERS](project/BLOCKERS.md)) |
+| API health, demo sign-in | `ok`, 200 | `degraded`, 503: the database refuses the API's login | **FAIL**, began before this release; fixed by the owner on 1 January 2027 |
+| After the fix, 1 January 2027, through the website address: health, sign-up, sign-in, save, history, insights, reports, export, delete check, delete account, demo | All work | All work; the temporary test account was deleted | PASS |
