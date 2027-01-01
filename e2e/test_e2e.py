@@ -168,6 +168,8 @@ def test_full_journey(page: Page):
     page.get_by_test_id("message-input").fill(LEGIT_OTP)
     page.get_by_test_id("sender-input").fill("VM-HDFCBK")
     expect(page.get_by_test_id("verdict")).to_have_text("Likely legitimate")
+    # the advice line once took the dark chart-tooltip background and could not be read
+    expect(page.get_by_text("Still, never share an OTP or PIN")).to_have_css("background-color", "rgba(0, 0, 0, 0)")
     page.get_by_test_id("save-check").click()
     expect(page.get_by_test_id("toast").last).to_contain_text("Likely legitimate")
 
@@ -181,6 +183,10 @@ def test_full_journey(page: Page):
 
     # --- lookalike UPI ID
     nav(page, "UPI & Links")
+    page.get_by_test_id("lookup-input").fill("hello there friend")  # not a link: no all-clear
+    page.get_by_test_id("lookup-submit").click()
+    expect(page.get_by_role("alert")).to_contain_text("does not look like a link")
+    expect(page.get_by_test_id("lookup-risk")).to_have_count(0)
     page.get_by_test_id("lookup-input").fill("sbi.refund@okaxls")
     page.get_by_test_id("lookup-submit").click()
     expect(page.get_by_test_id("lookup-risk")).to_have_text("High risk")

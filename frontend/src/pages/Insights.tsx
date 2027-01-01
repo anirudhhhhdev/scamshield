@@ -32,7 +32,7 @@ function DayTip({ active, payload, label }: { active?: boolean; payload?: { name
   if (!active || !payload || !label) return null;
   const total = payload.reduce((s, p) => s + p.value, 0);
   return (
-    <div className="tip">
+    <div className="chart-tip">
       <div style={{ marginBottom: 4 }}><b>{fmtDay(label)}</b><span>{total} checks</span></div>
       {[...payload].reverse().map((p) => <div key={p.name}><span>{p.name}</span><span>{p.value}</span></div>)}
     </div>

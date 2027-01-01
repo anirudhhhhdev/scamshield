@@ -1,5 +1,6 @@
 # Changelog
 
+- **2027-01-01** The link checker answers "This does not look like a link" for ordinary words instead of "No issues found"; the advice line on "Likely legitimate" results is readable again.
 - **2027-01-01** Fewer false alarms: a message that only sends you to your own branch or the official app is "Uncertain", not a scam. Retraining (2.4.0) was tried and rejected.
 - **2027-01-01** The owner corrected the database password; sign-in, history and reports work again after an outage since 31 December.
 - **2026-12-31** PR #15: check a screenshot (read in the browser), word lists for eleven Indian languages, help page for victims; a genuine Hindi "do not share your OTP" is no longer flagged.
