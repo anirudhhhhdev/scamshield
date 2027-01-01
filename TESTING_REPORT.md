@@ -7,7 +7,7 @@ Run on 30 December 2026 for model 2.3.0; suites repeated on 31 December with the
 
 | Suite | Command | Result |
 |---|---|---|
-| Backend tests | `cd backend && python -m pytest -q` | PASS, 281 tests |
+| Backend tests | `cd backend && python -m pytest -q` | PASS, 291 tests |
 | Backend style | `cd backend && ruff check .` | PASS |
 | Website tests | `cd frontend && npm test` | PASS, 55 tests |
 | Website types, style, build | `npx tsc -b`, `npx oxlint --deny-warnings`, `npm run build` | PASS |
@@ -29,10 +29,10 @@ Run on 30 December 2026 for model 2.3.0; suites repeated on 31 December with the
 | Cut-offs | Mistake limits hold on validation data | They hold | PASS |
 | Hand-written development messages | At least 33 of 35 | 33 of 35 | PASS, 2 known failures |
 | Hand-written held-out messages | At least the old 22 of 24 | 23 of 24 | PASS |
-| Real scam SMS flagged | More than the old 35.2% | 85.7% | PASS |
+| Real scam SMS flagged | More than the old 35.2% | 85.5% (85.7% before 1 January 2027) | PASS |
 | Real normal SMS flagged | No more than the old 3 of 92 | 8 of 92 | **FAIL**, accepted and documented |
 | UCI classifier F1 | No worse than 0.979 | 0.924 | **FAIL**, accepted and documented |
-| Genuine-looking Indian messages (synthetic) flagged | No more than 10.6% | 16.9% | **FAIL**, accepted and documented |
+| Genuine-looking Indian messages (synthetic) flagged | No more than 10.6% | 15.4% (16.9% before 1 January 2027) | **FAIL**, accepted and documented |
 | Scams in Indian scripts flagged (blind translated test, synthetic) | More than the old 22.7% | 64.4% | PASS |
 | Normal messages in Indian scripts flagged (same test) | No more than the old 0% | 5.1% | **FAIL**, accepted and documented |
 | Results on the English test sets | Unchanged | Unchanged | PASS |

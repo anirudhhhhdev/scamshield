@@ -33,6 +33,7 @@ python -m ml.data.registry --only uci_sms_spam
 | `indic_ai_written` | **synthetic** | [Ridham115/indian-scam-sms-synthetic-audited](https://huggingface.co/datasets/Ridham115/indian-scam-sms-synthetic-audited) | CC BY 4.0 | 1,580 | 797 / 783 | test only |
 | `bengali_sms` | real and written by its author | [shariul-islam/bengali-sms-smishing-dataset](https://huggingface.co/datasets/shariul-islam/bengali-sms-smishing-dataset) | MIT | 2,434 in Bengali letters | see below | word lists only, never the model |
 | `translated/` | **synthetic**, machine-translated | `ml/data/translate.py` | CC BY 4.0, as the originals | 306 practice, 900 test | half / half | word lists only, never the model |
+| `lookalike_pairs` | **synthetic** | `ml/data/pairs.py` | MIT (this repo) | 1,902 | 690 / 1,212 | tried for 2.4.0, which was not released |
 | `all_scam_spam_short` | real | [FredZhang7/all-scam-spam](https://huggingface.co/datasets/FredZhang7/all-scam-spam) | Apache-2.0 | 8,389 | 3,591 / 4,798 | test only |
 
 ## Quality checks

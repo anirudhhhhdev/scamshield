@@ -2,6 +2,35 @@
 
 Every number here comes from a script run whose output is saved in `experiments/results/`; the folder is linked next to each table. **Synthetic** data (generated from templates) and **hand-written** test messages are labelled as such. Some of the reported scam SMS name Indian banks, but genuine Indian bank, courier and shop messages are missing from public data.
 
+## Fewer false alarms (1 Jan 2027)
+
+**Why:** genuine messages such as "KYC is due, visit your home branch" were called a scam, because the model learned "KYC" as a scam word.
+**What changed:** a message flagged only by the model (or by plain urgency) is now "Uncertain" when it only sends you to your own branch, an
+office or the official app, and contains no link, number, code or request to reply (`app/services/own_place.py`). The model is the same.
+
+| Test messages | Kind | Flagged before | Flagged now (95% range) |
+|---|---|---|---|
+| AI-written, other author, normal (783) | synthetic | 16.9% | **15.4%** (13.1 to 18.1) |
+| AI-written, other author, scam (797) | synthetic | 86.8% | 86.6% (84.0 to 88.8), slightly worse |
+| Reported SMS, scam (941) | real | 85.7% | 85.5% (83.2 to 87.6), slightly worse |
+
+The other test sets did not change, and no scam moved to "likely legitimate" ([before](../experiments/results/system-test-v2.3.0-20261231-214857/summary.md),
+[now](../experiments/results/system-test-v2.3.0-20270101-062011/summary.md)). The gain is small: most false alarms remain.
+
+**What was tried first and rejected**, on validation data:
+
+- *No warning sign at all → uncertain.* 553 of 942 real scams are caught by the model alone, and even a narrow version lost 38 of them for one false alarm fewer.
+- *Training on 1,902 new synthetic look-alikes* (`lookalike_pairs`, version 2.4.0). With that other author's 5,644 messages kept out of training, false alarms on them fell
+  from 27.5% to 25.2%. In the full model it cost too much: real scam SMS flagged fell from 84.5% to 81.3%
+  ([2.3.0](../experiments/results/system-val-v2.3.0-20270101-061218/summary.md), [2.4.0](../experiments/results/system-val-v2.4.0-20270101-061218/summary.md)). Without the
+  new messages in validation, three more scam e-mails were missed and unseen look-alikes did not improve. Version 2.4.0 was not released.
+- Raw output of the other attempts: [false-alarm-attempts](../experiments/results/false-alarm-attempts-20270101/summary.md).
+
+The limits were fixed before 2.4.0 was trained: at most 1 point fewer scams flagged on any real validation set, at most 1.5 points on the reported SMS test. The new rule's wording was
+developed on training and validation messages, and the whole system was scored on the test data once. (`ml.train` also prints classifier scores on the test sets for each trained candidate; they were not used to choose.)
+
+On 40 messages written by hand for this work ([run](../experiments/results/false-alarms-v2.3.0-20270101-062247/summary.md)) the rule changed one of the false alarms.
+
 ## Indian scripts and screenshots (31 Dec 2026)
 
 **Why:** a Telugu scam got "Uncertain", because the model only knows English and Hinglish. **What changed:** hand-made word lists

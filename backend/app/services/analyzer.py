@@ -30,6 +30,9 @@ Abstention ("insufficient confidence") - the verdict band is still computed, but
     non_latin_script >30% of letters are non-Latin and no sign was found (or the script is not covered)
     native_mixed     Indian script, some signs but not enough to flag it
     mostly_url       >70% of the text is a link and the link checks found nothing risky
+    own_place        only the model (or plain urgency) speaks against the message, and it only sends you to your own
+                     branch, an office or the official app, with no link, number, code or reply (see own_place.py).
+                     The score is then held just below `suspicious_score`
     uncertain_model  the score lies between "safe enough" and "suspicious" (from v2.2.0: from
                      `uncertain_score` up to `suspicious_score`). Older cards: the model probability is
                      inside `uncertain_band` and there is no rule or report evidence
@@ -43,6 +46,7 @@ from ml.templates import CATEGORY_LABELS, SAFE_CATEGORIES, SCAM_CATEGORIES
 
 from . import indic, rules, safebrowsing
 from .classifier import ScamModel, get_model
+from .own_place import only_own_place
 
 MIN_WORDS = 3
 MIN_LETTERS = 8
@@ -56,6 +60,8 @@ REASON_TEXT = {
     "native_none": "We found no scam signs, but our checks for {language} are basic, so we can't call it safe.",
     "native_mixed": "We found some warning signs, but not enough to call it a scam. Our checks for {language} are basic.",
     "mostly_url": "The message is mostly a link. Check the link itself on the UPI & Links page.",
+    "own_place": "The wording is like many scams, but it only sends you to your own branch, an office or the official app, and we "
+                 "found no link, phone number or payment request.",
     "uncertain_model": "The signs are mixed: too many for a normal message, too few to call it a scam.",
 }
 
@@ -67,6 +73,9 @@ GENERIC_ADVICE = [
 ABSTAIN_ADVICE = [
     "Treat it with caution: do not click links, share codes or pay until you have verified the sender through an official channel.",
     "Paste the full message (not just a fragment) for a better check.",
+]
+OWN_PLACE_ADVICE = [
+    "Go there by yourself: open the app you already have, or visit the branch you know. Do not use a link or number that comes later.",
 ]
 ADVICE = {
     "kyc_bank": ["Do not open the link. Check KYC status only inside your bank's official app or at a branch.",
@@ -221,12 +230,16 @@ def analyze(text: str, sender: str | None, report_counts: dict[tuple[str, str], 
                                "rule": "safe_browsing"})
     if listed_links:
         score = max(score, ops["scam_score"])
+    own_place = (not language and not C and score >= ops["suspicious_score"]
+                 and only_own_place(text, idents, set(hits)))
+    if own_place:  # only the model's word patterns speak against it: uncertain, not "scam"
+        score = ops["suspicious_score"] - 1
     verdict = verdict_for(score, ops, set(hits))
     risky_ident = any(it["analysis"]["risk"] in ("high", "medium") for it in idents)
     if language:
         reasons = native_reasons(q, verdict, set(hits), risky_ident)
     else:
-        reasons = abstain_reasons(q, p, R, C, risky_ident, ops, score, verdict)
+        reasons = ["own_place"] if own_place else abstain_reasons(q, p, R, C, risky_ident, ops, score, verdict)
     status = "insufficient_confidence" if reasons else "decided"
 
     flags.append({"id": "community_report",
@@ -265,7 +278,7 @@ def analyze(text: str, sender: str | None, report_counts: dict[tuple[str, str], 
         level = "medium"  # rules / reports overrode the model
 
     if status == "insufficient_confidence":
-        advice = list(ABSTAIN_ADVICE) + GENERIC_ADVICE
+        advice = (OWN_PLACE_ADVICE if own_place else list(ABSTAIN_ADVICE)) + GENERIC_ADVICE
     else:
         advice = list(ADVICE.get(category, []))
         if verdict != "Safe":

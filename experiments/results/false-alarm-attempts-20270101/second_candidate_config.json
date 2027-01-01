@@ -1,0 +1,176 @@
+{
+  "name": "lookalike-pairs",
+  "description": "reported-plus-indic plus hand-written genuine look-alikes next to scams on the same subject (lookalike_pairs, synthetic), to lower false alarms on KYC, selection, recharge and parcel messages. The pairs are used for training only; cut-offs are chosen on the same validation messages as in 2.3.0.",
+  "train": [
+    {
+      "dataset": "synthetic_in",
+      "splits": [
+        "train"
+      ]
+    },
+    {
+      "dataset": "uci_sms_spam",
+      "splits": [
+        "train"
+      ]
+    },
+    {
+      "dataset": "reported_sms",
+      "splits": [
+        "train"
+      ]
+    },
+    {
+      "dataset": "reported_email",
+      "splits": [
+        "train"
+      ]
+    },
+    {
+      "dataset": "ushaar_ai_written",
+      "splits": [
+        "train"
+      ]
+    },
+    {
+      "dataset": "lookalike_pairs",
+      "splits": [
+        "train"
+      ]
+    }
+  ],
+  "val": [
+    {
+      "dataset": "synthetic_in",
+      "splits": [
+        "val"
+      ]
+    },
+    {
+      "dataset": "uci_sms_spam",
+      "splits": [
+        "val"
+      ]
+    },
+    {
+      "dataset": "reported_sms",
+      "splits": [
+        "val"
+      ]
+    },
+    {
+      "dataset": "reported_email",
+      "splits": [
+        "val"
+      ]
+    },
+    {
+      "dataset": "ushaar_ai_written",
+      "splits": [
+        "val"
+      ]
+    }
+  ],
+  "category_head": true,
+  "seed": 42,
+  "features": {
+    "word_max_features": 12000,
+    "char_max_features": 20000,
+    "word_min_df": 2,
+    "char_min_df": 3,
+    "sublinear_tf": true,
+    "number_mode": "buckets"
+  },
+  "model_params": {
+    "C": 4.0,
+    "svc_C": 0.5,
+    "alpha": 0.1,
+    "category_C": 8.0,
+    "class_weight": null
+  },
+  "models": [
+    "majority",
+    "rules_only",
+    "nb",
+    "logreg_uncal",
+    "logreg_cal",
+    "linsvc_cal",
+    "random_forest",
+    "grad_boost"
+  ],
+  "main_model": "logreg_cal",
+  "threshold": {
+    "strategy": "max_f1"
+  },
+  "operating_points": {
+    "suspicious_min_recall": 0.95,
+    "scam_min_precision": 0.97,
+    "selective_target_accuracy": 0.98
+  },
+  "test_sets": {
+    "synthetic_test": [
+      {
+        "dataset": "synthetic_in",
+        "splits": [
+          "test"
+        ]
+      }
+    ],
+    "uci_test": [
+      {
+        "dataset": "uci_sms_spam",
+        "splits": [
+          "test"
+        ]
+      }
+    ],
+    "all_scam_spam_short": [
+      {
+        "dataset": "all_scam_spam_short",
+        "splits": [
+          "test"
+        ]
+      }
+    ],
+    "reported_sms_test": [
+      {
+        "dataset": "reported_sms",
+        "splits": [
+          "test"
+        ]
+      }
+    ],
+    "reported_email_test": [
+      {
+        "dataset": "reported_email",
+        "splits": [
+          "test"
+        ]
+      }
+    ],
+    "indic_ai_written": [
+      {
+        "dataset": "indic_ai_written",
+        "splits": [
+          "test"
+        ]
+      }
+    ],
+    "ushaar_test": [
+      {
+        "dataset": "ushaar_ai_written",
+        "splits": [
+          "test"
+        ]
+      }
+    ]
+  },
+  "error_analysis": {
+    "test_sets": [
+      "synthetic_test",
+      "uci_test"
+    ],
+    "top_k": 25
+  },
+  "row_weighting": "per_source"
+}

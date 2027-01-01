@@ -101,14 +101,14 @@ messages, low. "Flagged" means potential scam or needs verification.
 
 | Test messages | Flagged, old v2.1.0 | Flagged, new v2.3.0 (95% range) | Called likely legitimate, old → new |
 |---|---|---|---|
-| **Real scam SMS** (941) | 35.2% | **85.7%** (83.3 to 87.8) | 37.0% → **7.8%** |
+| **Real scam SMS** (941) | 35.2% | **85.5%** (83.2 to 87.6) | 37.0% → **7.8%** |
 | Real normal SMS (92) | 3.3% | 8.7% (4.5 to 16.2), **worse** | 83.7% → 87.0% |
 | Real phishing e-mails (198) | 61.1% | **96.0%** (92.2 to 97.9) | 20.2% → 1.0% |
 | Real normal e-mails (251) | 7.2% | 0.8% (0.2 to 2.9) | 63.3% → 97.6% |
 | Real UK/Singapore spam SMS (96) | 90.6% | 90.6% (83.1 to 95.0) | 2.1% → 5.2%, **worse** |
 | Real UK/Singapore normal SMS (678) | 0.1% | 0.3% (0.1 to 1.1) | 97.5% → 97.2% |
-| Synthetic Indian scams, other author (797) | 76.5% | 86.8% (84.3 to 89.0) | 9.8% → 5.9% |
-| Synthetic Indian normal, other author (783) | 10.6% | 16.9% (14.4 to 19.6), **worse** | 51.3% → 65.9% |
+| Synthetic Indian scams, other author (797) | 76.5% | 86.6% (84.0 to 88.8) | 9.8% → 5.9% |
+| Synthetic Indian normal, other author (783) | 10.6% | 15.4% (13.1 to 18.1), **worse** | 51.3% → 65.9% |
 
 Sources: [old](experiments/results/system-test-v2.1.0-20261230-135356/summary.md) · [new](experiments/results/system-test-v2.3.0-20261231-214857/summary.md).
 

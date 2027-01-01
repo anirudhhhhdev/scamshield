@@ -1,0 +1,4 @@
+Pass rule for 2.4.0, fixed on 2027-01-01 before training it and before any test scoring:
+validation: flagged scams drop by at most 1 point in every real set, and flagged normal messages rise in none by more than 1 point;
+test, scored once: fewer normal messages flagged in indic_ai_written, and flagged reported_sms scams drop by at most 1.5 points.
+Otherwise 2.3.0 stays.
